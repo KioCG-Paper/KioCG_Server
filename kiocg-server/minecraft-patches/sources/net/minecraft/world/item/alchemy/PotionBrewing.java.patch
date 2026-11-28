@@ -28,7 +28,7 @@
          }
          // Paper end - Custom Potion Mixes
 -        return this.isContainer(source) && (this.hasContainerMix(source, ingredient) || this.hasPotionMix(source, ingredient));
-+        return this.isContainer(source) && (true || this.hasContainerMix(source, ingredient) || this.hasPotionMix(source, ingredient)); // KioCG - mix potion effect: 自定义失败的酿造
++        return this.isContainer(source) && (source.has(DataComponents.POTION_CONTENTS) || this.hasContainerMix(source, ingredient) || this.hasPotionMix(source, ingredient)); // KioCG - mix potion effect: 自定义失败的酿造(仅限真正的药水, 空玻璃瓶不触发, 避免白耗材料)
      }
  
      public boolean hasContainerMix(final ItemStack source, final ItemStack ingredient) {

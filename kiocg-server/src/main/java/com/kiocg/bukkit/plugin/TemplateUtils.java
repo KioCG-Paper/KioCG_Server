@@ -10,6 +10,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemRarity;
 import org.bukkit.inventory.ItemStack;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -18,6 +20,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class TemplateUtils {
+    private static final Logger LOGGER = LoggerFactory.getLogger(TemplateUtils.class);
     private static final Map<Material, ItemStack> UPGRADE_TEMPLATES = new EnumMap<>(Material.class);
 
     // 数组第 0 项是基础材质，不生成模板；后续每项以前一项为基础材质。
@@ -141,7 +144,8 @@ public final class TemplateUtils {
         if (string.endsWith("_boots")) return typeMaterialCount("boots");
         if (string.endsWith("_horse_armor")) return typeMaterialCount("horse_armor");
         if (string.endsWith("_nautilus_armor")) return typeMaterialCount("nautilus_armor");
-        else throw new IllegalArgumentException("Unknown type: " + string);
+        LOGGER.warn("Unknown type {} because there is no matching material", type);
+        return 1;
     }
 
     public static int typeMaterialCount(final String type) {

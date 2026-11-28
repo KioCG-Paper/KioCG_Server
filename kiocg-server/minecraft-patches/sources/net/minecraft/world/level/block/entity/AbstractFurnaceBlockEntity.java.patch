@@ -1,29 +1,39 @@
 --- a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
-@@ -107,6 +_,14 @@
+@@ -107,6 +_,20 @@
      public final RecipeType<? extends AbstractCookingRecipe> recipeType; // Paper - cook speed multiplier API
      public double cookSpeedMultiplier = 1.0; // Paper - cook speed multiplier API
  
 +    // KioCG start - fortune smelting
-+    private final static ItemStack PICKAXE = new ItemStack(Items.DIAMOND_PICKAXE);
++    private static ItemStack fortunePickaxe;
 +
-+    static {
-+        PICKAXE.enchant(net.minecraft.server.MinecraftServer.getServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE), 3);
++    private static ItemStack fortunePickaxe(final net.minecraft.server.level.ServerLevel level) {
++        ItemStack pickaxe = fortunePickaxe;
++        if (pickaxe == null) {
++            pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
++            pickaxe.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE), 3);
++            fortunePickaxe = pickaxe;
++        }
++        return pickaxe;
 +    }
 +    // KioCG end - fortune smelting
 +
      protected AbstractFurnaceBlockEntity(
          final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState, final RecipeType<? extends AbstractCookingRecipe> recipeType
      ) {
-@@ -240,6 +_,32 @@
+@@ -240,6 +_,36 @@
                              if (entity.cookingTimer >= entity.cookingTotalTime) { // Paper - cook speed multiplier API
                                  entity.cookingTimer = 0;
                                  entity.cookingTotalTime = getTotalCookTime(level, entity, entity.recipeType, entity.cookSpeedMultiplier); // Paper - cook speed multiplier API
 +
 +                                // KioCG start - fortune smelting
-+                                if (ingredient.getItem() instanceof net.minecraft.world.item.BlockItem blockItem && com.destroystokyo.paper.MaterialTags.ORES.isTagged(ingredient.asBukkitMirror())) {
++                                // 电荷矿石的配方产物是圆石/深板岩圆石, 不是它的矿物产物, 不套用时运产量
++                                if (ingredient.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
++                                        && com.destroystokyo.paper.MaterialTags.ORES.isTagged(ingredient.asBukkitMirror())
++                                        && blockItem.getBlock() != net.minecraft.world.level.block.Blocks.EMERALD_ORE
++                                        && blockItem.getBlock() != net.minecraft.world.level.block.Blocks.DEEPSLATE_EMERALD_ORE) {
 +                                    int total = 0;
-+                                    for (final ItemStack drop : Block.getDrops(blockItem.getBlock().defaultBlockState(), level, pos, null, null, PICKAXE)) {
++                                    for (final ItemStack drop : Block.getDrops(blockItem.getBlock().defaultBlockState(), level, pos, null, null, fortunePickaxe(level))) {
 +                                        total += drop.getCount();
 +                                    }
 +                                    if (burnResult.getCount() < total) {

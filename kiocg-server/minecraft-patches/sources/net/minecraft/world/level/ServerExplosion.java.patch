@@ -8,18 +8,27 @@
      private final @Nullable Entity source;
      private final float radius;
      private final DamageSource damageSource;
+@@ -390,6 +_,8 @@
+             initialCache = this.getOrCacheExplosionBlock(blockX, blockY, blockZ, key, true);
+         }
+ 
++        final boolean trackBlockPower = this.source instanceof net.minecraft.world.entity.monster.Creeper; // KioCG - better mob griefing setting
++
+         // only ~1/3rd of the loop iterations in vanilla will result in a ray, as it is iterating the perimeter of
+         // a 16x16x16 cube
+         // we can cache the rays and their normals as well, so that we eliminate the excess iterations / checks and
 @@ -444,12 +_,14 @@
                      if (shouldExplode) {
                          if (this.fire || !cachedBlock.blockState.isAir()) {
                              ret.add(cachedBlock.immutablePos);
-+                            this.powers.put(cachedBlock.immutablePos, power); // KioCG - better mob griefing setting
++                            if (trackBlockPower) this.powers.put(cachedBlock.immutablePos, power); // KioCG - better mob griefing setting
                              // Paper start - prevent headless pistons from forming
                              if (!io.papermc.paper.configuration.GlobalConfiguration.get().unsupportedSettings.allowHeadlessPistons && iblockdata.getBlock() == net.minecraft.world.level.block.Blocks.MOVING_PISTON) {
                                  net.minecraft.world.level.block.entity.BlockEntity extension = this.level.getBlockEntity(cachedBlock.immutablePos); // Paper - optimise collisions
                                  if (extension instanceof net.minecraft.world.level.block.piston.PistonMovingBlockEntity blockEntity && blockEntity.isSourcePiston()) {
                                      net.minecraft.core.Direction direction = iblockdata.getValue(net.minecraft.world.level.block.piston.PistonHeadBlock.FACING);
                                      ret.add(cachedBlock.immutablePos.relative(direction.getOpposite())); // Paper - optimise collisions
-+                                    this.powers.put(cachedBlock.immutablePos.relative(direction.getOpposite()), power); // KioCG - better mob griefing setting
++                                    if (trackBlockPower) this.powers.put(cachedBlock.immutablePos.relative(direction.getOpposite()), power); // KioCG - better mob griefing setting
                                  }
                              }
  
@@ -28,8 +37,8 @@
      }
  
 +    // KioCG start - better mob griefing setting
-+    public float getPowerAt(BlockPos pos) {
-+        return this.powers.getOrDefault(pos, -1.0F);
++    public float getPowerAt(final BlockPos pos) {
++        return this.powers.getOrDefault(pos, 0.0F);
 +    }
 +    // KioCG end - better mob griefing setting
 +

@@ -5,7 +5,7 @@
              return InteractionResult.SUCCESS;
          } else {
 +            // KioCG start - irrigate farmland
-+            if (context.getClickedFace() != Direction.DOWN && potionContents.is(Potions.WATER)) {
++            if (context.getClickedFace() != Direction.DOWN && potionContents.is(Potions.WATER) && itemStack.is(Items.POTION)) {
 +                BlockState farmland = null;
 +                BlockPos farmlandPos = null;
 +                if (blockState.is(Blocks.FARMLAND)) {

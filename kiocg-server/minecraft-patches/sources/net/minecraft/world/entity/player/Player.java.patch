@@ -43,6 +43,29 @@
          output.store("abilities", Abilities.Packed.CODEC, this.abilities.pack());
          this.enderChestInventory.storeAsSlots(output.list("EnderItems", ItemStackWithSlot.CODEC));
          this.lastDeathLocation.ifPresent(pos -> output.store("LastDeathLocation", GlobalPos.CODEC, pos));
+@@ -1625,6 +_,22 @@
+ 
+     public void giveExperiencePoints(final int i) {
+         this.increaseScore(i);
++        // KioCG start - EXP is money
++        if (this.getXpNeededForNextLevel() == 1) {
++            this.totalExperience = Mth.clamp(this.totalExperience + i, 0, Integer.MAX_VALUE);
++            // 跨越 10000 的整数倍时拆成两次授予: 第一次刚好落在整数倍上, 由 giveExperienceLevels 触发升级音效, 第二次给剩下的
++            if (i > 0) {
++                int toMilestone = 10000 - this.experienceLevel % 10000;
++                if (i > toMilestone) {
++                    this.giveExperienceLevels(toMilestone);
++                    this.giveExperienceLevels(i - toMilestone);
++                    return;
++                }
++            }
++            this.giveExperienceLevels(i);
++            return;
++        }
++        // KioCG end - EXP is money
+         this.experienceProgress = this.experienceProgress + (float)i / this.getXpNeededForNextLevel();
+         this.totalExperience = Mth.clamp(this.totalExperience + i, 0, Integer.MAX_VALUE);
+ 
 @@ -1669,7 +_,7 @@
              this.totalExperience = 0;
          }

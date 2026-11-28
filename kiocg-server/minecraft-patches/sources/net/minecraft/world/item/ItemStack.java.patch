@@ -9,20 +9,23 @@
                      } finally {
                          net.minecraft.network.chat.ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(prev);
                      }
-@@ -242,6 +_,19 @@
+@@ -242,6 +_,22 @@
      public DataComponentPatch getComponentsPatch() {
          return !this.isEmpty() ? this.components.asPatch() : DataComponentPatch.EMPTY;
      }
 +
 +    // KioCG start - customize default components
 +    public DataComponentPatch getComponentsPatchRemote() {
-+        if (this.isEmpty()) return DataComponentPatch.EMPTY;
-+        final DataComponentPatch componentsPatchRemote = this.getItem().componentsPatchRemote();
-+        if (componentsPatchRemote == DataComponentPatch.EMPTY) return this.components.asPatch();
++        return !this.isEmpty() ? mergeRemoteComponentsPatch(this.typeHolder(), this.components.asPatch()) : DataComponentPatch.EMPTY;
++    }
++
++    public static DataComponentPatch mergeRemoteComponentsPatch(final Holder<Item> item, final DataComponentPatch patch) {
++        final DataComponentPatch componentsPatchRemote = item.value().componentsPatchRemote();
++        if (componentsPatchRemote == DataComponentPatch.EMPTY) return patch;
 +
 +        final DataComponentPatch.Builder builder = DataComponentPatch.builder();
 +        builder.copy(componentsPatchRemote);
-+        builder.copy(this.components.asPatch());
++        builder.copy(patch);
 +        return builder.build();
 +    }
 +    // KioCG end - customize default components

@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/inventory/EnchantmentMenu.java
 +++ b/net/minecraft/world/inventory/EnchantmentMenu.java
-@@ -84,19 +_,40 @@
+@@ -84,19 +_,46 @@
              }
          });
          this.addStandardInventorySlots(inventory, 8, 84);
@@ -36,7 +36,7 @@
 +        return new DataSlot() {
 +            @Override
 +            public int get() {
-+                return storage[index] * 100; // 扣除100倍附魔等级
++                return chargeCost(storage[index]); // 扣除100倍附魔等级
 +            }
 +
 +            @Override
@@ -47,6 +47,12 @@
 +    }
 +    // KioCG end - EXP is money: 附魔等级显示实际扣除的等级
 +
++    // KioCG start - EXP is money: 成本来自插件可控的附魔报价, 用 long 计算并夹紧, 避免 ×100 溢出成负数
++    private static int chargeCost(final int enchantmentLevelCost) {
++        return (int) Math.clamp((long) enchantmentLevelCost * 100L, 0L, Integer.MAX_VALUE);
++    }
++    // KioCG end - EXP is money: 成本来自插件可控的附魔报价, 用 long 计算并夹紧, 避免 ×100 溢出成负数
++
      @Override
      public void slotsChanged(final Container container) {
          if (container == this.enchantSlots) {
@@ -55,16 +61,25 @@
              if (this.costs[buttonId] <= 0
                  || itemStack.isEmpty()
 -                || (player.experienceLevel < enchantmentCost || player.experienceLevel < this.costs[buttonId]) && !player.hasInfiniteMaterials()) {
-+                || (player.experienceLevel < enchantmentCost || player.experienceLevel < this.costs[buttonId] * 100) && !player.hasInfiniteMaterials()) { // KioCG - EXP is money: 扣除100倍附魔等级
++                || (player.experienceLevel < enchantmentCost || player.experienceLevel < chargeCost(this.costs[buttonId])) && !player.hasInfiniteMaterials()) { // KioCG - EXP is money: 扣除100倍附魔等级
                  return false;
              }
  
+@@ -216,7 +_,7 @@
+                     int hintedEnchantmentLevel = this.levelClue[buttonId];
+                     org.bukkit.event.enchantment.EnchantItemEvent event = new org.bukkit.event.enchantment.EnchantItemEvent((org.bukkit.entity.Player) player.getBukkitEntity(), this.getBukkitView(), this.access.getLocation().getBlock(), craftItemStack, this.costs[buttonId], enchants, hintedEnchantment, hintedEnchantmentLevel, buttonId);
+                     level.getCraftServer().getPluginManager().callEvent(event);
+-                    int itemLevel = event.getExpLevelCost();
++                    int itemLevel = chargeCost(event.getExpLevelCost()); // KioCG - EXP is money: 扣除100倍附魔等级
+                     if (event.isCancelled() || (itemLevel > player.experienceLevel && !player.getAbilities().instabuild) || event.getEnchantsToAdd().isEmpty()) {
+                         return;
+                     }
 @@ -241,7 +_,7 @@
  
                          enchantmentItem.enchant(enchantment, entry.getValue());
                      }
 -                    player.onEnchantmentPerformed(enchantmentItem, enchantmentCost);
-+                    player.onEnchantmentPerformed(enchantmentItem, this.costs[buttonId] * 100); // KioCG - EXP is money: 扣除100倍附魔等级
++                    player.onEnchantmentPerformed(enchantmentItem, chargeCost(this.costs[buttonId])); // KioCG - EXP is money: 扣除100倍附魔等级
                      // CraftBukkit end
  
                      // CraftBukkit - TODO: let plugins change this

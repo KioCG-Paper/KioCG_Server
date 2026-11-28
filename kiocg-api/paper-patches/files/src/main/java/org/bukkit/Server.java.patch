@@ -40,7 +40,7 @@
      boolean removeRecipe(@NotNull NamespacedKey key, boolean resendRecipes);
      // Paper end - method to resend recipes
 +
-+    boolean removeRecipe(@NotNull List<NamespacedKey> keys, boolean resendRecipes); // KioCG end - more api: extended recipe
++    boolean removeRecipe(@NotNull List<NamespacedKey> keys, boolean resendRecipes); // KioCG - more api: extended recipe
  
      /**
       * Gets a list of command aliases defined in the server properties.

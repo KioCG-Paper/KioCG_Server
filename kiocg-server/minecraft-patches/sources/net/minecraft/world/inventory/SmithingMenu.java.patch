@@ -32,7 +32,7 @@
              this.inputSlots.setItem(slot, stack);
          }
      }
-@@ -120,8 +_,21 @@
+@@ -120,8 +_,23 @@
              foundRecipe = Optional.empty();
          }
  
@@ -47,9 +47,11 @@
          foundRecipe.ifPresentOrElse(recipe -> {
              ItemStack result = recipe.value().assemble(input);
 +            // KioCG start - change container behavior
-+            int baseCost = result.getOrDefault(net.minecraft.core.component.DataComponents.REPAIR_COST, 0);
-+            baseCost = AnvilMenu.calculateIncreasedRepairCost(baseCost);
-+            result.set(net.minecraft.core.component.DataComponents.REPAIR_COST, baseCost);
++            if (!result.is(input.base().getItem())) { // 只有真正升级(换了装备)才累计惩罚, 纹饰不算
++                int baseCost = result.getOrDefault(net.minecraft.core.component.DataComponents.REPAIR_COST, 0);
++                baseCost = AnvilMenu.calculateIncreasedRepairCost(baseCost);
++                result.set(net.minecraft.core.component.DataComponents.REPAIR_COST, baseCost);
++            }
 +            // KioCG end - change container behavior
              this.resultSlots.setRecipeUsed((RecipeHolder<?>)recipe);
              // CraftBukkit start

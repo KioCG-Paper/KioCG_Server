@@ -1,0 +1,16 @@
+--- a/net/minecraft/world/level/block/SmokerBlock.java
++++ b/net/minecraft/world/level/block/SmokerBlock.java
+@@ -30,6 +_,13 @@
+         super(properties);
+     }
+ 
++    // KioCG start - change container behavior
++    @Override
++    public net.minecraft.network.chat.MutableComponent getName() {
++        return net.minecraft.network.chat.Component.literal("柴火灶");
++    }
++    // KioCG end - change container behavior
++
+     @Override
+     public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+         return new SmokerBlockEntity(worldPosition, blockState);

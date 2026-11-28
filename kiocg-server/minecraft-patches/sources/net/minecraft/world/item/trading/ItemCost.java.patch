@@ -1,0 +1,30 @@
+--- a/net/minecraft/world/item/trading/ItemCost.java
++++ b/net/minecraft/world/item/trading/ItemCost.java
+@@ -29,9 +_,26 @@
+         ByteBufCodecs.VAR_INT,
+         ItemCost::count,
+         DataComponentExactPredicate.STREAM_CODEC,
+-        ItemCost::components,
++        cost -> ItemCost.mergeRemoteComponentsPredicate(cost.item(), cost.components()), // KioCG - customize default components
+         ItemCost::new
+     );
++
++    // KioCG start - customize default components
++    private static DataComponentExactPredicate mergeRemoteComponentsPredicate(final Holder<Item> item, final DataComponentExactPredicate predicate) {
++        final net.minecraft.core.component.DataComponentPatch patch = predicate.asPatch();
++        final net.minecraft.core.component.DataComponentPatch merged = ItemStack.mergeRemoteComponentsPatch(item, patch);
++        if (merged == patch) return predicate; // 物品没有覆盖组件, 原样返回
++
++        final DataComponentExactPredicate.Builder builder = DataComponentExactPredicate.builder();
++        for (java.util.Map.Entry<net.minecraft.core.component.DataComponentType<?>, Optional<?>> entry : merged.entrySet()) {
++            if (entry.getValue().isPresent()) {
++                builder.expect((net.minecraft.core.component.DataComponentType) entry.getKey(), (Object) entry.getValue().get());
++            }
++        }
++        return builder.build();
++    }
++    // KioCG end - customize default components
++
+     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<ItemCost>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
+ 
+     public ItemCost(final ItemLike item) {

@@ -6,16 +6,16 @@
      private static final VoxelShape[] SHAPES = Block.boxes(7, age -> Block.column(2.0, 0.0, 2 + age * 2));
 +
 +    // KioCG start - large fruit
-+    public static final Iterable<BlockPos> MEDIUM_OFFSETS_NORTH = BlockPos.betweenClosed(0, 0, -1, 1, 1, 0);
-+    public static final Iterable<BlockPos> MEDIUM_OFFSETS_SOUTH = BlockPos.betweenClosed(-1, 0, 0, 0, 1, 1);
-+    public static final Iterable<BlockPos> MEDIUM_OFFSETS_WEST = BlockPos.betweenClosed(-1, 0, -1, 0, 1, 0);
-+    public static final Iterable<BlockPos> MEDIUM_OFFSETS_EAST = BlockPos.betweenClosed(0, 0, 0, 1, 1, 1);
-+    public static final Iterable<BlockPos> LARGE_OFFSETS_NORTH = BlockPos.betweenClosed(-1, 0, -2, 1, 2, 0);
-+    public static final Iterable<BlockPos> LARGE_OFFSETS_SOUTH = BlockPos.betweenClosed(-1, 0, 0, 1, 2, 2);
-+    public static final Iterable<BlockPos> LARGE_OFFSETS_WEST = BlockPos.betweenClosed(-2, 0, -1, 0, 2, 1);
-+    public static final Iterable<BlockPos> LARGE_OFFSETS_EAST = BlockPos.betweenClosed(0, 0, -1, 2, 2, 1);
-+    public static final java.util.Map<Direction, Iterable<BlockPos>> MEDIUM_OFFSETS = new java.util.EnumMap<>(Direction.class);
-+    public static final java.util.Map<Direction, Iterable<BlockPos>> LARGE_OFFSETS = new java.util.EnumMap<>(Direction.class);
++    private static final Iterable<BlockPos> MEDIUM_OFFSETS_NORTH = BlockPos.betweenClosed(0, 0, -1, 1, 1, 0);
++    private static final Iterable<BlockPos> MEDIUM_OFFSETS_SOUTH = BlockPos.betweenClosed(-1, 0, 0, 0, 1, 1);
++    private static final Iterable<BlockPos> MEDIUM_OFFSETS_WEST = BlockPos.betweenClosed(-1, 0, -1, 0, 1, 0);
++    private static final Iterable<BlockPos> MEDIUM_OFFSETS_EAST = BlockPos.betweenClosed(0, 0, 0, 1, 1, 1);
++    private static final Iterable<BlockPos> LARGE_OFFSETS_NORTH = BlockPos.betweenClosed(-1, 0, -2, 1, 2, 0);
++    private static final Iterable<BlockPos> LARGE_OFFSETS_SOUTH = BlockPos.betweenClosed(-1, 0, 0, 1, 2, 2);
++    private static final Iterable<BlockPos> LARGE_OFFSETS_WEST = BlockPos.betweenClosed(-2, 0, -1, 0, 2, 1);
++    private static final Iterable<BlockPos> LARGE_OFFSETS_EAST = BlockPos.betweenClosed(0, 0, -1, 2, 2, 1);
++    private static final java.util.Map<Direction, Iterable<BlockPos>> MEDIUM_OFFSETS = new java.util.EnumMap<>(Direction.class);
++    private static final java.util.Map<Direction, Iterable<BlockPos>> LARGE_OFFSETS = new java.util.EnumMap<>(Direction.class);
 +
 +    static {
 +        MEDIUM_OFFSETS.put(Direction.NORTH, MEDIUM_OFFSETS_NORTH);
@@ -51,7 +51,7 @@
                          }
                      }
                  }
-@@ -110,6 +_,45 @@
+@@ -110,6 +_,46 @@
          }
      }
  
@@ -83,7 +83,8 @@
 +
 +            BlockPos dPos = pos.offset(dx, dy, dz);
 +            BlockState dState = level.getBlockState(dPos);
-+            if ((!dState.isAir() && !dState.is(fruit.getBlock())) || (dy == 0 && !level.getBlockState(dPos.below()).is(this.fruitSupportBlocks))) {
++            if (dState.is(fruit.getBlock())) continue;
++            if (!dState.isAir() || (dy == 0 && !level.getBlockState(dPos.below()).is(this.fruitSupportBlocks))) {
 +                return false;
 +            }
 +            targets.add(dPos);

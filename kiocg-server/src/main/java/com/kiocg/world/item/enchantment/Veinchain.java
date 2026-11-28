@@ -66,6 +66,8 @@ public class Veinchain {
     }
 
     public boolean tick(final ServerPlayer player, final ItemStack heldItem) {
+        if (player.level() != this.level) return false; // 换维度后中止连锁, 避免按旧坐标破坏新维度的方块
+
         boolean blockDestroyed = false;
         if (!queue.isEmpty() && itemStack == heldItem) { // 防止手中物品更改
             int layerSize = queue.size();
@@ -100,6 +102,7 @@ public class Veinchain {
     }
 
     private void sendDestroyParticles(final ServerPlayer player, final BlockPos pos, final BlockState state) {
+        // levelEvent 会排除破坏者本人(PlayerList.broadcast 的 except 参数), 所以这里单独补一份给他
         if (player.level() == this.level) {
             double xd = pos.getX() - player.getX();
             double yd = pos.getY() - player.getY();

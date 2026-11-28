@@ -1,12 +1,14 @@
 --- a/net/minecraft/world/ticks/LevelChunkTicks.java
 +++ b/net/minecraft/world/ticks/LevelChunkTicks.java
-@@ -85,6 +_,21 @@
+@@ -85,6 +_,23 @@
          }
      }
  
 +    // KioCG start - more api: unschedule scheduled tick
 +    @Override
 +    public void unschedule(final BlockPos pos, final T type) {
++        if (!hasScheduledTick(pos, type)) return; // 没有对应的计划刻, 避免全表扫描
++
 +        Iterator<ScheduledTick<?>> it = this.ticksPerPosition.iterator();
 +        while (it.hasNext()) {
 +            ScheduledTick<?> tick = it.next();

@@ -167,7 +167,7 @@
 +                }
 +
 +                // KioCG start - EXP is life
-+                if (this.tickCount % 20 == 0 && !this.getAbilities().invulnerable && !this.getBukkitEntity().hasPermission("kiocg.lifecountdown.bypass")) {
++                if (this.tickCount % 20 == 0 && this.isAlive() && !this.getAbilities().invulnerable && !this.getBukkitEntity().hasPermission("kiocg.lifecountdown.bypass")) {
 +                    if (++this.timerPerLife >= Math.pow(2, this.insulationLevels.values().intStream().sum())) {
 +                        this.timerPerLife = 0;
 +                        if (this.experienceLevel > 0) {
@@ -182,7 +182,7 @@
 +                // KioCG end - EXP is life
 +
 +                // KioCG start - terrifying Cave
-+                if (!this.getAbilities().invulnerable && !this.hasEffect(MobEffects.NIGHT_VISION) && this.level().getRawBrightness(this.blockPosition(), 0) <= 0) {
++                if (this.tickCount % 20 == 0 && !this.getAbilities().invulnerable && !this.hasEffect(MobEffects.NIGHT_VISION) && this.level().getRawBrightness(this.blockPosition(), 0) <= 0) {
 +                    double x = this.random.triangle(this.getX(), 16.0);
 +                    double y = this.random.triangle(this.getY(), 8.0);
 +                    double z = this.random.triangle(this.getZ(), 16.0);
@@ -235,7 +235,7 @@
      private void synchronizeSpecialItemUpdates(final ItemStack itemStack) {
          MapId mapId = itemStack.get(DataComponents.MAP_ID);
          MapItemSavedData data = MapItem.getSavedData(mapId, this.level());
-@@ -933,8 +_,29 @@
+@@ -933,8 +_,37 @@
              if (this.tickCount % 10 == 0 && this.foodData.needsFood()) {
                  this.foodData.setFoodLevel(this.foodData.getFoodLevel() + 1);
              }
@@ -251,9 +251,17 @@
 +    }
 +
 +    // KioCG start - player thirst
++    private int lastAirSupplyRatio = -1;
++    private int lastAirSupplyPromptTick;
++
 +    public void sendAirSupplyPrompt() {
-+        net.kyori.adventure.text.Component bubbles = io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.player.airSupplySymbol;
 +        int airSupplyRatio = (int) Math.ceil(this.getAirSupply() / (this.getMaxAirSupply() / 10.0));
++        // 比例没变就不重发; 动作栏约 60 tick 后淡出, 所以隔 40 tick 补一次保证可见
++        if (airSupplyRatio == this.lastAirSupplyRatio && this.tickCount - this.lastAirSupplyPromptTick < 40) return;
++        this.lastAirSupplyRatio = airSupplyRatio;
++        this.lastAirSupplyPromptTick = this.tickCount;
++
++        net.kyori.adventure.text.Component bubbles = io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.player.airSupplySymbol;
 +        for (int i = 1; i <= 10; i++) {
 +            if (airSupplyRatio >= i) {
 +                bubbles = bubbles.append(io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.player.airSupplyHave);
