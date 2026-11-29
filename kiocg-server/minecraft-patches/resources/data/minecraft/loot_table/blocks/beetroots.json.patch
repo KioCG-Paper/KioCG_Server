@@ -1,0 +1,78 @@
+--- a/data/minecraft/loot_table/blocks/beetroots.json
++++ b/data/minecraft/loot_table/blocks/beetroots.json
+@@ -48,18 +_,73 @@
+       "entries": [
+         {
+           "type": "minecraft:item",
++          "name": "minecraft:beetroot_seeds"
++        }
++      ],
++      "rolls": 1.0
++    },
++    {
++      "bonus_rolls": 0.0,
++      "conditions": [
++        {
++          "block": "minecraft:beetroots",
++          "condition": "minecraft:block_state_property",
++          "properties": {
++            "age": "3"
++          }
++        }
++      ],
++      "entries": [
++        {
++          "type": "minecraft:item",
++          "conditions": [
++            {
++              "chance": 0.5714286,
++              "condition": "minecraft:random_chance"
++            }
++          ],
++          "name": "minecraft:beetroot_seeds"
++        }
++      ],
++      "rolls": 3.0
++    },
++    {
++      "bonus_rolls": 0.0,
++      "conditions": [
++        {
++          "block": "minecraft:beetroots",
++          "condition": "minecraft:block_state_property",
++          "properties": {
++            "age": "3"
++          }
++        },
++        {
++          "condition": "minecraft:match_tool",
++          "predicate": {
++            "items": "#minecraft:hoes"
++          }
++        }
++      ],
++      "entries": [
++        {
++          "type": "minecraft:item",
+           "functions": [
+             {
++              "add": false,
++              "count": 0.0,
++              "function": "minecraft:set_count"
++            },
++            {
+               "enchantment": "minecraft:fortune",
+               "formula": "minecraft:binomial_with_bonus_count",
+               "function": "minecraft:apply_bonus",
+               "parameters": {
+-                "extra": 3,
++                "extra": 0,
+                 "probability": 0.5714286
+               }
+             }
+           ],
+-          "name": "minecraft:beetroot_seeds"
++          "name": "minecraft:beetroot"
+         }
+       ],
+       "rolls": 1.0

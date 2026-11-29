@@ -1,5 +1,16 @@
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
+@@ -1363,8 +_,8 @@
+         BlockBehaviour.Properties.of()
+             .mapColor(MapColor.STONE)
+             .instrument(NoteBlockInstrument.BASEDRUM)
+-            .requiresCorrectToolForDrops()
+-            .strength(5.0F)
++            // .requiresCorrectToolForDrops() // KioCG - 移除: 恢复刷怪笼的经验/掉落判定(客户端仍按原版属性 hardness 5 + requires 计算)
++            .strength(5F * 100F / 30F, 5.0F) // KioCG - 16.6667: 补偿服务端 modifier 100->30, 两端仍为 500 tick; 第二参保持原爆炸抗性 5
+             .sound(SoundType.SPAWNER)
+             .noOcclusion()
+     );
 @@ -5938,6 +_,7 @@
      );
      public static final Block ANCIENT_DEBRIS = register(

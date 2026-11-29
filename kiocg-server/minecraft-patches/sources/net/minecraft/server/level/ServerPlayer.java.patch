@@ -1,5 +1,61 @@
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -336,7 +_,7 @@
+             Slot slot = container.getSlot(slotIndex);
+             if (!(slot instanceof ResultSlot)) {
+                 if (slot.container == ServerPlayer.this.getInventory()) {
+-                    CriteriaTriggers.INVENTORY_CHANGED.trigger(ServerPlayer.this, ServerPlayer.this.getInventory(), changedItem);
++                    ServerPlayer.this.recordInventoryChange(slot, changedItem); // KioCG - optimize trigger advancements
+                 }
+             }
+         }
+@@ -349,7 +_,7 @@
+             if (!(slot instanceof ResultSlot)) {
+                 if (slot.container == ServerPlayer.this.getInventory()) {
+                     if (io.papermc.paper.event.player.PlayerInventorySlotChangeEvent.getHandlerList().getRegisteredListeners().length == 0) {
+-                        CriteriaTriggers.INVENTORY_CHANGED.trigger(ServerPlayer.this, ServerPlayer.this.getInventory(), stack);
++                        ServerPlayer.this.recordInventoryChange(slot, stack); // KioCG - optimize trigger advancements
+                         return;
+                     }
+                     io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event = new io.papermc.paper.event.player.PlayerInventorySlotChangeEvent(
+@@ -360,7 +_,7 @@
+                     );
+                     event.callEvent();
+                     if (event.shouldTriggerAdvancements()) {
+-                        CriteriaTriggers.INVENTORY_CHANGED.trigger(ServerPlayer.this, ServerPlayer.this.getInventory(), stack);
++                        ServerPlayer.this.recordInventoryChange(slot, stack); // KioCG - optimize trigger advancements
+                     }
+                 }
+             }
+@@ -371,6 +_,28 @@
+         public void dataChanged(final AbstractContainerMenu container, final int id, final int value) {
+         }
+     };
++
++    // KioCG start - optimize trigger advancements
++    // 记录本 tick 变化过的玩家背包槽位，以及 ContainerListener 传入的物品副本，
++    // 下一 tick 开始时统一做一次进度匹配。整理类 mod 在同一 tick 内反复改动槽位时，
++    // 同槽位只保留最后一次的快照，不会重复遍历全部进度条件。
++    private final it.unimi.dsi.fastutil.ints.Int2ObjectMap<ItemStack> pendingInventoryChanges = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
++
++    private void recordInventoryChange(final Slot slot, final ItemStack changedItem) {
++        this.pendingInventoryChanges.put(slot.getContainerSlot(), changedItem);
++    }
++
++    private void flushInventoryChanges() {
++        if (this.pendingInventoryChanges.isEmpty()) {
++            return;
++        }
++
++        final List<ItemStack> changedItems = List.copyOf(this.pendingInventoryChanges.values());
++        this.pendingInventoryChanges.clear();
++        CriteriaTriggers.INVENTORY_CHANGED.trigger(this, this.getInventory(), changedItems);
++    }
++    // KioCG end - optimize trigger advancements
++
+     private @Nullable RemoteChatSession chatSession;
+     public final @Nullable Object object;
+     private final CommandSource commandSource = new CommandSource() {
 @@ -435,6 +_,12 @@
      public boolean isRealPlayer; // Paper
      public com.destroystokyo.paper.event.entity.@Nullable PlayerNaturallySpawnCreaturesEvent playerNaturallySpawnedEvent; // Paper - PlayerNaturallySpawnCreaturesEvent
@@ -13,6 +69,22 @@
  
      // Paper start - rewrite chunk system
      private ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.PlayerChunkLoaderData chunkLoader;
+@@ -718,6 +_,7 @@
+ 
+     @Override
+     public void tick() {
++        this.flushInventoryChanges(); // KioCG - optimize trigger advancements
+         // CraftBukkit start
+         if (this.joining) {
+             this.joining = false;
+@@ -759,6 +_,7 @@
+         }
+ 
+         CriteriaTriggers.TICK.trigger(this);
++        if (this.tickCount % (20 * 60) == 0) CriteriaTriggers.MINUTE.trigger(this); // KioCG - optimize trigger advancements
+         if (this.levitationStartPos != null) {
+             CriteriaTriggers.LEVITATION.trigger(this, this.levitationStartPos, this.tickCount - this.levitationStartTime);
+         }
 @@ -767,7 +_,116 @@
          this.trackEnteredOrExitedLavaOnVehicle();
          this.updatePlayerAttributes();
@@ -139,7 +211,7 @@
                  this.awardStat(Stats.PLAY_TIME);
                  this.awardStat(Stats.TOTAL_WORLD_TIME);
                  if (this.isAlive()) {
-@@ -820,7 +_,51 @@
+@@ -820,7 +_,55 @@
  
                  if (!this.isSleeping()) {
                      this.awardStat(Stats.TIME_SINCE_REST);
@@ -182,7 +254,11 @@
 +                // KioCG end - EXP is life
 +
 +                // KioCG start - terrifying Cave
-+                if (this.tickCount % 20 == 0 && !this.getAbilities().invulnerable && !this.hasEffect(MobEffects.NIGHT_VISION) && this.level().getRawBrightness(this.blockPosition(), 0) <= 0) {
++                if (this.tickCount % 20 == 0
++                        && !this.getAbilities().invulnerable
++                        && !this.hasEffect(MobEffects.NIGHT_VISION)
++                        && this.level().getWorld().getEnvironment() == org.bukkit.World.Environment.NORMAL
++                        && this.level().getRawBrightness(this.blockPosition(), 0) <= 0) {
 +                    double x = this.random.triangle(this.getX(), 16.0);
 +                    double y = this.random.triangle(this.getY(), 8.0);
 +                    double z = this.random.triangle(this.getZ(), 16.0);

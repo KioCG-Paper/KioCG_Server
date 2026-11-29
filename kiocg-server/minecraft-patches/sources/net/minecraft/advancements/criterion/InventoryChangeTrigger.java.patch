@@ -1,0 +1,56 @@
+--- a/net/minecraft/advancements/criterion/InventoryChangeTrigger.java
++++ b/net/minecraft/advancements/criterion/InventoryChangeTrigger.java
+@@ -20,7 +_,7 @@
+         return InventoryChangeTrigger.TriggerInstance.CODEC;
+     }
+ 
+-    public void trigger(final ServerPlayer player, final Inventory inventory, final ItemStack changedItem) {
++    public void trigger(final ServerPlayer player, final Inventory inventory, final java.util.Collection<ItemStack> changedItems) { // KioCG - optimize trigger advancements
+         int slotsFull = 0;
+         int slotsEmpty = 0;
+         int slotsOccupied = 0;
+@@ -37,13 +_,13 @@
+             }
+         }
+ 
+-        this.trigger(player, inventory, changedItem, slotsFull, slotsEmpty, slotsOccupied);
++        this.trigger(player, inventory, changedItems, slotsFull, slotsEmpty, slotsOccupied); // KioCG - optimize trigger advancements
+     }
+ 
+     private void trigger(
+-        final ServerPlayer player, final Inventory inventory, final ItemStack changedItem, final int slotsFull, final int slotsEmpty, final int slotsOccupied
++        final ServerPlayer player, final Inventory inventory, final java.util.Collection<ItemStack> changedItems, final int slotsFull, final int slotsEmpty, final int slotsOccupied // KioCG - optimize trigger advancements
+     ) {
+-        this.trigger(player, t -> t.matches(inventory, changedItem, slotsFull, slotsEmpty, slotsOccupied));
++        this.trigger(player, t -> t.matches(inventory, changedItems, slotsFull, slotsEmpty, slotsOccupied)); // KioCG - optimize trigger advancements
+     }
+ 
+     public record TriggerInstance(
+@@ -81,7 +_,7 @@
+             return hasItems(predicates);
+         }
+ 
+-        public boolean matches(final Inventory inventory, final ItemStack changedItem, final int slotsFull, final int slotsEmpty, final int slotsOccupied) {
++        public boolean matches(final Inventory inventory, final java.util.Collection<ItemStack> changedItems, final int slotsFull, final int slotsEmpty, final int slotsOccupied) { // KioCG - optimize trigger advancements
+             if (!this.slots.matches(slotsFull, slotsEmpty, slotsOccupied)) {
+                 return false;
+             }
+@@ -107,7 +_,17 @@
+ 
+                 return predicates.isEmpty();
+             } else {
+-                return !changedItem.isEmpty() && this.items.get(0).test(changedItem);
++                // KioCG start - optimize trigger advancements
++                final ItemPredicate predicate = this.items.get(0);
++
++                for (final ItemStack changedItem : changedItems) {
++                    if (!changedItem.isEmpty() && predicate.test(changedItem)) {
++                        return true;
++                    }
++                }
++
++                return false;
++                // KioCG end - optimize trigger advancements
+             }
+         }
+ 
