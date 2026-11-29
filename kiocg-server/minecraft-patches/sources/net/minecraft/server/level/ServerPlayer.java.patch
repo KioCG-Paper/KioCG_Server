@@ -319,6 +319,14 @@
          // Paper start - cancellable death event
          if (event.isCancelled()) {
              // make compatible with plugins that might have already set the health in an event listener
+@@ -1538,6 +_,7 @@
+         this.isChangingDimension = true;
+         LevelData levelData = newLevel.getLevelData();
+         this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(newLevel), ClientboundRespawnPacket.KEEP_ALL_DATA));
++        com.kiocg.server.commands.TickingViewerCommand.onPlayerReset(this); // KioCG - ticking viewer
+         this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+         PlayerList playerList = this.server.getPlayerList();
+         playerList.sendPlayerPermissionLevel(this);
 @@ -2168,6 +_,7 @@
              // this.getAttributes().assignPermanentModifiers(oldPlayer.getAttributes()); // CraftBukkit
              this.setHealth(oldPlayer.getHealth());

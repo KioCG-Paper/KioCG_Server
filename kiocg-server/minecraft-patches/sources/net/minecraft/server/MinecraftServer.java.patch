@@ -35,7 +35,7 @@
              // Spigot start
              // Paper start
              LOGGER.info("Running delayed init tasks");
-@@ -1639,6 +_,16 @@
+@@ -1639,11 +_,22 @@
              }
          }
  
@@ -52,6 +52,12 @@
          this.server.spark.tickStart(); // Paper - spark
          new com.destroystokyo.paper.event.server.ServerTickStartEvent(this.tickCount+1).callEvent(); // Paper - Server Tick Events
          this.tickCount++;
+         this.tickRateManager.tick();
+         this.tickChildren(haveTime);
++        com.kiocg.server.commands.TickingViewerCommand.tickEnd(); // KioCG - ticking viewer
+         if (nano - this.lastServerStatus >= STATUS_EXPIRE_TIME_NANOS) {
+             this.lastServerStatus = nano;
+             this.status = this.buildServerStatus();
 @@ -1810,13 +_,13 @@
          if (this.tickRateManager.runsNormally()) {
              profiler.push("clocks");

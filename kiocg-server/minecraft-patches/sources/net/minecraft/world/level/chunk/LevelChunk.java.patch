@@ -19,7 +19,7 @@
                          BlockState blockState = LevelChunk.this.getBlockState(pos);
                          if (this.blockEntity.getType().isValid(blockState)) {
                              this.ticker.tick(LevelChunk.this.level, this.blockEntity.getBlockPos(), blockState, this.blockEntity);
-+                            com.kiocg.server.commands.TickingViewerCommand.onBlockEntityTicking(LevelChunk.this.level, this.blockEntity.getBlockPos(), blockState); // KioCG - ticking viewer
++                            com.kiocg.server.commands.TickingViewerCommand.onBlockEntityTicking(LevelChunk.this.level, this.blockEntity.getBlockPos()); // KioCG - ticking viewer
                              this.loggedInvalidBlockState = false;
                              // Paper start - Remove the Block Entity if it's invalid
                          } else {
