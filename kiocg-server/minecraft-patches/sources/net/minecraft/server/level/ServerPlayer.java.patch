@@ -85,7 +85,7 @@
          if (this.levitationStartPos != null) {
              CriteriaTriggers.LEVITATION.trigger(this, this.levitationStartPos, this.tickCount - this.levitationStartTime);
          }
-@@ -767,7 +_,116 @@
+@@ -767,7 +_,114 @@
          this.trackEnteredOrExitedLavaOnVehicle();
          this.updatePlayerAttributes();
          this.advancements.flushDirty(this, true);
@@ -124,9 +124,7 @@
 +    // 连续多少秒达到进入阈值才惩罚（防单次尖峰）
 +    private static final int OVERLOAD_CONFIRM_SECONDS = 5;
 +    // 连续多少秒低于退出阈值才解除惩罚（防抖动）
-+    private static final int OVERLOAD_RELEASE_SECONDS = 5;
-+    // 退出阈值 = 进入阈值 * 该比例，两者之间是滞回区间
-+    private static final double OVERLOAD_RELEASE_RATIO = 0.8;
++    private static final int OVERLOAD_RELEASE_SECONDS = 0;
 +
 +    // 当前是否处于惩罚状态
 +    private boolean overloaded = false;
@@ -138,15 +136,15 @@
 +    private boolean wasOverloaded = false;
 +
 +    /**
-+     * 每 20 tick 调用一次，用滞回 + 连续确认更新惩罚状态。
++     * 每 20 tick 调用一次，用连续确认更新惩罚状态。
 +     *
 +     * @param load     当前模拟区域负载
-+     * @param lowPhase 进入惩罚的阈值
++     * @param lowPhase 进入惩罚的阈值，同时也是解除惩罚的阈值
 +     */
 +    private void updateOverload(long load, long lowPhase) {
 +        if (this.overloaded) {
 +            // 惩罚中：必须连续多秒低于退出阈值才解除
-+            if (load < (long) (lowPhase * OVERLOAD_RELEASE_RATIO)) {
++            if (load < lowPhase) {
 +                if (++this.relaxSeconds >= OVERLOAD_RELEASE_SECONDS) {
 +                    this.overloaded = false;
 +                    this.relaxSeconds = 0;
