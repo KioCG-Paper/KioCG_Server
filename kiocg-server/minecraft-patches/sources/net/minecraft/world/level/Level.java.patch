@@ -20,7 +20,7 @@
  
      @Override
      public boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags, final int updateLimit) {
-+        if (this.destroyingBlocks.containsKey(pos)) this.destroyBlockProgress(-1, pos, -1); // KioCG - keep block destruction
++        if (!this.destroyingBlocks.isEmpty() && this.destroyingBlocks.containsKey(pos)) this.destroyBlockProgress(-1, pos, -1); // KioCG - keep block destruction
 +
          // CraftBukkit start - tree generation
          if (this.captureTreeGeneration) {

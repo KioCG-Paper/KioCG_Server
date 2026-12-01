@@ -4,7 +4,7 @@
      private final boolean tickTime;
      private final LevelDebugSynchronizers debugSynchronizers = new LevelDebugSynchronizers(this);
  
-+    private final Object2IntOpenHashMap<ChunkPos> mobFarmRestrictor = new Object2IntOpenHashMap<>(); // KioCG - mob farm restrictor
++    private final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap mobFarmRestrictor = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap(); // KioCG - mob farm restrictor
 +
      // CraftBukkit start
      private final ResourceKey<LevelStem> typeKey;
@@ -55,7 +55,7 @@
 +
 +            // KioCG start - keep block destruction
 +            // 客户端会清理400刻之前的方块破坏纹理
-+            if (this.lagCompensationTick % 20 == 0) {
++            if (!this.destroyingBlocks.isEmpty() && this.lagCompensationTick % 20 == 0) {
 +                java.util.Iterator<BlockDestructionProgress> iterator = this.destroyingBlocks.values().iterator();
 +                while (iterator.hasNext()) {
 +                    BlockDestructionProgress blockDestructionProgress = iterator.next();
@@ -191,17 +191,17 @@
                  ? this.getDestroyType(GameRules.MOB_EXPLOSION_DROP_DECAY)
                  : Explosion.BlockInteraction.KEEP;
              case TNT -> this.getDestroyType(GameRules.TNT_EXPLOSION_DROP_DECAY);
-@@ -2532,6 +_,42 @@
+@@ -2532,6 +_,44 @@
          return this.getEntities().getAll();
      }
  
 +    // KioCG start - mob farm restrictor
 +    public void increaseMobLimit(final Entity entity) {
-+        this.mobFarmRestrictor.addTo(entity.chunkPosition(), 1);
++        this.mobFarmRestrictor.addTo(entity.chunkPosition().pack(), 1);
 +    }
 +
 +    public void increaseMobLimit(final Entity entity, final int incr) {
-+        this.mobFarmRestrictor.addTo(entity.chunkPosition(), incr);
++        this.mobFarmRestrictor.addTo(entity.chunkPosition().pack(), incr);
 +    }
 +
 +    public void decreaseMobLimit(final Entity entity) {
@@ -209,7 +209,9 @@
 +            return;
 +        }
 +
-+        ChunkPos chunkPos = ChunkPos.containing(BlockPos.containing(entity.origin));
++        final int chunkX = SectionPos.blockToSectionCoord(Mth.floor(entity.origin.x));
++        final int chunkZ = SectionPos.blockToSectionCoord(Mth.floor(entity.origin.z));
++        final long chunkPos = ChunkPos.pack(chunkX, chunkZ);
 +        if (entity.originWorld.equals(this.uuid)) {
 +            this.mobFarmRestrictor.addTo(chunkPos, -1);
 +        } else {
@@ -222,8 +224,8 @@
 +        }
 +    }
 +
-+    public boolean reachMobLimit(final ChunkPos chunkPos) {
-+        return this.mobFarmRestrictor.getInt(chunkPos) >= 16;
++    public boolean reachMobLimit(final long chunkPos) {
++        return this.mobFarmRestrictor.get(chunkPos) >= 16;
 +    }
 +
 +    public void resetMobLimit() {

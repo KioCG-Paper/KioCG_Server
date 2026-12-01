@@ -20,11 +20,22 @@
          if (recipe.isPresent()) {
              ItemStack result = recipe.get().value().assemble(input);
              if (!result.isEmpty()) {
-@@ -48,7 +_,7 @@
+@@ -48,7 +_,18 @@
              }
          }
  
 -        LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", itemStack);
++        // KioCG start - modify recipes: 食物配方已不存在熔炉中，修复火焰附加杀生物不掉落熟肉的问题
++        Optional<RecipeHolder<net.minecraft.world.item.crafting.SmokingRecipe>> smokingRecipe = level.recipeAccess().getRecipeFor(RecipeType.SMOKING, input, level);
++        if (smokingRecipe.isPresent()) {
++            ItemStack result = smokingRecipe.get().value().assemble(input);
++            if (!result.isEmpty()) {
++                int newCount = (this.useInputCount ? itemStack.count() : 1) * result.getCount();
++                return result.copyWithCount(Math.min(newCount, result.getMaxStackSize()));
++            }
++        }
++        // KioCG end - modify recipes: 食物配方已不存在熔炉中，修复火焰附加杀生物不掉落熟肉的问题
++
 +        // LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", itemStack); // KioCG - more enchantments
          return itemStack;
      }

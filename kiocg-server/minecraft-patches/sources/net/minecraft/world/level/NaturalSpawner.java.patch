@@ -4,7 +4,7 @@
          profiler.push("spawner");
  
          for (MobCategory mobCategory : spawningCategories) {
-+            if (mobCategory.isFriendly() || !level.reachMobLimit(chunk.getPos())) { // KioCG - mob farm restrictor
++            if (mobCategory.isFriendly() || !level.reachMobLimit(chunk.getPos().pack())) { // KioCG - mob farm restrictor
              // Paper start - Optional per player mob spawns
              final boolean canSpawn;
              int maxSpawns = Integer.MAX_VALUE;
@@ -21,7 +21,7 @@
                      double xx = x + 0.5;
                      double zz = z + 0.5;
 +
-+                    if (!mobCategory.isFriendly() && level.reachMobLimit(ChunkPos.containing(pos))) continue; // KioCG - mob farm restrictor
++                    if (!mobCategory.isFriendly() && level.reachMobLimit(ChunkPos.pack(pos))) continue; // KioCG - mob farm restrictor
 +
                      Player nearestPlayer = level.getNearestPlayer(xx, yStart, zz, -1.0, false);
                      if (nearestPlayer != null) {

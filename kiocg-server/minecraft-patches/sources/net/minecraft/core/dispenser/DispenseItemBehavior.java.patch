@@ -1,13 +1,16 @@
 --- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
 +++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
-@@ -571,8 +_,10 @@
+@@ -571,8 +_,13 @@
              protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
                  ServerLevel level = source.level();
                  BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
 -                List<Armadillo> armadillos = level.getEntitiesOfClass(Armadillo.class, new AABB(pos), EntitySelector.NO_SPECTATORS);
 -                if (armadillos.isEmpty()) {
 +                // KioCG start - raising animals
-+                List<net.minecraft.world.entity.animal.Animal> animals = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, new AABB(pos), EntitySelector.NO_SPECTATORS);
++                List<? extends net.minecraft.world.entity.animal.Animal> animals = level.getEntitiesOfClass(Armadillo.class, new AABB(pos), EntitySelector.NO_SPECTATORS);
++                if (animals.isEmpty()) {
++                    animals = level.getEntitiesOfClass(net.minecraft.world.entity.animal.turtle.Turtle.class, new AABB(pos), EntitySelector.NO_SPECTATORS);
++                }
 +                if (animals.isEmpty()) {
 +                    // KioCG end - raising animals
                      this.setSuccess(false);

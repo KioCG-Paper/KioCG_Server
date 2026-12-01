@@ -58,6 +58,19 @@
                                  if (burn(entity.items, ingredient, burnResult, recipe, level, entity.worldPosition)) { // CraftBukkit - add level & pos // Paper - make burn return a boolean again, add recipe
                                  entity.setRecipeUsed(recipe);
                                  } // Paper
+@@ -320,6 +_,12 @@
+                 return false;
+             }
+         }
++        // KioCG start - fortune smelting: 防止数量超过存档编码上限
++        ItemStack resultSlot = items.get(SLOT_RESULT);
++        if (resultSlot.getCount() > net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE) {
++            resultSlot.setCount(net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE);
++        }
++        // KioCG end - fortune smelting: 防止数量超过存档编码上限
+         /*
+         if (resultItemStack.isEmpty()) {
+             items.set(2, result.copy());
 @@ -418,7 +_,14 @@
      public void setRecipeUsed(final @Nullable RecipeHolder<?> recipeUsed) {
          if (recipeUsed != null) {

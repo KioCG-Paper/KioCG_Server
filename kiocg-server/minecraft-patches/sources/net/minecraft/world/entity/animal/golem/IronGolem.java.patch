@@ -8,7 +8,7 @@
 +    @Override
 +    public boolean checkSpawnRules(final net.minecraft.world.level.LevelAccessor level, final net.minecraft.world.entity.EntitySpawnReason spawnReason) {
 +        if (level instanceof ServerLevel serverLevel && spawnReason == net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED) {
-+            return !serverLevel.reachMobLimit(this.chunkPosition());
++            return !serverLevel.reachMobLimit(this.chunkPosition().pack());
 +        }
 +        return super.checkSpawnRules(level, spawnReason);
 +    }

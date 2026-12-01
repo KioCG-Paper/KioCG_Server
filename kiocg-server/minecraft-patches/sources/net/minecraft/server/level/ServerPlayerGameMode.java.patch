@@ -13,7 +13,7 @@
              }
          }
 +
-+        this.veinchains.removeIf(veinchain -> !veinchain.tick(this.player, this.player.getMainHandItem())); // KioCG - more enchantments
++        if (!this.veinchains.isEmpty()) this.veinchains.removeIf(veinchain -> !veinchain.tick(this.player, this.player.getMainHandItem())); // KioCG - more enchantments
      }
  
      private float incrementDestroyProgress(final BlockState blockState, final BlockPos delayedDestroyPos, final int destroyStartTick) {

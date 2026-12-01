@@ -25,9 +25,9 @@ public class Insulation {
 
         int insulationLevel = itemStack.getEnchantments().getLevel(INSULATION);
         if (insulationLevel > 0) {
-            player.insulationLevels.put(slot, insulationLevel);
+            player.insulationTotal += insulationLevel - player.insulationLevels.put(slot, insulationLevel);
         } else {
-            player.insulationLevels.removeInt(slot);
+            player.insulationTotal -= player.insulationLevels.removeInt(slot);
         }
     }
 }

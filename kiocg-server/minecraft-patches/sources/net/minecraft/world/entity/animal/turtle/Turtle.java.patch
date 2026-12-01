@@ -28,6 +28,15 @@
          }
      }
  
+-    @Override
+-    protected void ageBoundaryReached() {
+-        super.ageBoundaryReached();
+-        if (!this.isBaby() && this.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_DROPS)) {
+-            this.forceDrops = true; // CraftBukkit
+-            this.dropFromGiftLootTable(level, BuiltInLootTables.TURTLE_GROW, this::spawnAtLocation);
+-            this.forceDrops = false; // CraftBukkit
+-        }
+-    }
 +    // KioCG start - raising animals
 +    // @Override
 +    // protected void ageBoundaryReached() {
@@ -39,21 +48,15 @@
 +    //     }
 +    // }
 +
-     @Override
--    protected void ageBoundaryReached() {
--        super.ageBoundaryReached();
--        if (!this.isBaby() && this.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_DROPS)) {
++    @Override
 +    protected void customServerAiStep(final ServerLevel level) {
 +        if (this.isAlive() && --this.scuteTime <= 0 && this.shouldDropLoot(level)) {
-             this.forceDrops = true; // CraftBukkit
--            this.dropFromGiftLootTable(level, BuiltInLootTables.TURTLE_GROW, this::spawnAtLocation);
++            this.forceDrops = true; // CraftBukkit
 +            if (this.dropFromGiftLootTable(level, BuiltInLootTables.TURTLE_GROW, this::spawnAtLocation)) {
 +                this.playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
 +                this.gameEvent(GameEvent.ENTITY_PLACE);
 +            }
-             this.forceDrops = false; // CraftBukkit
--        }
--    }
++            this.forceDrops = false; // CraftBukkit
 +
 +            this.scuteTime = this.pickNextScuteDropTime();
 +        }
@@ -79,18 +82,18 @@
 +    public boolean brushOffScute(final net.minecraft.world.entity.@Nullable Entity interactingEntity, final ItemStack tool) {
 +        if (this.isBaby()) {
 +            return false;
-+        } else {
-+            if (this.level() instanceof ServerLevel level) {
-+                this.forceDrops = true; // CraftBukkit
-+                this.dropFromEntityInteractLootTable(level, BuiltInLootTables.TURTLE_GROW, interactingEntity, tool, this::spawnAtLocation);
-+                this.forceDrops = false; // CraftBukkit
-+                this.playSound(SoundEvents.ARMADILLO_BRUSH);
-+                this.gameEvent(GameEvent.ENTITY_INTERACT);
-+            }
-+
-+            this.setBaby(true); // KioCG - raising animals
-+            return true;
 +        }
++
++        if (this.level() instanceof ServerLevel level) {
++            this.forceDrops = true; // CraftBukkit
++            this.dropFromEntityInteractLootTable(level, BuiltInLootTables.TURTLE_GROW, interactingEntity, tool, this::spawnAtLocation);
++            this.forceDrops = false; // CraftBukkit
++            this.playSound(SoundEvents.ARMADILLO_BRUSH);
++            this.gameEvent(GameEvent.ENTITY_INTERACT);
++        }
++
++        this.setBaby(true); // KioCG - raising animals
++        return true;
 +    }
 +    // KioCG end - raising animals
  
