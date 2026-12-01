@@ -1,6 +1,8 @@
 package com.kiocg.world.food;
 
 import net.minecraft.core.QuartPos;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
@@ -12,10 +14,15 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.util.List;
+
 public class ThirstData {
     public static final int MAX_THIRST = 20;
     public static final int HEAL_LEVEL = 19; // 19和20都显示完整的气泡
     public static final float DEHYDRATION_DROP = 4.0F;
+    // 气泡档: [30(c-1)+3, 30c]
+    // 陆地 = 下沿 + MARGIN（向上预测/切换余量 22/5）
+    // 水下 = 上沿 - MARGIN（向下预测/切换余量 22/5）
     public static final int AIR_OFFSET_TICK = 5;
 
     private int thirstLevel = MAX_THIRST;
@@ -70,9 +77,9 @@ public class ThirstData {
     private int getAirSupplyDisplay() {
         int clientLevel = Mth.ceil(thirstLevel / 2.0);
         if (!underWater) {
-            return 30 * (clientLevel - 1) + (3 + AIR_OFFSET_TICK);
+            return (30 * (clientLevel - 1) + 3) + AIR_OFFSET_TICK;
         } else {
-            return 30 * clientLevel - (1 + AIR_OFFSET_TICK);
+            return (30 * clientLevel) - AIR_OFFSET_TICK;
         }
     }
 
@@ -101,7 +108,10 @@ public class ThirstData {
                 }
             }
 
-            player.getEntityData().set(Entity.DATA_AIR_SUPPLY_ID, getAirSupplyDisplay(), true);
+            // 客户端会对本地玩家的氧气做预测（陆地上回氧、水下消耗），所以每个 tick 都需要把权威显示值单独发给本人。
+            // 不能用 SynchedEntityData#set(..., true)：那会把该数据项标脏，随后通过实体追踪广播给所有观察者，
+            // 而其他玩家的客户端并不需要本玩家的氧气值。
+            player.connection.send(new ClientboundSetEntityDataPacket(player.getId(), List.of(SynchedEntityData.DataValue.create(Entity.DATA_AIR_SUPPLY_ID, getAirSupplyDisplay()))));
         }
     }
 

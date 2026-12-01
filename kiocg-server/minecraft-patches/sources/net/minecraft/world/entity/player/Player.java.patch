@@ -66,9 +66,41 @@
          this.experienceProgress = this.experienceProgress + (float)i / this.getXpNeededForNextLevel();
          this.totalExperience = Mth.clamp(this.totalExperience + i, 0, Integer.MAX_VALUE);
  
-@@ -1669,7 +_,7 @@
+@@ -1651,25 +_,39 @@
+     }
+ 
+     public void onEnchantmentPerformed(final ItemStack itemStack, final int enchantmentCost) {
++        boolean has = this.experienceLevel > 0; // KioCG - EXP is life
+         this.experienceLevel -= enchantmentCost;
+         if (this.experienceLevel < 0) {
+             this.experienceLevel = 0;
+             this.experienceProgress = 0.0F;
              this.totalExperience = 0;
          }
++        // KioCG start - EXP is life
++        if (this.experienceLevel == 0 && has) {
++            this.level().playSound(null, this, this.getDeathSound(), net.minecraft.sounds.SoundSource.PLAYERS, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
++            this.getBukkitEntity().showTitle(net.kyori.adventure.title.Title.title(io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.player.permadeathWarningTitle, io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.player.permadeathWarningSubtitle));
++        }
++        // KioCG end - EXP is life
+ 
+         this.enchantmentSeed = this.random.nextInt();
+     }
+ 
+     public void giveExperienceLevels(final int amount) {
++        boolean has = this.experienceLevel > 0; // KioCG - EXP is life
+         this.experienceLevel = IntMath.saturatedAdd(this.experienceLevel, amount);
+         if (this.experienceLevel < 0) {
+             this.experienceLevel = 0;
+             this.experienceProgress = 0.0F;
+             this.totalExperience = 0;
+         }
++        // KioCG start - EXP is life
++        if (this.experienceLevel == 0 && has) {
++            this.level().playSound(null, this, this.getDeathSound(), net.minecraft.sounds.SoundSource.PLAYERS, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
++            this.getBukkitEntity().showTitle(net.kyori.adventure.title.Title.title(io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.player.permadeathWarningTitle, io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.player.permadeathWarningSubtitle));
++        }
++        // KioCG end - EXP is life
  
 -        if (amount > 0 && this.experienceLevel % 5 == 0 && this.lastLevelUpTime < this.tickCount - 100.0F) {
 +        if (amount > 0 && this.experienceLevel % 10000 == 0 && this.lastLevelUpTime < this.tickCount - 100.0F) { // KioCG - EXP is money
