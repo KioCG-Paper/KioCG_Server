@@ -1,5 +1,13 @@
 --- a/net/minecraft/world/inventory/AnvilMenu.java
 +++ b/net/minecraft/world/inventory/AnvilMenu.java
+@@ -33,6 +_,7 @@
+     public int repairItemCountCost;
+     public @Nullable String itemName;
+     public final DataSlot cost = DataSlot.standalone();
++    public final DataSlot costRemote = DataSlot.standalone(); // KioCG - EXP is money: 使客户端显示消耗的等级
+     private boolean onlyRenaming = false;
+     private static final int COST_FAIL = 0;
+     private static final int COST_BASE = 1;
 @@ -47,7 +_,7 @@
      private static final int SLOT_Y_PLACEMENT = 47;
      // CraftBukkit start
@@ -9,11 +17,20 @@
      private org.bukkit.craftbukkit.inventory.view.CraftAnvilView bukkitEntity;
      // CraftBukkit end
      public boolean bypassEnchantmentLevelRestriction = false; // Paper - bypass anvil level restrictions
+@@ -58,7 +_,7 @@
+ 
+     public AnvilMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
+         super(MenuType.ANVIL, containerId, inventory, access, createInputSlotDefinitions());
+-        this.addDataSlot(this.cost);
++        this.addDataSlot(this.costRemote); // KioCG - EXP is money: 使客户端显示消耗的等级
+     }
+ 
+     private static ItemCombinerMenuSlotDefinition createInputSlotDefinitions() {
 @@ -134,19 +_,25 @@
  
      @Override
      public void createResult() {
-+        this.resetPlayerAbilities(); // KioCG - EXP is money: 使客户端显示消耗的等级
++        this.clientDisplayCache = null; // KioCG - EXP is money: 使客户端显示消耗的等级
          ItemStack input = this.inputSlots.getItem(0);
          this.onlyRenaming = false;
          this.cost.set(1);
@@ -107,7 +124,7 @@
              this.cost.set(finalPrice);
              if (price <= 0) {
                  result = ItemStack.EMPTY;
-@@ -278,11 +_,14 @@
+@@ -278,6 +_,7 @@
                  }
  
                  if (namingCost != price || namingCost == 0) {
@@ -115,13 +132,6 @@
                      baseCost = calculateIncreasedRepairCost(baseCost);
                  }
  
-                 result.set(DataComponents.REPAIR_COST, baseCost);
-                 EnchantmentHelper.setEnchantments(result, enchantments.toImmutable());
-+
-+                if (this.mayPickup(this.player, true)) this.sendFakeAbilities(); // KioCG - EXP is money: 使客户端显示消耗的等级
-             }
- 
-             org.bukkit.craftbukkit.event.CraftEventFactory.callPrepareAnvilEvent(this.getBukkitView(), result); // CraftBukkit
 @@ -302,6 +_,8 @@
          String validatedName = validateName(name);
          if (validatedName != null && !validatedName.equals(this.itemName)) {
@@ -140,42 +150,121 @@
  
              this.createResult();
              org.bukkit.craftbukkit.event.CraftEventFactory.callPrepareResultEvent(this, RESULT_SLOT); // Paper - Add PrepareResultEvent
-@@ -327,6 +_,38 @@
-     public int getCost() {
-         return this.cost.get();
+@@ -318,6 +_,117 @@
+             return false;
+         }
      }
 +
 +    // KioCG start - EXP is money: 使客户端显示消耗的等级
 +    @Override
-+    public void removed(final Player player) {
-+        super.removed(player);
-+        this.resetPlayerAbilities();
++    public void broadcastChanges() {
++        this.updateCostRemote();
++        super.broadcastChanges();
++        this.updateClientResultDisplay();
 +    }
 +
-+    private boolean fakeAbilitiesSent = false;
++    @Override
++    public void sendAllDataToRemote() {
++        this.updateCostRemote();
++        // 全量同步后客户端看到的是真实结果物品，虚拟显示需要重新发送
++        this.clientShowsVirtualResult = false;
++        super.sendAllDataToRemote();
++        this.updateClientResultDisplay();
++    }
 +
-+    private void sendFakeAbilities() {
-+        if (!fakeAbilitiesSent && this.player instanceof ServerPlayer serverPlayer) {
-+            final net.minecraft.world.entity.player.Abilities abilities = new net.minecraft.world.entity.player.Abilities();
-+            abilities.apply(serverPlayer.getAbilities().pack());
-+            abilities.instabuild = true;
-+
-+            if (serverPlayer.connection != null) {
-+                serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket(abilities));
-+                fakeAbilitiesSent = true;
++    private void updateCostRemote() {
++        if (this.cost.get() > 0) {
++            if (this.mayPickup(player, true)) {
++                this.costRemote.set(0);
++            } else {
++                this.costRemote.set(40);
 +            }
++        } else {
++            this.costRemote.set(this.cost.get());
 +        }
 +    }
 +
-+    private void resetPlayerAbilities() {
-+        if (fakeAbilitiesSent && this.player instanceof ServerPlayer serverPlayer) {
-+            if (serverPlayer.connection != null) {
-+                serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket(serverPlayer.getAbilities()));
-+                fakeAbilitiesSent = false;
++    @Override
++    public void setRemoteSlotUnsafe(final int slot, final net.minecraft.network.HashedStack itemStack) {
++        if (slot == RESULT_SLOT) {
++            // 客户端上报了结果槽变化，super.broadcastChanges 会补发真实物品，虚拟显示需要重新发送
++            this.clientShowsVirtualResult = false;
++        }
++        super.setRemoteSlotUnsafe(slot, itemStack);
++    }
++
++    // 客户端当前是否显示虚拟物品
++    private boolean clientShowsVirtualResult;
++    // 上一次发给客户端的虚拟结果物品缓存
++    private @Nullable ClientResultDisplay clientDisplayCache;
++
++    /**
++     * 在结果物品名称后追加“（附魔花费：X）”，只作为虚拟物品发给客户端，避免玩家取出的物品带上后缀。
++     * 真实物品以及客户端槽位数据（remoteSlots）都不改动；玩家取走时客户端会先本地预测，随后由服务端校正回真实物品。
++     * 注意：铁砧界面打开期间本方法每 tick 都会被调用，因此先用缓存做轻量比较，
++     * 只有真实结果物品或显示参数真的变化时才 copy 物品、构造名称组件。
++     */
++    private void updateClientResultDisplay() {
++        final ItemStack realResult = this.getSlot(RESULT_SLOT).getItem();
++        final int cost = this.cost.get();
++        final boolean displayCost = !realResult.isEmpty() && cost >= 0 && !this.player.hasInfiniteMaterials();
++
++        if (!displayCost) {
++            this.clientDisplayCache = null;
++            if (this.clientShowsVirtualResult) {
++                // 之前显示过带后缀的虚拟物品，这里补发真实物品把后缀清掉
++                this.clientShowsVirtualResult = false;
++                this.sendResultSlot(realResult);
 +            }
++            return;
++        }
++
++        final ItemStack displayResult;
++
++        final ClientResultDisplay cache = this.clientDisplayCache;
++        final boolean enough = this.player.experienceLevel >= cost;
++        // 快速路径：真实结果和显示参数都没变时直接返回
++        if (cache != null && cache.isStillValid(realResult, cost, enough)) {
++            if (this.clientShowsVirtualResult) {
++                return;
++            }
++
++            displayResult = cache.item();
++        } else {
++            displayResult = getDisplayResult(realResult, cost, enough);
++            this.clientDisplayCache = new ClientResultDisplay(displayResult, realResult.copy(), cost, enough);
++        }
++
++        this.clientShowsVirtualResult = true;
++        this.sendResultSlot(displayResult);
++    }
++
++    private static ItemStack getDisplayResult(final ItemStack realResult, final int cost, final boolean enough) {
++        final ItemStack displayResult = realResult.copy();
++        // 已有自定义名称的物品追加到自定义名称上；否则替换物品名称，避免额外把名字变成斜体
++        displayResult.set(
++                realResult.has(DataComponents.CUSTOM_NAME) ? DataComponents.CUSTOM_NAME : DataComponents.ITEM_NAME,
++                Component.empty()
++                        .append(realResult.getHoverName())
++                        .append(Component.literal("（附魔花费：" + cost + "）")
++                                .withStyle(enough ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED))
++        );
++        return displayResult;
++    }
++
++    private void sendResultSlot(final ItemStack itemStack) {
++        ((ServerPlayer) this.player).connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(
++                this.containerId, this.incrementStateId(), RESULT_SLOT, itemStack
++        ));
++    }
++
++    // 虚拟结果物品的缓存：上一次构建的物品 + 生成它时的真实结果副本和显示参数。
++    private record ClientResultDisplay(ItemStack item, ItemStack source, int cost, boolean enough) {
++        boolean isStillValid(final ItemStack realResult, final int cost, final boolean enough) {
++            return cost == this.cost && enough == this.enough && ItemStack.matches(realResult, this.source);
 +        }
 +    }
 +    // KioCG end - EXP is money: 使客户端显示消耗的等级
  
-     // CraftBukkit start
-     @Override
+     private static @Nullable String validateName(final String name) {
+         String filteredName = StringUtil.filterText(name);
