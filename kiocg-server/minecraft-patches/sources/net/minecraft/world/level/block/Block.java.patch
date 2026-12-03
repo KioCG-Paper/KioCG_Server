@@ -1,0 +1,15 @@
+--- a/net/minecraft/world/level/block/Block.java
++++ b/net/minecraft/world/level/block/Block.java
+@@ -685,7 +_,11 @@
+     }
+ 
+     protected int tryDropExperience(final ServerLevel level, final BlockPos pos, final ItemStack tool, final IntProvider xpRange) { // CraftBukkit
+-        int experience = EnchantmentHelper.processBlockExperience(level, tool, xpRange.sample(level.getRandom()));
++        // KioCG start - more enchantments
++        int sample = xpRange.sample(level.getRandom());
++        int experience = EnchantmentHelper.processBlockExperience(level, tool, sample);
++        if (!tool.isEmpty() && !tool.isCorrectToolForDrops(level.getBlockState(pos))) experience = Math.min(experience, sample);
++        // KioCG end - more enchantments
+         if (experience > 0) {
+             // CraftBukkit start
+             // this.popExperience(level, pos, experience);
