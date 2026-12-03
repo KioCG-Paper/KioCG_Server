@@ -1,0 +1,59 @@
+--- a/net/minecraft/world/level/block/AnvilBlock.java
++++ b/net/minecraft/world/level/block/AnvilBlock.java
+@@ -54,6 +_,39 @@
+         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise());
+     }
+ 
++    // KioCG start - repair anvil
++    @Override
++    protected InteractionResult useItemOn(
++            final net.minecraft.world.item.ItemStack itemStack,
++            final BlockState state,
++            final Level level,
++            final BlockPos pos,
++            final Player player,
++            final net.minecraft.world.InteractionHand hand,
++            final BlockHitResult hitResult
++    ) {
++        if (itemStack.is(net.minecraft.world.item.Items.IRON_INGOT)) {
++            if (!state.is(Blocks.ANVIL)) {
++                if (player.getRandom().nextFloat() < 0.12F) {
++                    BlockState newBlockState = AnvilBlock.repair(state);
++                    if (newBlockState != null) {
++                        level.setBlock(pos, newBlockState, Block.UPDATE_CLIENTS);
++                    }
++                    level.levelEvent(LevelEvent.SOUND_ANVIL_USED, pos, 0);
++                } else {
++                    level.levelEvent(LevelEvent.SOUND_ANVIL_LAND, pos, 0);
++                }
++                player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
++                itemStack.consume(1, player);
++                return InteractionResult.SUCCESS;
++            }
++            level.levelEvent(LevelEvent.SOUND_ANVIL_LAND, pos, 0);
++            return InteractionResult.CONSUME;
++        }
++        return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
++    }
++    // KioCG end - repair anvil
++
+     @Override
+     protected InteractionResult useWithoutItem(
+         final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+@@ -110,6 +_,16 @@
+             return blockState.is(Blocks.CHIPPED_ANVIL) ? Blocks.DAMAGED_ANVIL.defaultBlockState().setValue(FACING, blockState.getValue(FACING)) : null;
+         }
+     }
++
++    // KioCG start - repair anvil
++    public static @Nullable BlockState repair(final BlockState blockState) {
++        if (blockState.is(Blocks.CHIPPED_ANVIL)) {
++            return Blocks.ANVIL.defaultBlockState().setValue(FACING, blockState.getValue(FACING));
++        } else {
++            return blockState.is(Blocks.DAMAGED_ANVIL) ? Blocks.CHIPPED_ANVIL.defaultBlockState().setValue(FACING, blockState.getValue(FACING)) : null;
++        }
++    }
++    // KioCG end - repair anvil
+ 
+     @Override
+     protected BlockState rotate(final BlockState state, final Rotation rotation) {
