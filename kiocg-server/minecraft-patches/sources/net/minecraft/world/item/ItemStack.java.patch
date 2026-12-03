@@ -9,11 +9,10 @@
                      } finally {
                          net.minecraft.network.chat.ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(prev);
                      }
-@@ -242,6 +_,22 @@
-     public DataComponentPatch getComponentsPatch() {
+@@ -243,6 +_,22 @@
          return !this.isEmpty() ? this.components.asPatch() : DataComponentPatch.EMPTY;
      }
-+
+ 
 +    // KioCG start - customize default components
 +    public DataComponentPatch getComponentsPatchRemote() {
 +        return !this.isEmpty() ? mergeRemoteComponentsPatch(this.typeHolder(), this.components.asPatch()) : DataComponentPatch.EMPTY;
@@ -29,6 +28,20 @@
 +        return builder.build();
 +    }
 +    // KioCG end - customize default components
- 
++
      public DataComponentMap immutableComponents() {
          return !this.isEmpty() ? this.components.toImmutableMap() : DataComponentMap.EMPTY;
+     }
+@@ -1250,6 +_,12 @@
+     public void enchant(final Holder<Enchantment> enchantment, final int level) {
+         EnchantmentHelper.updateEnchantments(this, enchantments -> enchantments.upgrade(enchantment, level));
+     }
++
++    // KioCG start - allow unsafe enchant
++    public void setEnchant(final Holder<Enchantment> enchantment, final int level) {
++        EnchantmentHelper.updateEnchantments(this, enchantments -> enchantments.set(enchantment, level));
++    }
++    // KioCG end - allow unsafe enchant
+ 
+     public boolean isEnchanted() {
+         return !this.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
