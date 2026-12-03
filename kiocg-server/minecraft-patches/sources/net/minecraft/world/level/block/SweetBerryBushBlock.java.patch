@@ -1,12 +1,13 @@
 --- a/net/minecraft/world/level/block/SweetBerryBushBlock.java
 +++ b/net/minecraft/world/level/block/SweetBerryBushBlock.java
-@@ -143,6 +_,13 @@
+@@ -143,6 +_,14 @@
                      popResource(level, pos, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(itemStack));
                  }
                  // CraftBukkit end
 +                // KioCG start - crops drop exp
 +                if (serverLevel.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS)) {
-+                    org.bukkit.event.block.BlockExpEvent blockExpEvent = new org.bukkit.event.block.BlockExpEvent(org.bukkit.craftbukkit.block.CraftBlock.at(level, pos), level.getRandom().nextInt(0, 4));
++                    int exp = this.tryDropExperience(serverLevel, pos, player.getMainHandItem(), net.minecraft.util.valueproviders.UniformInt.of(0, 3));
++                    org.bukkit.event.block.BlockExpEvent blockExpEvent = new org.bukkit.event.block.BlockExpEvent(org.bukkit.craftbukkit.block.CraftBlock.at(level, pos), exp);
 +                    blockExpEvent.callEvent();
 +                    net.minecraft.world.entity.ExperienceOrb.awardWithDirection(serverLevel, Vec3.atCenterOf(pos), Vec3.ZERO, blockExpEvent.getExpToDrop(), org.bukkit.entity.ExperienceOrb.SpawnReason.CUSTOM, player, null);
 +                }
@@ -25,7 +26,7 @@
 +        if (dropExperience) {
 +            int age = state.getValue(AGE);
 +            if (age > 1) {
-+                return level.getRandom().nextInt(0, age == MAX_AGE ? 4 : 3);
++                return this.tryDropExperience(level, pos, tool, net.minecraft.util.valueproviders.UniformInt.of(0, age == MAX_AGE ? 3 : 2));
 +            }
 +        }
 +        return 0;

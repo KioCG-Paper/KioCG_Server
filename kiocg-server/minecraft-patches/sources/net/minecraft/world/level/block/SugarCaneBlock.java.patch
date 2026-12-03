@@ -10,7 +10,7 @@
 +    public int getExpDrop(final BlockState state, final ServerLevel level, final BlockPos pos, final net.minecraft.world.item.ItemStack tool, final boolean dropExperience) {
 +        if (dropExperience) {
 +            if (state.getValue(AGE) == 15) {
-+                return level.getRandom().nextInt(0, 4);
++                return this.tryDropExperience(level, pos, tool, net.minecraft.util.valueproviders.UniformInt.of(0, 3));
 +            }
 +        }
 +        return 0;

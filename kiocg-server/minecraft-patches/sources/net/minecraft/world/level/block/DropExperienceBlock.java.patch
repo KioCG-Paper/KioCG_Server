@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/DropExperienceBlock.java
 +++ b/net/minecraft/world/level/block/DropExperienceBlock.java
-@@ -35,10 +_,31 @@
+@@ -35,10 +_,32 @@
      @Override
      public int getExpDrop(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience) {
          if (dropExperience) {
@@ -14,6 +14,7 @@
 +                if (silkTouchLevel <= 0) {
 +                    final int fortuneLevel = enchantments.getLevel(enchantmentRegistry.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
 +                    final int count = net.minecraft.world.level.storage.loot.functions.ApplyBonusCount.OreDrops.INSTANCE.calculateNewCount(level.getRandom(), 1, fortuneLevel);
++                    // 电荷矿石的产物不要被block_experience魔咒效果组件影响
 +                    expDrop += net.minecraft.util.valueproviders.UniformInt.of(4 * 10 * count, 5 * 10 * count).sample(level.getRandom()) + 1;
 +                }
 +            }
