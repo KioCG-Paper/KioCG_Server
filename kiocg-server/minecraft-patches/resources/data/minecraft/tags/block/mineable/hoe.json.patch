@@ -1,6 +1,6 @@
 --- a/data/minecraft/tags/block/mineable/hoe.json
 +++ b/data/minecraft/tags/block/mineable/hoe.json
-@@ -18,6 +_,22 @@
+@@ -18,6 +_,26 @@
      "minecraft:sculk",
      "minecraft:sculk_catalyst",
      "minecraft:sculk_vein",
@@ -21,6 +21,10 @@
 +    "minecraft:chorus_flower",
 +    "minecraft:sweet_berry_bush",
 +    "minecraft:cave_vines",
-+    "minecraft:cave_vines_plant"
++    "minecraft:cave_vines_plant",
++    "minecraft:kelp",
++    "minecraft:kelp_plant",
++    "minecraft:sea_pickle",
++    "minecraft:resin_clump"
    ]
  }

@@ -22,3 +22,12 @@
              Block block = state.getBlock();
              boolean doDropExperienceHack = explosion.getIndirectSourceEntity() instanceof Player;
              if (block.dropFromExplosion(explosion)) {
+@@ -920,7 +_,7 @@
+         }
+ 
+         public List<ItemStack> getDrops(final LootParams.Builder params) {
+-            return this.getBlock().getDrops(this.asState(), params);
++            return com.kiocg.world.item.enchantment.Blazing.onGetDrops(this.getBlock().getDrops(this.asState(), params), this.asState(), params); // KioCG - more enchantments
+         }
+ 
+         public InteractionResult useItemOn(
