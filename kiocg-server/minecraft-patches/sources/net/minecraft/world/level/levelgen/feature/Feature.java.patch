@@ -5,5 +5,5 @@
          }
      }
 +
-+    public static final Feature<com.kiocg.world.level.levelgen.feature.configurations.MixedOreConfiguration> KIOCG_MIXED_ORE = register("kiocg_mixed_ore", new com.kiocg.world.level.levelgen.feature.MixedOreFeature(com.kiocg.world.level.levelgen.feature.configurations.MixedOreConfiguration.CODEC)); // KioCG - biome modification
++    public static final Feature<com.kiocg.world.level.levelgen.feature.configurations.MixedOreConfiguration> KIOCG_MIXED_ORE = Registry.register(BuiltInRegistries.FEATURE, net.minecraft.resources.Identifier.fromNamespaceAndPath(net.minecraft.resources.Identifier.KIOCG_NAMESPACE, "mixed_ore"), new com.kiocg.world.level.levelgen.feature.MixedOreFeature(com.kiocg.world.level.levelgen.feature.configurations.MixedOreConfiguration.CODEC)); // KioCG - biome modification
  }

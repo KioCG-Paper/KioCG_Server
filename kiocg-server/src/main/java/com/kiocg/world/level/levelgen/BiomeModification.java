@@ -6,7 +6,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.OrePlacements;
-import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -31,7 +32,9 @@ public class BiomeModification {
         final Registry<PlacedFeature> lookup = registryAccess.lookupOrThrow(Registries.PLACED_FEATURE);
         final Holder.Reference<PlacedFeature> oreDiamond = lookup.getOrThrow(OrePlacements.ORE_DIAMOND);
         final Holder.Reference<PlacedFeature> oreEmerald = lookup.getOrThrow(OrePlacements.ORE_EMERALD);
-        final Holder.Reference<PlacedFeature> mixedOre = lookup.getOrThrow(PlacementUtils.createKey("kiocg_mixed_ore"));
+        final Holder.Reference<PlacedFeature> mixedOre = lookup.getOrThrow(
+                ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(Identifier.KIOCG_NAMESPACE, "mixed_ore"))
+        );
 
         final Registry<Biome> biomeRegistry = registryAccess.lookupOrThrow(Registries.BIOME);
         for (Biome biome : biomeRegistry) {

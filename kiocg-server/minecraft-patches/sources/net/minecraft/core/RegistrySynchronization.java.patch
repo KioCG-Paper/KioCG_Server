@@ -1,0 +1,11 @@
+--- a/net/minecraft/core/RegistrySynchronization.java
++++ b/net/minecraft/core/RegistrySynchronization.java
+@@ -53,7 +_,7 @@
+                                     .filter(clientKnownPacks::contains)
+                                     .isPresent();
+                                 Optional<Tag> contents;
+-                                if (canSkipContents) {
++                                if (canSkipContents && !com.kiocg.core.ForcedRegistrySync.isForced(registryData.key(), element.key())) { // KioCG - force sync configured registry entries
+                                     contents = Optional.empty();
+                                 } else {
+                                     Tag encodedElement = registryData.elementCodec()
