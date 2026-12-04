@@ -17,12 +17,16 @@
              ticks.scheduleTick(pos, this, 1);
          }
  
-@@ -88,22 +_,37 @@
+@@ -88,22 +_,41 @@
      protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
          if (!state.canSurvive(level, pos)) {
              turnToDirt(null, state, level, pos);
 +            // KioCG start - irrigate farmland
 +        } else if (state.getValue(MOISTURE) == MAX_MOISTURE) {
++            if (level.isRainingAt(pos.above())) {
++                level.scheduleTick(pos, this, level.paperConfig().kiocg.agriculture.farmlandDryingTicks);
++                return;
++            }
 +            org.bukkit.craftbukkit.event.CraftEventFactory.handleMoistureChangeEvent(level, pos, state.setValue(MOISTURE, MAX_MOISTURE - 1), Block.UPDATE_CLIENTS); // CraftBukkit
 +            // KioCG end - irrigate farmland
          }
