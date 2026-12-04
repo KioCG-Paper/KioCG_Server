@@ -8,6 +8,23 @@
      public static final String TAG_DROP_CHANCES = "drop_chances";
      public static final String TAG_LEFT_HANDED = "LeftHanded";
      public static final String TAG_CAN_PICK_UP_LOOT = "CanPickUpLoot";
+@@ -164,6 +_,16 @@
+         if (level instanceof ServerLevel) {
+             this.registerGoals();
+         }
++        // KioCG start - mob random scale
++        if (!(this instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon)) { // 末影龙碰撞箱由固定部位组成，避免体型与部位不同步
++            final AttributeInstance scale = this.getAttribute(Attributes.SCALE);
++            if (scale != null && !scale.hasModifier(RANDOM_SCALE_ID)) {
++                scale.addPermanentModifier(
++                        new AttributeModifier(RANDOM_SCALE_ID, this.random.triangleLeftHalf(0.0, 0.11485000000000001), AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
++                );
++            }
++        }
++        // KioCG end - mob random scale
+     }
+ 
+     protected void registerGoals() {
 @@ -548,7 +_,7 @@
              && this.canPickUpLoot()
              && this.isAlive()
@@ -39,21 +56,6 @@
                      }
                  } else {
                      // Paper end - Configurable despawn distances
-@@ -1256,6 +_,14 @@
-                 new AttributeModifier(RANDOM_SPAWN_BONUS_ID, random.triangle(0.0, 0.11485000000000001), AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
-             );
-         }
-+        // KioCG start - mob random scale
-+        AttributeInstance scale = Objects.requireNonNull(this.getAttribute(Attributes.SCALE));
-+        if (!scale.hasModifier(RANDOM_SCALE_ID)) {
-+            scale.addPermanentModifier(
-+                    new AttributeModifier(RANDOM_SCALE_ID, random.triangleLeftHalf(0.0, 0.11485000000000001), AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
-+            );
-+        }
-+        // KioCG end - mob random scale
- 
-         this.setLeftHanded(random.nextFloat() < 0.05F);
-         return groupData;
 @@ -1647,6 +_,13 @@
              }
          }

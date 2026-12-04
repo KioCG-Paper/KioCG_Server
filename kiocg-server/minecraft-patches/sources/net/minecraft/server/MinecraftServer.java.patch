@@ -6,7 +6,7 @@
      private final RandomSequences randomSequences;
 -    // Paper - per-level WeatherData
 +    private final WeatherData weatherData; // Paper - per-level WeatherData // KioCG - per world weather config
-+    public int weatherTick; // KioCG - per world weather config: 全局天气每游戏刻只计算一次
++    public int weatherTick = -1; // KioCG - per world weather config: 全局天气每游戏刻只计算一次
      private final ServerFunctionManager functionManager;
      private boolean enforceWhitelist;
      private boolean usingWhitelist;
