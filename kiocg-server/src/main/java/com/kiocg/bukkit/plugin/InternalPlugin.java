@@ -2,7 +2,6 @@ package com.kiocg.bukkit.plugin;
 
 import com.kiocg.bukkit.plugin.listeners.FoodThirst;
 import com.kiocg.bukkit.plugin.listeners.GenerateTemplate;
-import com.kiocg.server.tasks.BossBarTask;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
 import io.papermc.paper.plugin.configuration.PluginMeta;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
@@ -75,7 +74,6 @@ public class InternalPlugin extends PluginBase implements Listener {
 
             pluginManager.registerEvents(new FoodThirst(), this);
 
-            BossBarTask.startAll(); // KioCG - bossbar task
             this.logger.info("InternalPlugin Enabled.");
         } catch (Throwable t) {
             this.logger.log(Level.SEVERE, "InternalPlugin failed to enable.", t);
@@ -90,7 +88,7 @@ public class InternalPlugin extends PluginBase implements Listener {
         }
         this.enabled = false;
         try {
-            BossBarTask.stopAll(); // KioCG - bossbar task
+
             this.logger.info("InternalPlugin Disabled.");
         } catch (Throwable t) {
             this.logger.log(Level.SEVERE, "InternalPlugin failed to disable.", t);

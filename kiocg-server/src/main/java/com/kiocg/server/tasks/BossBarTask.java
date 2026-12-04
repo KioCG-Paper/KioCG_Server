@@ -4,13 +4,19 @@ import com.kiocg.bukkit.plugin.InternalPlugin;
 import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
 
-public abstract class BossBarTask extends BukkitRunnable {
+public abstract class BossBarTask implements Runnable {
+    private static final List<BossBarTask> TASKS = new ArrayList<>();
+
     private final Map<UUID, BossBar> bossbars = new HashMap<>();
-    private boolean started;
+    private BukkitTask task;
+
+    protected BossBarTask() {
+        TASKS.add(this);
+    }
 
     abstract BossBar createBossBar();
 
@@ -30,33 +36,33 @@ public abstract class BossBarTask extends BukkitRunnable {
         }
     }
 
-    @Override
-    public void cancel() {
-        super.cancel();
-        new HashSet<>(this.bossbars.keySet()).forEach(uuid -> {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player != null) {
-                removePlayer(player);
-            }
-        });
-        this.bossbars.clear();
+    protected int getPeriod() {
+        return 1;
+    }
+
+    public boolean addPlayer(Player player) {
+        if (!this.hasPlayer(player.getUniqueId())) {
+            ensureScheduled();
+            BossBar bossbar = createBossBar();
+            this.bossbars.put(player.getUniqueId(), bossbar);
+            this.updateBossBar(bossbar, player);
+            player.showBossBar(bossbar);
+            return true;
+        }
+        return false;
     }
 
     public boolean removePlayer(Player player) {
         BossBar bossbar = this.bossbars.remove(player.getUniqueId());
         if (bossbar != null) {
             player.hideBossBar(bossbar);
+            if (this.bossbars.isEmpty()) {
+                this.task.cancel();
+                this.task = null;
+            }
             return true;
         }
         return false;
-    }
-
-    public void addPlayer(Player player) {
-        removePlayer(player);
-        BossBar bossbar = createBossBar();
-        this.bossbars.put(player.getUniqueId(), bossbar);
-        this.updateBossBar(bossbar, player);
-        player.showBossBar(bossbar);
     }
 
     public boolean hasPlayer(UUID uuid) {
@@ -64,34 +70,22 @@ public abstract class BossBarTask extends BukkitRunnable {
     }
 
     public boolean togglePlayer(Player player) {
-        if (removePlayer(player)) {
-            return false;
+        if (addPlayer(player)) {
+            return true;
         }
-        addPlayer(player);
-        return true;
-    }
-
-    public void start() {
-        stop();
-        this.runTaskTimer(InternalPlugin.getInstance(), 1, 1);
-        started = true;
-    }
-
-    public void stop() {
-        if (started) {
-            cancel();
-        }
-    }
-
-    public static void startAll() {
-        TPSBarTask.instance().start();
-    }
-
-    public static void stopAll() {
-        TPSBarTask.instance().stop();
+        removePlayer(player);
+        return false;
     }
 
     public static void removeFromAll(Player player) {
-        TPSBarTask.instance().removePlayer(player);
+        for (BossBarTask task : TASKS) {
+            task.removePlayer(player);
+        }
+    }
+
+    private void ensureScheduled() {
+        if (this.task == null || this.task.isCancelled()) {
+            this.task = Bukkit.getScheduler().runTaskTimer(InternalPlugin.getInstance(), this, getPeriod(), getPeriod());
+        }
     }
 }

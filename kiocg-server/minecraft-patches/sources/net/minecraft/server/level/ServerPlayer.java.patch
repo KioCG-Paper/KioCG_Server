@@ -86,7 +86,7 @@
          if (this.levitationStartPos != null) {
              CriteriaTriggers.LEVITATION.trigger(this, this.levitationStartPos, this.tickCount - this.levitationStartTime);
          }
-@@ -767,7 +_,114 @@
+@@ -767,7 +_,113 @@
          this.trackEnteredOrExitedLavaOnVehicle();
          this.updatePlayerAttributes();
          this.advancements.flushDirty(this, true);
@@ -101,8 +101,7 @@
 +
 +            // 警告阶段：只提示，不惩罚
 +            if (this.nearbyChunkLoad >= chunkLoad.mediumPhase) {
-+                if (!com.kiocg.server.tasks.TPSBarTask.instance().hasPlayer(this.uuid)) {
-+                    com.kiocg.server.tasks.TPSBarTask.instance().addPlayer(this.getBukkitEntity());
++                if (com.kiocg.server.tasks.TPSBarTask.instance().addPlayer(this.getBukkitEntity())) {
 +                    this.sendSystemMessage(io.papermc.paper.adventure.PaperAdventure.asVanilla(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(chunkLoad.mediumMessage)), true);
 +                }
 +            }

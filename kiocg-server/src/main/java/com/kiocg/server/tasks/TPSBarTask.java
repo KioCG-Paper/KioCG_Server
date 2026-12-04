@@ -25,7 +25,6 @@ public class TPSBarTask extends BossBarTask {
     private static TPSBarTask instance;
     private double tps = 20.0D;
     private double mspt = 0.0D;
-    private int tick = 0;
 
     public static TPSBarTask instance() {
         if (instance == null) {
@@ -54,15 +53,14 @@ public class TPSBarTask extends BossBarTask {
 
     @Override
     public void run() {
-        if (++tick < GlobalConfiguration.get().kiocg.tpsBar.tickInterval) {
-            return;
-        }
-        tick = 0;
-
         this.tps = Math.min(MinecraftServer.getServer().getTPS()[0], 20.0D);
         this.mspt = Bukkit.getAverageTickTime();
-
         super.run();
+    }
+
+    @Override
+    protected int getPeriod() {
+        return GlobalConfiguration.get().kiocg.tpsBar.tickInterval;
     }
 
     private float getBossBarProgress(float dividend, float divisor) {
