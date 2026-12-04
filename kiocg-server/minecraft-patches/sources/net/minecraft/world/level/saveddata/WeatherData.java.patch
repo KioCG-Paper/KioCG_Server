@@ -5,7 +5,7 @@
  
          org.bukkit.World world = this.level == null ? null : this.level.getWorld();
 +        // KioCG start - per world weather config
-+        if (world == null && !io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.perWorldWeather) {
++        if (world == null) { // 全局 WeatherData 不持有 level，事件归到主世界
 +            world = net.minecraft.server.MinecraftServer.getServer().overworld().getWorld();
 +        }
 +        // KioCG end - per world weather config
@@ -17,7 +17,7 @@
  
          org.bukkit.World world = this.level == null ? null : this.level.getWorld();
 +        // KioCG start - per world weather config
-+        if (world == null && !io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.perWorldWeather) {
++        if (world == null) { // 全局 WeatherData 不持有 level，事件归到主世界
 +            world = net.minecraft.server.MinecraftServer.getServer().overworld().getWorld();
 +        }
 +        // KioCG end - per world weather config

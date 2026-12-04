@@ -33,7 +33,7 @@
      public ServerClockManager clockManager() {
 -        return io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds ? this.server.clockManager() : this.clockManager; // Paper - per-world time
 +        // KioCG start - per world time config
-+        if (!io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.perWorldTime && this.getGameRules().get(GameRules.ADVANCE_TIME)) {
++        if (!this.paperConfig().kiocg.perWorldTime && this.getGameRules().get(GameRules.ADVANCE_TIME)) {
 +            return this.server.clockManager();
 +        }
 +        return this.clockManager; // Paper - per-world time
@@ -225,7 +225,7 @@
 +    }
 +
 +    public boolean reachMobLimit(final long chunkPos) {
-+        return this.mobFarmRestrictor.get(chunkPos) >= 16;
++        return this.mobFarmRestrictor.get(chunkPos) >= this.paperConfig().kiocg.mobFarmRestrictorPerChunk;
 +    }
 +
 +    public void resetMobLimit() {
@@ -241,7 +241,7 @@
  
      public WeatherData getWeatherData() {
 +        // KioCG start - per world weather config
-+        if (!io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.perWorldWeather && this.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
++        if (!this.paperConfig().kiocg.perWorldWeather && this.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
 +            return this.server.getWeatherData();
 +        }
          return this.weatherData; // Paper - per-level WeatherData

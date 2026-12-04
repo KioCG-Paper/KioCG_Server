@@ -93,7 +93,7 @@ public class ThirstData {
 
     public void tick(ServerPlayer player) {
         if (!player.getAbilities().invulnerable) {
-            this.causeThirstDehydration(player, (float) player.level().paperConfig().kiocg.thirst.naturalDehydration);
+            this.causeThirstDehydration(player, (float) player.level().paperConfig().kiocg.player.thirst.naturalDehydration);
 
             if (dehydrationLevel > DEHYDRATION_DROP) {
                 dehydrationLevel -= DEHYDRATION_DROP;

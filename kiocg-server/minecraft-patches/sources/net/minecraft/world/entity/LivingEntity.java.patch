@@ -47,7 +47,7 @@
 +                // KioCG start - player thirst
 +                if (this instanceof ServerPlayer player) {
 +                    float healthChange = Math.max(this.getHealth() - health, 0);
-+                    player.getThirstData().addDehydrationLevel(healthChange * (float) this.level().paperConfig().kiocg.thirst.regainHealthDehydration);
++                    player.getThirstData().addDehydrationLevel(healthChange * (float) this.level().paperConfig().kiocg.player.thirst.regainHealthDehydration);
 +                }
 +                // KioCG end - player thirst
              }
