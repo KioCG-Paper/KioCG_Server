@@ -93,7 +93,7 @@
          BlockState state = this.getBlockState(pos);
          if (state.is(type)) {
 +            // KioCG start - chunk load
-+            LevelChunk levelChunk = this.getChunkIfLoaded(pos);
++            LevelChunk levelChunk = com.kiocg.world.level.chunk.ChunkLoad.isRedstoneTick(type) ? this.getChunkIfLoaded(pos) : null;
 +            if (levelChunk != null) levelChunk.getChunkLoad().startTicking();
 +            try {
 +            // KioCG end - chunk load

@@ -1,0 +1,21 @@
+{
+  "values": [
+    "#minecraft:buttons",
+    "#minecraft:pressure_plates",
+    "minecraft:calibrated_sculk_sensor",
+    "minecraft:comparator",
+    "minecraft:crafter",
+    "minecraft:detector_rail",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:observer",
+    "minecraft:redstone_lamp",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:repeater",
+    "minecraft:sculk_sensor",
+    "minecraft:target",
+    "minecraft:tripwire",
+    "minecraft:tripwire_hook"
+  ]
+}
