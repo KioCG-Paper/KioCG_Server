@@ -102,7 +102,7 @@ public final class TemplateUtils {
 
     private static String tierMaterialName(final String tier) {
         return switch (tier) {
-            case "stone" -> "圆石、黑石或深板岩圆石";
+            case "stone" -> "圆石、深板岩圆石或黑石";
             case "copper" -> "铜锭";
             case "iron" -> "铁锭";
             case "golden" -> "金锭";
