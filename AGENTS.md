@@ -50,7 +50,8 @@ kiocg-server/src/minecraft/，再套用本仓库的补丁。 **本仓库所有�
 
 - 保持与上游的最小 diff：不要重排、重格式化、顺手清理无关代码。
 - 功能标记只加在 Paper / Minecraft 的上游类里（paper-server/ **、paper-api/**、src/minecraft/**， 以及 build.gradle.kts
-  这类上游文件）：单行 `// KioCG - <简述>`； 成块改动用 `// KioCG start - <简述>` / `// KioCG end - <简述>`。
+  这类上游文件）：单行改动用 `// KioCG - <简述>` 加在代码末尾； 成块改动用 `// KioCG start - <简述>` /
+  `// KioCG end - <简述>` 包裹代码。
 - 自己在 com.kiocg 包下新增的类、以及写在这个包里的代码，属于本 fork 自有实现，不要加 KioCG 标记。
 - 改完给出改动位置和思路即可，不需要编译验证或跑测试。
 
