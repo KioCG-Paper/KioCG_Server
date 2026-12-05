@@ -1,9 +1,16 @@
 --- a/net/minecraft/world/ticks/TickAccess.java
 +++ b/net/minecraft/world/ticks/TickAccess.java
-@@ -5,6 +_,8 @@
+@@ -5,6 +_,15 @@
  public interface TickAccess<T> {
      void schedule(ScheduledTick<T> tick);
  
++    /**
++     * 取消指定位置、类型的计划刻。
++     *
++     * <p>实现要求：对于从存档加载、尚未 unpack 的区块 tick 容器（区块还是 FULL、未进入 TICKING），
++     * 取消是不安全的（待解包的 tick 会在 unpack 时重新入队）；{@link LevelChunkTicks} 在这种情况会
++     * 忽略本次取消。调用方应保证对应区块已经处于 ticking 状态。</p>
++     */
 +    void unschedule(BlockPos pos, T type); // KioCG - more api: unschedule scheduled tick
 +
      boolean hasScheduledTick(BlockPos pos, T type);

@@ -1,12 +1,27 @@
 --- a/net/minecraft/world/ticks/LevelChunkTicks.java
 +++ b/net/minecraft/world/ticks/LevelChunkTicks.java
-@@ -85,6 +_,23 @@
+@@ -14,6 +_,7 @@
+ import org.jspecify.annotations.Nullable;
+ 
+ public class LevelChunkTicks<T> implements TickContainerAccess<T>, SerializableTickContainer<T>, ca.spottedleaf.moonrise.patches.chunk_system.ticks.ChunkSystemLevelChunkTicks { // Paper - rewrite chunk system
++    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger(); // KioCG - more api: unschedule scheduled tick
+     private final Queue<ScheduledTick<T>> tickQueue = new PriorityQueue<>(ScheduledTick.DRAIN_ORDER);
+     private @Nullable List<SavedTick<T>> pendingTicks;
+     private final Set<ScheduledTick<?>> ticksPerPosition = new ObjectOpenCustomHashSet<>(ScheduledTick.UNIQUE_TICK_HASH);
+@@ -84,6 +_,29 @@
+             this.onTickAdded.accept(this, tick);
          }
      }
- 
++
 +    // KioCG start - more api: unschedule scheduled tick
 +    @Override
 +    public void unschedule(final BlockPos pos, final T type) {
++        // pendingTicks 会在 unpack() 时重新排入队列，不能可靠取消。
++        if (this.pendingTicks != null && !this.pendingTicks.isEmpty()) {
++            LOGGER.warn("Unschedule called before chunk ticks were unpacked; ignoring (pos={}, type={}, pending={})", pos, type, this.pendingTicks.size());
++            return;
++        }
++
 +        if (!hasScheduledTick(pos, type)) return; // 没有对应的计划刻, 避免全表扫描
 +
 +        Iterator<ScheduledTick<?>> it = this.ticksPerPosition.iterator();
@@ -20,7 +35,6 @@
 +        }
 +    }
 +    // KioCG end - more api: unschedule scheduled tick
-+
+ 
      @Override
      public boolean hasScheduledTick(final BlockPos pos, final T type) {
-         return this.ticksPerPosition.contains(ScheduledTick.probe(type, pos));

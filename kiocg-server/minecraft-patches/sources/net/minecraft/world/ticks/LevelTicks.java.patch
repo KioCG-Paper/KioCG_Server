@@ -1,10 +1,15 @@
 --- a/net/minecraft/world/ticks/LevelTicks.java
 +++ b/net/minecraft/world/ticks/LevelTicks.java
-@@ -78,6 +_,16 @@
+@@ -78,6 +_,21 @@
          }
      }
  
 +    // KioCG start - more api: unschedule scheduled tick
++
++    /**
++     * 取消指定位置/类型的计划刻。区块尚未 ticking（tick 容器未 unpack）时取消会被忽略，
++     * 调用方应保证区块已经进入 ticking 状态（见 {@link LevelChunkTicks#unschedule}）。
++     */
 +    @Override
 +    public void unschedule(final BlockPos pos, final T block) {
 +        LevelChunkTicks<T> tickContainer = this.allContainers.get(ChunkPos.pack(pos));
