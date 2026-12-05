@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/inventory/EnchantmentMenu.java
 +++ b/net/minecraft/world/inventory/EnchantmentMenu.java
-@@ -84,19 +_,46 @@
+@@ -84,19 +_,47 @@
              }
          });
          this.addStandardInventorySlots(inventory, 8, 84);
@@ -13,21 +13,16 @@
 +        this.addDataSlot(sharedCostsData(this.costs, 2));
 +        // KioCG end - EXP is money: 附魔等级显示实际扣除的等级
          this.addDataSlot(this.enchantmentSeed).set(inventory.player.getEnchantmentSeed());
--        this.addDataSlot(DataSlot.shared(this.enchantClue, 0));
--        this.addDataSlot(DataSlot.shared(this.enchantClue, 1));
--        this.addDataSlot(DataSlot.shared(this.enchantClue, 2));
--        this.addDataSlot(DataSlot.shared(this.levelClue, 0));
--        this.addDataSlot(DataSlot.shared(this.levelClue, 1));
--        this.addDataSlot(DataSlot.shared(this.levelClue, 2));
-+        // KioCG start - EXP is money: 不要显示附魔线索(因为包含误导性提示)
-+        final int[] cluesData = {-1, -1, -1};
-+        this.addDataSlot(DataSlot.shared(cluesData, 0));
-+        this.addDataSlot(DataSlot.shared(cluesData, 1));
-+        this.addDataSlot(DataSlot.shared(cluesData, 2));
-+        this.addDataSlot(DataSlot.shared(cluesData, 0));
-+        this.addDataSlot(DataSlot.shared(cluesData, 1));
-+        this.addDataSlot(DataSlot.shared(cluesData, 2));
-+        // KioCG end - EXP is money: 不要显示附魔线索(因为包含误导性提示)
++        // KioCG start - EXP is money: 不注册附魔线索 DataSlot (因为包含误导性提示)
++        /*
+         this.addDataSlot(DataSlot.shared(this.enchantClue, 0));
+         this.addDataSlot(DataSlot.shared(this.enchantClue, 1));
+         this.addDataSlot(DataSlot.shared(this.enchantClue, 2));
+         this.addDataSlot(DataSlot.shared(this.levelClue, 0));
+         this.addDataSlot(DataSlot.shared(this.levelClue, 1));
+         this.addDataSlot(DataSlot.shared(this.levelClue, 2));
++         */
++        // KioCG end - EXP is money: 不注册附魔线索 DataSlot (因为包含误导性提示)
          this.player = (org.bukkit.entity.Player) inventory.player.getBukkitEntity(); // CraftBukkit
      }
  
