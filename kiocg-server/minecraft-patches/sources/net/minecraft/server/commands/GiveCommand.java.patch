@@ -1,0 +1,10 @@
+--- a/net/minecraft/server/commands/GiveCommand.java
++++ b/net/minecraft/server/commands/GiveCommand.java
+@@ -47,6 +_,7 @@
+ 
+     private static int giveItem(final CommandSourceStack source, final ItemInput input, final Collection<ServerPlayer> players, final int count) throws CommandSyntaxException {
+         ItemStack prototypeItemStack = input.createItemStack(1);
++        if (Commands.isExecutingFunction()) com.kiocg.core.i18n.TranslationService.translate(prototypeItemStack); // KioCG - bacap
+         int maxStackSize = prototypeItemStack.getMaxStackSize();
+         int maxAllowedCount = maxStackSize * 100;
+         if (count > maxAllowedCount) {

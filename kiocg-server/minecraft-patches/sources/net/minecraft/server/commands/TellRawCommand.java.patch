@@ -1,0 +1,17 @@
+--- a/net/minecraft/server/commands/TellRawCommand.java
++++ b/net/minecraft/server/commands/TellRawCommand.java
+@@ -19,7 +_,13 @@
+                             int result = 0;
+ 
+                             for (ServerPlayer player : EntityArgument.getPlayers(c, "targets")) {
+-                                player.sendSystemMessage(ComponentArgument.getResolvedComponent(c, "message", player));
++                                // KioCG start - bacap
++                                net.minecraft.network.chat.Component message = ComponentArgument.getResolvedComponent(c, "message", player);
++                                if (Commands.isExecutingFunction()) {
++                                    message = com.kiocg.core.i18n.TranslationService.translate(message);
++                                }
++                                player.sendSystemMessage(message);
++                                // KioCG end - bacap
+                                 result++;
+                             }
+ 

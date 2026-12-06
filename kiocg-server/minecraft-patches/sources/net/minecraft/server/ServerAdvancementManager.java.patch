@@ -1,0 +1,18 @@
+--- a/net/minecraft/server/ServerAdvancementManager.java
++++ b/net/minecraft/server/ServerAdvancementManager.java
+@@ -31,6 +_,15 @@
+         this.registries = registries;
+     }
+ 
++    // KioCG start - bacap
++    @Override
++    protected Map<Identifier, Advancement> prepare(final ResourceManager manager, final ProfilerFiller profiler) {
++        com.kiocg.core.i18n.TranslationService.reload();
++        com.kiocg.core.i18n.AdvancementOverride.reload();
++        return com.kiocg.core.i18n.AdvancementOverride.apply(super.prepare(manager, profiler));
++    }
++    // KioCG end - bacap
++
+     @Override
+     protected void apply(final Map<Identifier, Advancement> preparations, final ResourceManager manager, final ProfilerFiller profiler) {
+         Builder<Identifier, AdvancementHolder> builder = ImmutableMap.builder();

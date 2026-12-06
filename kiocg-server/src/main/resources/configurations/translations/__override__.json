@@ -1,0 +1,19 @@
+# ===== 数据包汉化使用说明 =====
+#
+# 本目录里的所有 .json 文件都会被读取，
+# 用来把数据包发给客户端的文字翻译成中文。
+#
+# 格式：一行一条，"英文原文": "中文"，例如：
+#     "Hello World": "早上好夜之城"
+# 英文原文就是数据包里 translate 的 key。
+#
+# 读取顺序：按文件名升序读取（区分大小写），相同条目后覆盖；
+# 本文件（__override__.json）最后读取，覆盖优先级最高。
+#
+# 修改后执行 /minecraft: reload 与数据包一起重载。
+{
+    "Reach 30 experience levels": "达到3000级",
+    "Reach 100 experience levels": "达到10000级",
+    "Reach 300 experience levels": "达到30000级",
+    "Reach 1000 experience levels": "达到100000级"
+}
