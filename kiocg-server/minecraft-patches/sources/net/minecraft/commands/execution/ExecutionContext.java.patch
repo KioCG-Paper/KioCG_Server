@@ -1,0 +1,17 @@
+--- a/net/minecraft/commands/execution/ExecutionContext.java
++++ b/net/minecraft/commands/execution/ExecutionContext.java
+@@ -113,6 +_,14 @@
+         this.currentFrameDepth = 0;
+     }
+ 
++    // KioCG start - linear achievement system
++    // 当前指令是否在数据包函数体内执行：函数体由 CallFunction 以 depth + 1 的帧入队，
++    // 控制台/玩家直接输入的指令（就算使用 /execute 重定向）都在 depth 0 的顶层帧里执行。
++    public boolean isExecutingFunction() {
++        return this.currentFrameDepth > 0;
++    }
++    // KioCG end - linear achievement system
++
+     private void pushNewCommands() {
+         for (int i = this.newTopCommands.size() - 1; i >= 0; i--) {
+             this.commandQueue.addFirst(this.newTopCommands.get(i));

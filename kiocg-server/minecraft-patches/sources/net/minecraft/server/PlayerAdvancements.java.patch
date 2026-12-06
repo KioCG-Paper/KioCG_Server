@@ -1,0 +1,126 @@
+--- a/net/minecraft/server/PlayerAdvancements.java
++++ b/net/minecraft/server/PlayerAdvancements.java
+@@ -53,6 +_,7 @@
+     private AdvancementTree tree;
+     private final Map<AdvancementHolder, AdvancementProgress> progress = new LinkedHashMap<>();
+     private final Set<AdvancementHolder> visible = new HashSet<>();
++    private final com.google.common.collect.Multimap<AdvancementHolder, String> registered = com.google.common.collect.HashMultimap.create(); // KioCG - linear achievement system
+     private final Set<AdvancementHolder> progressChanged = new HashSet<>();
+     private final Set<AdvancementNode> rootsToUpdate = new HashSet<>();
+     private ServerPlayer player;
+@@ -87,6 +_,7 @@
+         this.stopListening();
+         this.progress.clear();
+         this.visible.clear();
++        this.registered.clear(); // KioCG - linear achievement system
+         this.rootsToUpdate.clear();
+         this.progressChanged.clear();
+         this.isFirstPacket = true;
+@@ -101,6 +_,41 @@
+         }
+     }
+ 
++    // KioCG start - linear achievement system
++    private void registerListeners() {
++        for (AdvancementNode node : this.tree.nodes()) {
++            this.registerListeners(node.holder());
++        }
++    }
++
++    // 只注册「玩家当前该看到/该推进」的进度：根进度、客户端可见的、上一级已完成的，
++    // 以及 kiocg.advancement-register-path 里放行的（完整 id，带 / 结尾按前缀）。
++    // 「根进度」和「上一级已完成的」这两条是给没有 display 的隐藏进度用的。
++    public boolean needRegisterListeners(AdvancementHolder advancement) {
++        if (advancement.value().isRoot()) {
++            return true;
++        } else if (this.visible.contains(advancement)) {
++            return true;
++        } else {
++            String path = advancement.id().toString();
++            for (String registerPath : io.papermc.paper.configuration.GlobalConfiguration.get().kiocg.advancementRegisterPath) {
++                if (registerPath.endsWith("/") ? path.startsWith(registerPath) : path.equals(registerPath)) {
++                    return true;
++                }
++            }
++        }
++
++        // 线性前沿：上一级完成后才轮到这个进度，不管它有没有 display
++        Identifier parentId = advancement.value().parent().orElse(null);
++        AdvancementNode parent = parentId == null ? null : this.tree.get(parentId);
++        return parent != null && this.getOrStartProgress(parent.holder()).isDone();
++    }
++
++    public boolean hasRegisterListeners(AdvancementHolder advancement) {
++        return this.registered.containsKey(advancement);
++    }
++    // KioCG end - linear achievement system
++
+     private void checkForAutomaticTriggers(final ServerAdvancementManager manager) {
+         for (AdvancementHolder holder : manager.getAllAdvancements()) {
+             Advancement advancement = holder.value();
+@@ -125,7 +_,7 @@
+         }
+ 
+         this.checkForAutomaticTriggers(manager);
+-        this.registerListeners(manager);
++        // this.registerListeners(manager); // KioCG - linear achievement system: 推迟注册
+     }
+ 
+     public void save() {
+@@ -233,19 +_,22 @@
+         }
+     }
+ 
+-    private void registerListeners(final AdvancementHolder holder) {
++    private boolean registerListeners(final AdvancementHolder holder) { // KioCG - linear achievement system
+         AdvancementProgress advancementProgress = this.getOrStartProgress(holder);
+-        if (!advancementProgress.isDone()) {
++        if (!advancementProgress.isDone() && this.needRegisterListeners(holder)) { // KioCG - linear achievement system
+             for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
+                 CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
+                 if (criterionProgress != null && !criterionProgress.isDone()) {
+                     this.registerListener(holder, entry.getKey(), entry.getValue());
+                 }
+             }
++            return true; // KioCG - linear achievement system
+         }
++        return false; // KioCG - linear achievement system
+     }
+ 
+     private <T extends CriterionTriggerInstance> void registerListener(final AdvancementHolder holder, final String key, final Criterion<T> criterion) {
++        if (this.registered.put(holder, key)) // KioCG - linear achievement system
+         criterion.trigger().addPlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), holder, key));
+     }
+ 
+@@ -261,6 +_,7 @@
+     }
+ 
+     private <T extends CriterionTriggerInstance> void removeListener(final AdvancementHolder holder, final String key, final Criterion<T> criterion) {
++        if (this.registered.remove(holder, key)) // KioCG - linear achievement system
+         criterion.trigger().removePlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), holder, key));
+     }
+ 
+@@ -288,6 +_,7 @@
+             }
+         }
+ 
++        if (this.isFirstPacket) this.registerListeners(); // KioCG - linear achievement system
+         this.isFirstPacket = false;
+     }
+ 
+@@ -332,6 +_,15 @@
+             } else if (this.visible.remove(advancement)) {
+                 removed.add(advancement.id());
+             }
++
++            // KioCG start - linear achievement system
++            if (!this.registerListeners(advancement)) {
++                // 进度不再是可见前沿时，注销它所有还没完成的触发器，避免玩家继续完成客户端看不到的进度
++                for (Entry<String, Criterion<?>> entry : advancement.value().criteria().entrySet()) {
++                    this.removeListener(advancement, entry.getKey(), entry.getValue());
++                }
++            }
++            // KioCG end - linear achievement system
+         });
+     }
+ 

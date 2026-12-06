@@ -1,0 +1,32 @@
+--- a/net/minecraft/server/commands/AdvancementCommands.java
++++ b/net/minecraft/server/commands/AdvancementCommands.java
+@@ -240,6 +_,14 @@
+         int count = 0;
+ 
+         for (ServerPlayer player : players) {
++            // KioCG start - linear achievement system
++            // 拦截数据包函数里发放的进度，防止数据包通过指令给进度跳级。
++            if (action == Action.GRANT && advancements.size() == 1 && Commands.isExecutingFunction()
++                    && !player.getAdvancements().hasRegisterListeners(advancements.iterator().next())) {
++                continue;
++            }
++            // KioCG end - linear achievement system
++
+             count += action.perform(player, advancements, showAdvancements);
+         }
+ 
+@@ -309,6 +_,14 @@
+         }
+ 
+         for (ServerPlayer player : players) {
++            // KioCG start - linear achievement system
++            // 拦截数据包函数里发放的进度，防止数据包通过指令给进度跳级。
++            if (action == Action.GRANT && Commands.isExecutingFunction()
++                    && !player.getAdvancements().hasRegisterListeners(holder)) {
++                continue;
++            }
++            // KioCG end - linear achievement system
++
+             if (action.performCriterion(player, holder, criterion)) {
+                 count++;
+             }

@@ -10,3 +10,18 @@
          }
  
          if (commandSelection.includeIntegrated) {
+@@ -473,6 +_,14 @@
+             config.accept(currentContext);
+         }
+     }
++
++    // KioCG start - linear achievement system
++    // 当前是否正在执行数据包函数里的指令（用于区分数据包与控制台/玩家直接输入）
++    public static boolean isExecutingFunction() {
++        ExecutionContext<CommandSourceStack> context = CURRENT_EXECUTION_CONTEXT.get();
++        return context != null && context.isExecutingFunction();
++    }
++    // KioCG end - linear achievement system
+ 
+     public void sendCommands(final ServerPlayer player) {
+         // Paper start - Send empty commands if tab completion is disabled

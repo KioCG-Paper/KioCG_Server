@@ -9,7 +9,7 @@
      }
  
      public Scoreboards scoreboards;
-@@ -394,4 +_,38 @@
+@@ -394,4 +_,40 @@
      public class UpdateChecker extends ConfigurationPart {
          public boolean enabled = true;
      }
@@ -18,6 +18,8 @@
 +    public Kiocg kiocg;
 +
 +    public class Kiocg extends ConfigurationPart {
++        public java.util.List<String> advancementRegisterPath = java.util.List.of("minecraft:recipes/", "blazeandcave:technical/");
++
 +        public Player player;
 +
 +        public class Player extends ConfigurationPart {
