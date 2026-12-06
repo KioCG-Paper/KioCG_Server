@@ -1,0 +1,11 @@
+--- a/net/minecraft/advancements/criterion/PlayerPredicate.java
++++ b/net/minecraft/advancements/criterion/PlayerPredicate.java
+@@ -75,7 +_,7 @@
+         if (!(entity instanceof ServerPlayer player)) {
+             return false;
+         } else {
+-            if (!this.level.matches(player.experienceLevel)) {
++            if (!((!this.level.min().isPresent() || this.level.min().get() * 100L <= player.experienceLevel) && (this.level.max().isEmpty() || this.level.max().get() * 100L >= player.experienceLevel))) { // KioCG - bacap
+                 return false;
+             }
+ 
