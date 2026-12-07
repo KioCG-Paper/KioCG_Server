@@ -1,0 +1,16 @@
+--- a/net/minecraft/world/entity/Display.java
++++ b/net/minecraft/world/entity/Display.java
+@@ -430,6 +_,13 @@
+         );
+     }
+ 
++    // KioCG start - optimize entity behavior
++    @Override
++    public int trackedPlayerRefreshInterval() {
++        return 10;
++    }
++    // KioCG end - optimize entity behavior
++
+     public enum BillboardConstraints implements StringRepresentable {
+         FIXED((byte)0, "fixed"),
+         VERTICAL((byte)1, "vertical"),

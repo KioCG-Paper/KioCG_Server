@@ -1,0 +1,14 @@
+--- a/net/minecraft/world/entity/Interaction.java
++++ b/net/minecraft/world/entity/Interaction.java
+@@ -193,4 +_,11 @@
+                 .apply(i, Interaction.PlayerAction::new)
+         );
+     }
++
++    // KioCG start - optimize entity behavior
++    @Override
++    public int trackedPlayerRefreshInterval() {
++        return 10;
++    }
++    // KioCG end - optimize entity behavior
+ }

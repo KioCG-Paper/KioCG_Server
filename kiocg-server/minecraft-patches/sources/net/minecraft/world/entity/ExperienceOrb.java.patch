@@ -1,0 +1,14 @@
+--- a/net/minecraft/world/entity/ExperienceOrb.java
++++ b/net/minecraft/world/entity/ExperienceOrb.java
+@@ -486,4 +_,11 @@
+     public InterpolationHandler getInterpolation() {
+         return this.interpolation;
+     }
++
++    // KioCG start - optimize entity behavior
++    @Override
++    public int trackedPlayerRefreshInterval() {
++        return 10;
++    }
++    // KioCG end - optimize entity behavior
+ }

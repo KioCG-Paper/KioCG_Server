@@ -9,3 +9,15 @@
              return false;
          }
  
+@@ -832,4 +_,11 @@
+         }
+     }
+     // Paper end
++
++    // KioCG start - optimize entity behavior
++    @Override
++    public int trackedPlayerRefreshInterval() {
++        return 10;
++    }
++    // KioCG end - optimize entity behavior
+ }

@@ -1,5 +1,18 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
+@@ -547,6 +_,12 @@
+             collectIndirectPassengers(into, ((Entity)(Object)passenger).passengers);
+         }
+     }
++
++    // KioCG start - optimize entity behavior
++    public int trackedPlayerRefreshInterval() {
++        return 2;
++    }
++    // KioCG end - optimize entity behavior
+     // Paper end - optimise entity tracker
+ 
+     public Entity(final EntityType<?> type, final Level level) {
 @@ -854,6 +_,7 @@
          // Paper start - entity despawn time limit
          if (this.despawnTime >= 0 && this.totalEntityAge >= this.despawnTime) {
