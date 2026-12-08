@@ -1,0 +1,56 @@
+--- a/net/minecraft/world/level/block/entity/BlockEntity.java
++++ b/net/minecraft/world/level/block/entity/BlockEntity.java
+@@ -52,6 +_,7 @@
+     protected boolean remove;
+     private BlockState blockState;
+     private DataComponentMap components = DataComponentMap.EMPTY;
++    public boolean pendingFirstTick = true; // KioCG - optimize block entity
+ 
+     public BlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
+         this.type = type;
+@@ -70,6 +_,45 @@
+     public boolean isValidBlockState(final BlockState blockState) {
+         return this.type.isValid(blockState);
+     }
++
++    // KioCG start - optimize block entity
++    public boolean needTicking(final ServerLevel level, final BlockPos pos, final BlockState state) {
++        return true;
++    }
++
++    public boolean hasTicker() {
++        if (this.level == null) {
++            return false;
++        }
++        final net.minecraft.world.level.chunk.LevelChunk chunk = this.level.getChunkIfLoaded(this.getBlockPos());
++        return chunk != null && chunk.hasBlockEntityTicker(this.getBlockPos());
++    }
++
++    public void updateTicker() {
++        // 已移除的 BE 不能再挂 ticker：其 wrapper 会被 tickBlockEntities 当成已移除清出 blockEntityTickers，
++        // 但是却留在 tickersInLevel 里，之后同坐标放置的 BE 命中这个旧 wrapper 后永远拿不回 tick
++        if (this.level == null || this.isRemoved()) {
++            return;
++        }
++        final net.minecraft.world.level.chunk.LevelChunk chunk = this.level.getChunkIfLoaded(this.getBlockPos());
++        if (chunk != null) chunk.updateBlockEntityTicker(this);
++    }
++
++    public void removeTicker() {
++        if (this.level == null) {
++            return;
++        }
++        final net.minecraft.world.level.chunk.LevelChunk chunk = this.level.getChunkIfLoaded(this.getBlockPos());
++        if (chunk != null) chunk.removeBlockEntityTicker(this.getBlockPos());
++    }
++
++    // 内容变化后调用：已经挂着 ticker 就跳过，否则重新判定一次
++    public void ensureTicker() {
++        if (!this.hasTicker()) {
++            this.updateTicker();
++        }
++    }
++    // KioCG end - optimize block entity
+ 
+     public static BlockPos getPosFromTag(final @Nullable ChunkPos base, final CompoundTag entityTag) { // Paper - allow reading non-validated pos from tag - nullable
+         int x = entityTag.getIntOr("x", 0);

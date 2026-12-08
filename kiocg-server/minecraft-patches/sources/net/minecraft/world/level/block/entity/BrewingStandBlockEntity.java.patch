@@ -8,8 +8,37 @@
      protected final ContainerData dataAccess = new ContainerData() {
          @Override
          public int get(final int dataId) {
-@@ -159,7 +_,7 @@
+@@ -139,6 +_,7 @@
+     }
+ 
+     public static void serverTick(final Level level, final BlockPos pos, final BlockState selfState, final BrewingStandBlockEntity entity) {
++        boolean changed = false; // KioCG - optimize block entity
+         ItemStack fuel = entity.items.get(4);
+         if (entity.fuel <= 0 && fuel.is(ItemTags.BREWING_FUEL)) {
+             // CraftBukkit start
+@@ -147,19 +_,24 @@
+                 org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(fuel),
+                 20
+             );
+-            if (!event.callEvent()) {
+-                return;
+-            }
+-
++            // KioCG start - optimize block entity
++            // 不能在这里 return：正在酿造（brewTime>0）的台子还要继续 tick，HAS_BOTTLE 的同步也在本 tick 末尾
++            if (event.callEvent()) {
++                // KioCG end - optimize block entity
+             entity.fuel = event.getFuelPower();
+             if (entity.fuel > 0 && event.isConsuming()) {
+                 fuel.shrink(1);
+             }
+             // CraftBukkit end
++            // KioCG start - optimize block entity
++            if (entity.fuel > 0) {
++                changed = true;
++                // KioCG end - optimize block entity
              setChanged(level, pos, selfState);
++            }} // KioCG - optimize block entity
          }
  
 -        boolean brewable = isBrewable(level.potionBrewing(), entity.items);
@@ -17,7 +46,7 @@
          boolean isBrewing = entity.brewTime > 0;
          ItemStack ingredient = entity.items.get(3);
          if (isBrewing) {
-@@ -171,6 +_,21 @@
+@@ -171,6 +_,22 @@
                  entity.brewTime = 0;
              }
  
@@ -36,9 +65,52 @@
 +            }
 +            // KioCG end - particle effects
 +
++            changed = true; // KioCG - optimize block entity
              setChanged(level, pos, selfState);
          } else if (brewable && entity.fuel > 0) {
              entity.fuel--;
+@@ -183,6 +_,7 @@
+             entity.brewTime = event.getBrewingTime(); // 400 -> event.getTotalBrewTime() // Paper - use brewing time from event
+             // CraftBukkit end
+             entity.ingredient = ingredient.getItem();
++            changed = true; // KioCG - optimize block entity
+             setChanged(level, pos, selfState);
+         }
+ 
+@@ -200,7 +_,32 @@
+ 
+             level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+         }
+-    }
++
++        if (!changed) entity.removeTicker(); // KioCG - optimize block entity
++    }
++
++    // KioCG start - optimize block entity
++    @Override
++    public boolean needTicking(final net.minecraft.server.level.ServerLevel level, final BlockPos pos, final BlockState state) {
++        if (this.brewTime > 0) {
++            return true;
++        }
++        if (this.fuel <= 0 && this.items.get(FUEL_SLOT).is(ItemTags.BREWING_FUEL)) {
++            return true;
++        }
++        if (!this.brewPause && this.fuel > 0 && isBrewable(level.potionBrewing(), this.items)) {
++            return true;
++        }
++        // 瓶子增减后 HAS_BOTTLE 要同步到方块状态，这件事也在 serverTick 里做
++        return !Arrays.equals(this.getPotionBits(), this.lastPotionCount);
++    }
++
++    @Override
++    public void setChanged() {
++        super.setChanged();
++        this.ensureTicker();
++    }
++    // KioCG end - optimize block entity
+ 
+     private boolean[] getPotionBits() {
+         boolean[] result = new boolean[3];
 @@ -277,9 +_,20 @@
          }
  

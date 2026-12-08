@@ -8,7 +8,29 @@
      // CraftBukkit start
      public boolean mustNotSave;
      public boolean needsDecoration;
-@@ -948,9 +_,14 @@
+@@ -903,10 +_,20 @@
+         }
+     }
+ 
++    // KioCG start - optimize block entity
++    public boolean hasBlockEntityTicker(final BlockPos pos) {
++        return this.tickersInLevel.containsKey(pos);
++    }
++    // KioCG end - optimize block entity
++
+     public <T extends BlockEntity> void updateBlockEntityTicker(final T blockEntity) {
+         if (!this.level.paperConfig().unsupportedSettings.ticking.blockEntities) return; // Paper - option to disable ticking
+         BlockState state = blockEntity.getBlockState();
+-        BlockEntityTicker<T> ticker = state.getTicker(this.level, (BlockEntityType<T>)blockEntity.getType());
++        // KioCG start - optimize block entity
++        // 首 tick 前数据可能未就绪（BE 注册可能早于 NBT 载入），此时一律先挂 ticker，等首 tick 再用真实数据判定
++        boolean needTicking = blockEntity.pendingFirstTick || blockEntity.needTicking(this.level, blockEntity.getBlockPos(), state);
++        BlockEntityTicker<T> ticker = !needTicking ? null : state.getTicker(this.level, (BlockEntityType<T>) blockEntity.getType());
++        // KioCG end - optimize block entity
+         if (ticker == null) {
+             this.removeBlockEntityTicker(blockEntity.getBlockPos());
+         } else {
+@@ -948,9 +_,25 @@
                      try {
                          ProfilerFiller profiler = Profiler.get();
                          profiler.push(this::getType);
@@ -18,8 +40,19 @@
 +                        // KioCG end - chunk load
                          BlockState blockState = LevelChunk.this.getBlockState(pos);
                          if (this.blockEntity.getType().isValid(blockState)) {
++                            // KioCG start - optimize block entity
++                            boolean shouldTick = true;
++                            if (this.blockEntity.pendingFirstTick) {
++                                // 首 tick 时方块实体数据已就绪，用真实数据判定一次，不需要 ticking 就摘掉 ticker
++                                this.blockEntity.pendingFirstTick = false;
++                                updateBlockEntityTicker(this.blockEntity);
++                                shouldTick = hasBlockEntityTicker(pos);
++                            }
++                            if (shouldTick) {
++                                // KioCG end - optimize block entity
                              this.ticker.tick(LevelChunk.this.level, this.blockEntity.getBlockPos(), blockState, this.blockEntity);
 +                            com.kiocg.server.commands.TickingViewerCommand.onBlockEntityTicking(LevelChunk.this.level, this.blockEntity.getBlockPos()); // KioCG - ticking viewer
++                            } // KioCG - optimize block entity
                              this.loggedInvalidBlockState = false;
                              // Paper start - Remove the Block Entity if it's invalid
                          } else {

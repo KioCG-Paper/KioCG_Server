@@ -1,14 +1,35 @@
 --- a/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
-@@ -62,6 +_,7 @@
+@@ -62,12 +_,18 @@
          boolean changed = false;
  
          for (int slot = 0; slot < entity.items.size(); slot++) {
 +            if (entity.cookingTime[slot] < 0) continue; // KioCG - change container behavior
++            if (entity.stopCooking[slot]) continue; // Paper - Add more Campfire API // KioCG - optimize block entity: 暂停的槽位不推进也不参与 ticking
              ItemStack itemStack = entity.items.get(slot);
              if (!itemStack.isEmpty()) {
-                 changed = true;
-@@ -93,6 +_,9 @@
+-                changed = true;
+-                if (!entity.stopCooking[slot]) { // Paper - Add more Campfire API
++                // KioCG start - optimize block entity
++                // changed = true;
++                // 用 <= 而不是 < 是因为 time = 0 的物品也应该能被煮熟，progress++ 后才能正确摘掉 Ticker
++                if (entity.cookingProgress[slot] <= entity.cookingTime[slot]) {
++                    changed = true;
++                    // KioCG end - optimize block entity
+                 entity.cookingProgress[slot]++;
+-                } // Paper - Add more Campfire API
++                } // KioCG - optimize block entity
+                 if (entity.cookingProgress[slot] >= entity.cookingTime[slot]) {
+                     SingleRecipeInput input = new SingleRecipeInput(itemStack);
+                     // Paper start - add recipe to cook events
+@@ -87,12 +_,15 @@
+                         );
+ 
+                         if (!blockCookEvent.callEvent()) {
+-                            return;
++                            continue; // KioCG - optimize block entity: fix loop when cancelled
+                         }
+ 
                          apiResult = blockCookEvent.getResult();
                          result = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(apiResult);
                          // CraftBukkit end
@@ -18,7 +39,7 @@
                          // Paper start - Fix item locations dropped from campfires
                          double deviation = 0.05F * RandomSource.GAUSSIAN_SPREAD_FACTOR;
                          while (!result.isEmpty()) {
-@@ -101,7 +_,11 @@
+@@ -101,9 +_,14 @@
                              level.addFreshEntity(droppedItem);
                          }
                          // Paper end - Fix item locations dropped from campfires
@@ -29,7 +50,58 @@
 +                        entity.placeFood(level, null, result, slot); // KioCG - change container behavior
                          level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
                          level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
++                        changed = true; // KioCG - optimize block entity
                      }
+                 }
+             }
+@@ -111,7 +_,7 @@
+ 
+         if (changed) {
+             setChanged(level, pos, state);
+-        }
++        } else entity.removeTicker(); // KioCG - optimize block entity
+     }
+ 
+     public static void cooldownTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
+@@ -126,8 +_,37 @@
+ 
+         if (changed) {
+             setChanged(level, pos, state);
++        } else entity.removeTicker(); // KioCG - optimize block entity
++    }
++
++    // KioCG start - optimize block entity
++    @Override
++    public boolean needTicking(final ServerLevel level, final BlockPos pos, final BlockState state) {
++        if (state.getValue(CampfireBlock.LIT)) {
++            // 点燃时 cookTick 只推进"能烧 + 未暂停 + 进度未满 + 槽里有物品"的槽位
++            // 用 progress <= time 是因为 time = 0 的物品也应该能被煮熟，此时 progress == time
++            for (int slot = 0; slot < NUM_SLOTS; slot++) {
++                if (this.cookingTime[slot] >= 0 && !this.stopCooking[slot] && this.cookingProgress[slot] <= this.cookingTime[slot] && !this.items.get(slot).isEmpty()) {
++                    return true;
++                }
++            }
++        } else {
++            // 熄灭时 cooldownTick 只是让残余进度回落
++            for (int progress : this.cookingProgress) {
++                if (progress > 0) {
++                    return true;
++                }
++            }
+         }
+-    }
++        return false;
++    }
++
++    @Override
++    public void setChanged() {
++        super.setChanged();
++        this.ensureTicker();
++    }
++    // KioCG end - optimize block entity
+ 
+     public static void particleTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
+         RandomSource random = level.getRandom();
 @@ -214,16 +_,20 @@
          }
      }
