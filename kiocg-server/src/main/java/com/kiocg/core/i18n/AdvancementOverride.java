@@ -18,7 +18,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 public final class AdvancementOverride {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -92,24 +91,7 @@ public final class AdvancementOverride {
             }
 
             DisplayOverride override = entry.getValue();
-            DisplayInfo display = new DisplayInfo(
-                    displayInfo.getIcon(),
-                    override.title() != null ? override.title() : displayInfo.getTitle(),
-                    override.description() != null ? override.description() : displayInfo.getDescription(),
-                    displayInfo.getBackground(),
-                    displayInfo.getType(),
-                    displayInfo.shouldShowToast(),
-                    displayInfo.shouldAnnounceChat(),
-                    displayInfo.isHidden()
-            );
-            advancements.put(entry.getKey(), new Advancement(
-                    advancement.parent(),
-                    Optional.of(display),
-                    advancement.rewards(),
-                    advancement.criteria(),
-                    advancement.requirements(),
-                    advancement.sendsTelemetryEvent()
-            ));
+            advancements.put(entry.getKey(), advancement.withDisplay(override.title(), override.description()));
         }
 
         return advancements;

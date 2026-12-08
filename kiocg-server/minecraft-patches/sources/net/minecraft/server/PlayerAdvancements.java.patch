@@ -1,22 +1,30 @@
 --- a/net/minecraft/server/PlayerAdvancements.java
 +++ b/net/minecraft/server/PlayerAdvancements.java
-@@ -53,6 +_,7 @@
+@@ -53,6 +_,11 @@
      private AdvancementTree tree;
      private final Map<AdvancementHolder, AdvancementProgress> progress = new LinkedHashMap<>();
      private final Set<AdvancementHolder> visible = new HashSet<>();
-+    private final com.google.common.collect.Multimap<AdvancementHolder, String> registered = com.google.common.collect.HashMultimap.create(); // KioCG - linear achievement system
++    // KioCG start - linear achievement system
++    private final Set<AdvancementHolder> unlocked = new HashSet<>(); // 服务端可见/可解锁的进度
++    private final Set<AdvancementHolder> lockedShown = new HashSet<>(); // 客户端隐藏描述信息的进度
++    private final com.google.common.collect.Multimap<AdvancementHolder, String> registered = com.google.common.collect.HashMultimap.create();
++    // KioCG end - linear achievement system
      private final Set<AdvancementHolder> progressChanged = new HashSet<>();
      private final Set<AdvancementNode> rootsToUpdate = new HashSet<>();
      private ServerPlayer player;
-@@ -87,6 +_,7 @@
+@@ -87,6 +_,11 @@
          this.stopListening();
          this.progress.clear();
          this.visible.clear();
-+        this.registered.clear(); // KioCG - linear achievement system
++        // KioCG start - linear achievement system
++        this.unlocked.clear();
++        this.lockedShown.clear();
++        this.registered.clear();
++        // KioCG end - linear achievement system
          this.rootsToUpdate.clear();
          this.progressChanged.clear();
          this.isFirstPacket = true;
-@@ -101,6 +_,41 @@
+@@ -101,6 +_,47 @@
          }
      }
  
@@ -27,13 +35,12 @@
 +        }
 +    }
 +
-+    // 只注册「玩家当前该看到/该推进」的进度：根进度、客户端可见的、上一级已完成的，
++    // 只注册「玩家当前该推进」的进度：根进度、线性可见的、上一级已完成的，
 +    // 以及 kiocg.advancement-register-path 里放行的（完整 id，带 / 结尾按前缀）。
-+    // 「根进度」和「上一级已完成的」这两条是给没有 display 的隐藏进度用的。
 +    public boolean needRegisterListeners(AdvancementHolder advancement) {
 +        if (advancement.value().isRoot()) {
 +            return true;
-+        } else if (this.visible.contains(advancement)) {
++        } else if (this.unlocked.contains(advancement)) { // 与客户端显示集合分离
 +            return true;
 +        } else {
 +            String path = advancement.id().toString();
@@ -47,11 +54,18 @@
 +        // 线性前沿：上一级完成后才轮到这个进度，不管它有没有 display
 +        Identifier parentId = advancement.value().parent().orElse(null);
 +        AdvancementNode parent = parentId == null ? null : this.tree.get(parentId);
-+        return parent != null && this.getOrStartProgress(parent.holder()).isDone();
++        return parent != null && this.isDone(parent.holder());
 +    }
 +
 +    public boolean hasRegisterListeners(AdvancementHolder advancement) {
 +        return this.registered.containsKey(advancement);
++    }
++
++    // 只读查询：可见性遍历/注册判定不需要懒创建 AdvancementProgress，
++    // 否则每个玩家会把整棵树的进度都建出来（BACAP 规模下内存很可观）
++    private boolean isDone(AdvancementHolder advancement) {
++        AdvancementProgress progress = this.progress.get(advancement);
++        return progress != null && progress.isDone();
 +    }
 +    // KioCG end - linear achievement system
 +
@@ -67,18 +81,18 @@
      }
  
      public void save() {
-@@ -233,19 +_,22 @@
+@@ -233,7 +_,9 @@
          }
      }
  
 -    private void registerListeners(final AdvancementHolder holder) {
 +    private boolean registerListeners(final AdvancementHolder holder) { // KioCG - linear achievement system
++        if (!this.needRegisterListeners(holder)) return false; // KioCG - linear achievement system: 不在可推进集合里就不创建进度
++
          AdvancementProgress advancementProgress = this.getOrStartProgress(holder);
--        if (!advancementProgress.isDone()) {
-+        if (!advancementProgress.isDone() && this.needRegisterListeners(holder)) { // KioCG - linear achievement system
+         if (!advancementProgress.isDone()) {
              for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
-                 CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
-                 if (criterionProgress != null && !criterionProgress.isDone()) {
+@@ -242,10 +_,13 @@
                      this.registerListener(holder, entry.getKey(), entry.getValue());
                  }
              }
@@ -108,19 +122,75 @@
          this.isFirstPacket = false;
      }
  
-@@ -332,6 +_,15 @@
-             } else if (this.visible.remove(advancement)) {
-                 removed.add(advancement.id());
-             }
+@@ -319,21 +_,66 @@
+         this.progress.put(holder, progress);
+     }
+ 
++    // KioCG start - linear achievement system
+     private void updateTreeVisibility(final AdvancementNode root, final Set<AdvancementHolder> added, final Set<Identifier> removed) {
+-        AdvancementVisibilityEvaluator.evaluateVisibility(root, node -> this.getOrStartProgress(node.holder()).isDone(), (node, shouldBeVisible) -> {
+-            AdvancementHolder advancement = node.holder();
+-            if (shouldBeVisible) {
++        AdvancementVisibilityEvaluator.VISIBILITY_DEPTH = AdvancementVisibilityEvaluator.SERVER_VISIBILITY_DEPTH;
++        AdvancementVisibilityEvaluator.evaluateVisibility(root, node -> this.isDone(node.holder()), (node, shouldBeVisible) -> {
++            AdvancementHolder advancement = node.holder();
++            if (shouldBeVisible) {
++                this.unlocked.add(advancement);
++            } else {
++                this.unlocked.remove(advancement);
++            }
 +
-+            // KioCG start - linear achievement system
 +            if (!this.registerListeners(advancement)) {
 +                // 进度不再是可见前沿时，注销它所有还没完成的触发器，避免玩家继续完成客户端看不到的进度
 +                for (Entry<String, Criterion<?>> entry : advancement.value().criteria().entrySet()) {
 +                    this.removeListener(advancement, entry.getKey(), entry.getValue());
 +                }
 +            }
-+            // KioCG end - linear achievement system
++        });
++
++        AdvancementVisibilityEvaluator.VISIBILITY_DEPTH = AdvancementVisibilityEvaluator.CLIENT_VISIBILITY_DEPTH;
++        AdvancementVisibilityEvaluator.evaluateVisibility(root, node -> this.isDone(node.holder()), (node, shouldBeVisible) -> {
++            AdvancementHolder advancement = node.holder();
++            if (shouldBeVisible) {
++                boolean locked = !this.isDone(advancement) && !this.hasRegisterListeners(advancement);
+                 if (this.visible.add(advancement)) {
+-                    added.add(advancement);
++                    if (!locked) {
++                        added.add(advancement);
++                    } else {
++                        added.add(withLockedDescription(advancement));
++                        this.lockedShown.add(advancement);
++                    }
+                     if (this.progress.containsKey(advancement)) {
+                         this.progressChanged.add(advancement);
+                     }
++                } else if (locked != this.lockedShown.contains(advancement)) {
++                    if (locked) {
++                        added.add(withLockedDescription(advancement));
++                        this.lockedShown.add(advancement);
++                    } else {
++                        added.add(advancement);
++                        this.lockedShown.remove(advancement);
++                    }
+                 }
+             } else if (this.visible.remove(advancement)) {
+                 removed.add(advancement.id());
++                this.lockedShown.remove(advancement);
+             }
          });
-     }
+-    }
++
++        // 写回服务端状态，避免将来被其他地方调用时出现问题
++        AdvancementVisibilityEvaluator.VISIBILITY_DEPTH = AdvancementVisibilityEvaluator.SERVER_VISIBILITY_DEPTH;
++    }
++
++    private static AdvancementHolder withLockedDescription(final AdvancementHolder holder) {
++        Advancement advancement = holder.value();
++        net.minecraft.advancements.DisplayInfo display = advancement.display().orElseThrow();
++        Advancement locked = advancement.withDisplay(null, display.getDescription().copy().withStyle(net.minecraft.ChatFormatting.OBFUSCATED));
++        return new AdvancementHolder(holder.id(), locked);
++    }
++    // KioCG end - linear achievement system
  
+     private record Data(Map<Identifier, AdvancementProgress> map) {
+         public static final Codec<PlayerAdvancements.Data> CODEC = Codec.unboundedMap(Identifier.CODEC, AdvancementProgress.CODEC)

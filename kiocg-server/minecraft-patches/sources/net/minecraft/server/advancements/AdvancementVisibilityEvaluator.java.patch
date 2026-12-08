@@ -1,11 +1,15 @@
 --- a/net/minecraft/server/advancements/AdvancementVisibilityEvaluator.java
 +++ b/net/minecraft/server/advancements/AdvancementVisibilityEvaluator.java
-@@ -9,7 +_,7 @@
+@@ -9,7 +_,11 @@
  import net.minecraft.advancements.DisplayInfo;
  
  public class AdvancementVisibilityEvaluator {
 -    private static final int VISIBILITY_DEPTH = 2;
-+    private static final int VISIBILITY_DEPTH = 1; // KioCG - linear achievement system
++    // KioCG start - linear achievement system
++    public static int VISIBILITY_DEPTH = 2;
++    public static final int SERVER_VISIBILITY_DEPTH = 1;
++    public static final int CLIENT_VISIBILITY_DEPTH = 32; // BACAP 最深的链是 24 层，32 足够覆盖
++    // KioCG end - linear achievement system
  
      private static AdvancementVisibilityEvaluator.VisibilityRule evaluateVisibilityRule(final Advancement advancement, final boolean isDone) {
          Optional<DisplayInfo> display = advancement.display();
