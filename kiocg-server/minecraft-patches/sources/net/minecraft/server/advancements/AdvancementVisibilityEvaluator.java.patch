@@ -1,52 +1,29 @@
 --- a/net/minecraft/server/advancements/AdvancementVisibilityEvaluator.java
 +++ b/net/minecraft/server/advancements/AdvancementVisibilityEvaluator.java
-@@ -22,20 +_,25 @@
-         }
+@@ -9,7 +_,7 @@
+ import net.minecraft.advancements.DisplayInfo;
+ 
+ public class AdvancementVisibilityEvaluator {
+-    private static final int VISIBILITY_DEPTH = 2;
++    private static final int VISIBILITY_DEPTH = 1; // KioCG - linear achievement system
+ 
+     private static AdvancementVisibilityEvaluator.VisibilityRule evaluateVisibilityRule(final Advancement advancement, final boolean isDone) {
+         Optional<DisplayInfo> display = advancement.display();
+@@ -23,7 +_,7 @@
      }
  
-+    // KioCG start - linear achievement system
      private static boolean evaluateVisiblityForUnfinishedNode(final Stack<AdvancementVisibilityEvaluator.VisibilityRule> ascendants) {
 -        for (int i = 0; i <= 2; i++) {
-+        int unfinished = 0;
-+        for (int i = 0; true; i++) {
++        for (int i = 0; i <= VISIBILITY_DEPTH; i++) { // KioCG - linear achievement system
              AdvancementVisibilityEvaluator.VisibilityRule visibility = ascendants.peek(i);
--            if (visibility == AdvancementVisibilityEvaluator.VisibilityRule.SHOW) {
-+            if (visibility == AdvancementVisibilityEvaluator.VisibilityRule.BOTTOM) {
+             if (visibility == AdvancementVisibilityEvaluator.VisibilityRule.SHOW) {
                  return true;
-             }
- 
-             if (visibility == AdvancementVisibilityEvaluator.VisibilityRule.HIDE) {
-                 return false;
-             }
--        }
- 
--        return false;
-+            if (visibility == AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE && ++unfinished > VISIBILITY_DEPTH) {
-+                return false;
-+            }
-+        }
-     }
-+    // KioCG end - linear achievement system
- 
-     private static boolean evaluateVisibility(
-         final AdvancementNode node,
-@@ -64,9 +_,7 @@
+@@ -64,7 +_,7 @@
          AdvancementNode root = node.root();
          Stack<AdvancementVisibilityEvaluator.VisibilityRule> visibilityStack = new ObjectArrayList<>();
  
 -        for (int i = 0; i <= 2; i++) {
--            visibilityStack.push(AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE);
--        }
-+        visibilityStack.push(AdvancementVisibilityEvaluator.VisibilityRule.BOTTOM); // KioCG - linear achievement system
++        for (int i = 0; i <= VISIBILITY_DEPTH; i++) { // KioCG - linear achievement system
+             visibilityStack.push(AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE);
+         }
  
-         evaluateVisibility(root, visibilityStack, isDone, output);
-     }
-@@ -79,6 +_,7 @@
-     private enum VisibilityRule {
-         SHOW,
-         HIDE,
--        NO_CHANGE;
-+        NO_CHANGE,
-+        BOTTOM; // KioCG - linear achievement system
-     }
- }
