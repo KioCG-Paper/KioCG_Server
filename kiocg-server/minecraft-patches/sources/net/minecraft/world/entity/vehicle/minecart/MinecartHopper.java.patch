@@ -1,0 +1,62 @@
+--- a/net/minecraft/world/entity/vehicle/minecart/MinecartHopper.java
++++ b/net/minecraft/world/entity/vehicle/minecart/MinecartHopper.java
+@@ -96,18 +_,29 @@
+     }
+ 
+     private void tryConsumeItems() {
+-        if (!this.level().isClientSide() && this.isAlive() && this.isEnabled() && !this.consumedItemThisFrame && this.suckInItems()) {
++        if (this.isAlive() && this.isEnabled() && !this.consumedItemThisFrame && this.tickCount % suckInterval() == 0 && this.suckInItems()) { // KioCG - optimize block entity
+             this.consumedItemThisFrame = true;
+             this.setChanged();
+         }
+     }
+ 
++    // KioCG start - optimize block entity
++    private int suckInterval() {
++        net.minecraft.world.phys.Vec3 deltaMovement = this.getDeltaMovement();
++        return Math.abs(deltaMovement.x) <= 0.001 && Math.abs(deltaMovement.z) <= 0.001 && Math.abs(deltaMovement.y) <= 0.001 ? 10 : 1;
++    }
++    // KioCG end - optimize block entity
++
+     public boolean suckInItems() {
++        if (this.inventoryFull()) return false; // KioCG - optimize block entity
++
+         if (HopperBlockEntity.suckInItems(this.level(), this)) {
+             this.immunize(); // Paper
+             return true;
+         }
+ 
++        // KioCG start - optimize block entity: 在SuckAabb中搜索周围物品
++        /*
+         for (ItemEntity entity : this.level()
+             .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.25, 0.0, 0.25), EntitySelector.ENTITY_STILL_ALIVE)) {
+             if (HopperBlockEntity.addItem(this, entity)) {
+@@ -115,9 +_,28 @@
+                 return true;
+             }
+         }
++         */
++        // KioCG end - optimize block entity: 在SuckAabb中搜索周围物品
+ 
+         return false;
+     }
++
++    // KioCG start - optimize block entity
++    private boolean inventoryFull() {
++        for (ItemStack itemStack : this.getItemStacks()) {
++            if (itemStack.isEmpty() || itemStack.getCount() < itemStack.getMaxStackSize()) {
++                return false;
++            }
++        }
++
++        return true;
++    }
++
++    @Override
++    public net.minecraft.world.phys.AABB getSuckAabb() {
++        return SUCK_AABB_MINECART;
++    }
++    // KioCG end - optimize block entity
+ 
+     @Override
+     public Item getDropItem() {

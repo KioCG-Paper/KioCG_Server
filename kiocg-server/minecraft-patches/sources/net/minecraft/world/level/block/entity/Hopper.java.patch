@@ -1,0 +1,10 @@
+--- a/net/minecraft/world/level/block/entity/Hopper.java
++++ b/net/minecraft/world/level/block/entity/Hopper.java
+@@ -6,6 +_,7 @@
+ 
+ public interface Hopper extends Container {
+     AABB SUCK_AABB = Block.column(16.0, 11.0, 32.0).toAabbs().get(0);
++    AABB SUCK_AABB_MINECART = Block.column(16.0, 0.0, 32.0).toAabbs().get(0); // KioCG - optimize block entity
+ 
+     default AABB getSuckAabb() {
+         return SUCK_AABB;

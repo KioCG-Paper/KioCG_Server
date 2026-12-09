@@ -1,5 +1,23 @@
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -169,7 +_,7 @@
+ 
+             empty = false;
+ 
+-            if (stack.getCount() != stack.getMaxStackSize()) {
++            if (stack.getCount() < stack.getMaxStackSize()) { // KioCG - optimize block entity: != → <
+                 // can't be full or empty
+                 return HOPPER_HAS_ITEMS;
+             }
+@@ -209,7 +_,7 @@
+ 
+     private boolean inventoryFull() {
+         for (ItemStack itemStack : this.items) {
+-            if (itemStack.isEmpty() || itemStack.getCount() != itemStack.getMaxStackSize()) {
++            if (itemStack.isEmpty() || itemStack.getCount() < itemStack.getMaxStackSize()) { // KioCG - optimize block entity: != → <
+                 return false;
+             }
+         }
 @@ -270,7 +_,14 @@
      private static boolean hopperPull(final Level level, final Hopper hopper, final Container container, ItemStack origItemStack, final int i) {
          ItemStack movedItem = origItemStack;
