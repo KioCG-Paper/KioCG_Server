@@ -32,8 +32,6 @@ paperweight {
     }
 }
 
-val paperMavenPublicUrl = "https://repo.papermc.io/repository/maven-public/"
-
 subprojects {
     apply(plugin = "java-library")
     apply(plugin = "maven-publish")
@@ -43,16 +41,11 @@ subprojects {
             languageVersion = JavaLanguageVersion.of(25)
         }
     }
+}
 
-    repositories {
-        mavenCentral()
-        maven(paperMavenPublicUrl)
-    }
+val paperMavenPublicUrl = "https://repo.papermc.io/repository/maven-public/"
 
-    tasks.withType<AbstractArchiveTask>().configureEach {
-        isPreserveFileTimestamps = false
-        isReproducibleFileOrder = true
-    }
+subprojects {
     tasks.withType<JavaCompile>().configureEach {
         options.encoding = Charsets.UTF_8.name()
         options.release = 25
@@ -71,6 +64,11 @@ subprojects {
             exceptionFormat = TestExceptionFormat.FULL
             events(TestLogEvent.STANDARD_OUT)
         }
+    }
+
+    repositories {
+        mavenCentral()
+        maven(paperMavenPublicUrl)
     }
 
     extensions.configure<PublishingExtension> {
