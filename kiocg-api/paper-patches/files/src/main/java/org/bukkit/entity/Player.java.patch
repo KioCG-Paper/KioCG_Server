@@ -1,7 +1,7 @@
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -4016,6 +_,20 @@
-     @ApiStatus.Experimental
+@@ -4040,6 +_,20 @@
+      */
      PlayerGameConnection getConnection();
  
 +    // KioCG start - player thirst

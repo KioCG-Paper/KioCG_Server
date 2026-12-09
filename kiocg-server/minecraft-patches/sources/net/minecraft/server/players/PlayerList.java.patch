@@ -32,7 +32,7 @@
          this.sendActivePlayerEffects(player);
          this.sendLevelInfo(player, level);
          this.sendPlayerPermissionLevel(player);
-@@ -1026,7 +_,7 @@
+@@ -1029,7 +_,7 @@
          player.refreshEntityData(player); // CraftBukkit - SPIGOT-7218: sync metadata
          player.connection.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
          // CraftBukkit start - from GameRules

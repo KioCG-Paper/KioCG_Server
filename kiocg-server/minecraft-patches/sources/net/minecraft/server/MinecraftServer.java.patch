@@ -27,7 +27,7 @@
              this.server.disablePlugins();
              this.server.waitForAsyncTasksShutdown(); // Paper - Wait for Async Tasks during shutdown
          }
-@@ -1274,6 +_,7 @@
+@@ -1273,6 +_,7 @@
              this.status = this.buildServerStatus();
  
              this.server.spark.enableBeforePlugins(); // Paper - spark
@@ -35,7 +35,7 @@
              // Spigot start
              // Paper start
              LOGGER.info("Running delayed init tasks");
-@@ -1614,11 +_,22 @@
+@@ -1613,11 +_,22 @@
              }
          }
  
@@ -58,7 +58,7 @@
          if (nano - this.lastServerStatus >= STATUS_EXPIRE_TIME_NANOS) {
              this.lastServerStatus = nano;
              this.status = this.buildServerStatus();
-@@ -1785,13 +_,13 @@
+@@ -1784,13 +_,13 @@
          if (this.tickRateManager.runsNormally()) {
              profiler.push("clocks");
              // Paper start - per-world time
@@ -77,7 +77,7 @@
              // Paper end - per-world time
              profiler.pop();
          }
-@@ -2579,9 +_,9 @@
+@@ -2578,9 +_,9 @@
          weatherData.setThundering(thundering, org.bukkit.event.weather.ThunderChangeEvent.Cause.COMMAND); // Paper - per-level WeatherData
      }
  
@@ -89,7 +89,7 @@
      }
  
      public boolean isEnforceWhitelist() {
-@@ -2928,6 +_,11 @@
+@@ -2927,6 +_,11 @@
              byte event = (byte)((Boolean)value ? 22 : 23);
  
              for (ServerPlayer player : level.players()) { // Paper - per-world game rules

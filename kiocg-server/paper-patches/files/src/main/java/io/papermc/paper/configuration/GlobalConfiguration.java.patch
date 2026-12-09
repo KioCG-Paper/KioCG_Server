@@ -9,7 +9,7 @@
      }
  
      public Scoreboards scoreboards;
-@@ -394,4 +_,40 @@
+@@ -396,4 +_,40 @@
      public class UpdateChecker extends ConfigurationPart {
          public boolean enabled = true;
      }

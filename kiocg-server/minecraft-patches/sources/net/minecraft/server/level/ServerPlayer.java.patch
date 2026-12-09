@@ -389,7 +389,7 @@
          // Paper start - cancellable death event
          if (event.isCancelled()) {
              // make compatible with plugins that might have already set the health in an event listener
-@@ -1544,6 +_,7 @@
+@@ -1523,6 +_,7 @@
          this.isChangingDimension = true;
          LevelData levelData = newLevel.getLevelData();
          this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(newLevel), ClientboundRespawnPacket.KEEP_ALL_DATA));
@@ -397,7 +397,7 @@
          this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
          PlayerList playerList = this.server.getPlayerList();
          playerList.sendPlayerPermissionLevel(this);
-@@ -2176,6 +_,7 @@
+@@ -2155,6 +_,7 @@
              // this.getAttributes().assignPermanentModifiers(oldPlayer.getAttributes()); // CraftBukkit
              this.setHealth(oldPlayer.getHealth());
              this.foodData = oldPlayer.foodData;
@@ -405,7 +405,7 @@
  
              for (MobEffectInstance effect : oldPlayer.getActiveEffects()) {
                  // this.addEffect(new MobEffectInstance(effect)); // CraftBukkit
-@@ -3129,6 +_,7 @@
+@@ -3108,6 +_,7 @@
          this.setRemainingFireTicks(0);
          this.fallDistance = 0;
          this.foodData = new net.minecraft.world.food.FoodData();

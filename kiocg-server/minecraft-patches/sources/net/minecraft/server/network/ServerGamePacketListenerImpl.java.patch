@@ -8,7 +8,7 @@
                  this.disconnect(Component.translatable("multiplayer.disconnect.idling"), org.bukkit.event.player.PlayerKickEvent.Cause.IDLING); // Paper - kick event cause
              }
          }
-@@ -3000,6 +_,14 @@
+@@ -3001,6 +_,14 @@
                      if (this.player.getHealth() > 0.0F) {
                          return;
                      }
