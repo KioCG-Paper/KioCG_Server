@@ -69,7 +69,7 @@
              setChanged(level, pos, selfState);
          } else if (brewable && entity.fuel > 0) {
              entity.fuel--;
-@@ -183,6 +_,7 @@
+@@ -183,9 +_,17 @@
              entity.brewTime = event.getBrewingTime(); // 400 -> event.getTotalBrewTime() // Paper - use brewing time from event
              // CraftBukkit end
              entity.ingredient = ingredient.getItem();
@@ -77,15 +77,20 @@
              setChanged(level, pos, selfState);
          }
  
-@@ -200,7 +_,32 @@
- 
-             level.setBlock(pos, state, Block.UPDATE_CLIENTS);
-         }
--    }
-+
-+        if (!changed) entity.removeTicker(); // KioCG - optimize block entity
++        // KioCG start - optimize block entity
++        refreshBottleDisplay(level, pos, selfState, entity);
++        if (!changed) entity.removeTicker();
 +    }
 +
++    private static void refreshBottleDisplay(final Level level, final BlockPos pos, final BlockState selfState, final BrewingStandBlockEntity entity) {
++        // KioCG end - optimize block entity
+         boolean[] newCount = entity.getPotionBits();
+         if (!Arrays.equals(newCount, entity.lastPotionCount)) {
+             entity.lastPotionCount = newCount;
+@@ -202,6 +_,30 @@
+         }
+     }
+ 
 +    // KioCG start - optimize block entity
 +    @Override
 +    public boolean needTicking(final net.minecraft.server.level.ServerLevel level, final BlockPos pos, final BlockState state) {
@@ -98,8 +103,9 @@
 +        if (!this.brewPause && this.fuel > 0 && isBrewable(level.potionBrewing(), this.items)) {
 +            return true;
 +        }
-+        // 瓶子增减后 HAS_BOTTLE 要同步到方块状态，这件事也在 serverTick 里做
-+        return !Arrays.equals(this.getPotionBits(), this.lastPotionCount);
++        // 瓶子增减后 HAS_BOTTLE 要同步到方块状态
++        refreshBottleDisplay(level, pos, state, this);
++        return false;
 +    }
 +
 +    @Override
@@ -108,9 +114,10 @@
 +        this.ensureTicker();
 +    }
 +    // KioCG end - optimize block entity
- 
++
      private boolean[] getPotionBits() {
          boolean[] result = new boolean[3];
+ 
 @@ -277,9 +_,20 @@
          }
  
