@@ -57,7 +57,7 @@
          public void setChanged() {
              // CraftBukkit start - allow putting items back (eg cancelled InventoryMoveItemEvent)
 -            if (this.isEmpty()) {
-+            if (this.items.getFirst().getCount() < this.originalCount) { // KioCG - change container behavior
++            if (this.getItem(0).getCount() < this.originalCount) { // KioCG - change container behavior
              ComposterBlock.empty(null, this.state, this.level, this.pos);
              this.changed = true;
              } else {

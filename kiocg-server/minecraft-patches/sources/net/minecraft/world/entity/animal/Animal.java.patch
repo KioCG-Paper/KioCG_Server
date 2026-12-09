@@ -19,7 +19,7 @@
          if (breedItemCopy != null) this.breedItem = breedItemCopy;
          // Paper end - Fix EntityBreedEvent copying
          // CraftBukkit start
-@@ -197,8 +_,26 @@
+@@ -197,8 +_,24 @@
              this.loveCause = EntityReference.of(serverPlayer);
          }
  
@@ -36,9 +36,7 @@
 +    public void dropDefaultLootTable(final @Nullable Player player, final ItemStack breedItemCopy) {
 +        final Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>> lootTable = this.getType().getDefaultLootTable();
 +        if (lootTable.isPresent()) {
-+            this.forceDrops = true;
 +            this.dropFromEntityInteractLootTable((ServerLevel) this.level(), lootTable.get(), player, breedItemCopy, this::spawnAtLocation);
-+            this.forceDrops = false;
 +            this.setAge(6000);
 +        }
 +    }

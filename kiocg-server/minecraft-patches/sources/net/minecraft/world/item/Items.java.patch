@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/Items.java
 +++ b/net/minecraft/world/item/Items.java
-@@ -60,6 +_,14 @@
+@@ -64,6 +_,13 @@
  import net.minecraft.world.level.material.Fluids;
  import net.minecraft.world.waypoints.Waypoint;
  
@@ -8,16 +8,15 @@
 +import net.minecraft.core.HolderSet;
 +import net.minecraft.core.component.DataComponentPatch;
 +import net.minecraft.network.chat.Component;
-+import net.minecraft.world.item.component.*;
 +import net.minecraft.world.item.enchantment.Repairable;
 +// KioCG end - customize default components
 +
  public class Items {
-     public static final Item AIR = registerBlock(Blocks.AIR, AirItem::new);
-     public static final Item STONE = registerBlock(Blocks.STONE);
-@@ -2407,4 +_,37 @@
+     public static final Item AIR = registerItem(BlockItemIds.AIR.item(), AirItem::new, new Item.Properties().useBlockDescriptionPrefix());
+     public static final Item STONE = registerBlock(BlockItemIds.STONE, Blocks.STONE);
+@@ -2146,4 +_,37 @@
  
-         return Registry.register(BuiltInRegistries.ITEM, key, item);
+         return Registry.register(BuiltInRegistries.ITEM, id, item);
      }
 +
 +    // KioCG start - customize default components

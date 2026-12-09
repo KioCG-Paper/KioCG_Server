@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -143,6 +_,7 @@
+@@ -144,6 +_,7 @@
      private final DamageSources damageSources;
      private final PalettedContainerFactory palettedContainerFactory;
      private long subTickCount;
@@ -8,18 +8,18 @@
  
      // CraftBukkit start
      public final io.papermc.paper.antixray.ChunkPacketBlockController chunkPacketBlockController; // Paper - Anti-Xray
-@@ -874,6 +_,7 @@
+@@ -875,6 +_,7 @@
          this.damageSources = new DamageSources(registryAccess);
          this.entityLookup = new ca.spottedleaf.moonrise.patches.chunk_system.level.entity.dfl.DefaultEntityLookup(this); // Paper - rewrite chunk system
          this.chunkPacketBlockController = this.paperConfig().anticheat.antiXray.enabled ? new io.papermc.paper.antixray.ChunkPacketBlockControllerAntiXray(this, executor) : io.papermc.paper.antixray.ChunkPacketBlockController.NO_OPERATION_INSTANCE; // Paper - Anti-Xray
 +        this.destroyingBlocks.defaultReturnValue(new net.minecraft.server.level.BlockDestructionProgress(-1, BlockPos.ZERO)); // KioCG - keep block destruction
      }
  
-     // Paper start - Cancel hit for vanished players
-@@ -1050,6 +_,8 @@
+     public int getNextEntityId() {
+@@ -1054,6 +_,8 @@
  
      @Override
-     public boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags, final int updateLimit) {
+     public boolean setBlock(final BlockPos pos, final BlockState blockState, final @Block.UpdateFlags int updateFlags, final int updateLimit) {
 +        if (!this.destroyingBlocks.isEmpty() && this.destroyingBlocks.containsKey(pos)) this.destroyBlockProgress(-1, pos, -1); // KioCG - keep block destruction
 +
          // CraftBukkit start - tree generation

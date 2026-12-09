@@ -1,7 +1,7 @@
 --- a/net/minecraft/server/commands/AdvancementCommands.java
 +++ b/net/minecraft/server/commands/AdvancementCommands.java
-@@ -240,6 +_,14 @@
-         int count = 0;
+@@ -242,6 +_,14 @@
+         int playerCount = 0;
  
          for (ServerPlayer player : players) {
 +            // KioCG start - linear achievement system
@@ -12,10 +12,10 @@
 +            }
 +            // KioCG end - linear achievement system
 +
-             count += action.perform(player, advancements, showAdvancements);
-         }
- 
-@@ -309,6 +_,14 @@
+             int changedAdvancements = action.perform(player, advancements, showAdvancements);
+             if (changedAdvancements > 0) {
+                 playerCount++;
+@@ -314,6 +_,14 @@
          }
  
          for (ServerPlayer player : players) {
@@ -28,5 +28,5 @@
 +            // KioCG end - linear achievement system
 +
              if (action.performCriterion(player, holder, criterion)) {
-                 count++;
+                 playerCount++;
              }

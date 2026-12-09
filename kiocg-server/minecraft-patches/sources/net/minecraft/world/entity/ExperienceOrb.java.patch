@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/ExperienceOrb.java
 +++ b/net/minecraft/world/entity/ExperienceOrb.java
-@@ -486,4 +_,11 @@
+@@ -491,4 +_,11 @@
      public InterpolationHandler getInterpolation() {
          return this.interpolation;
      }

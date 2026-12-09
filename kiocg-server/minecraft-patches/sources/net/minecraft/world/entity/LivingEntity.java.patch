@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -446,6 +_,7 @@
+@@ -465,6 +_,7 @@
                  }
              }
  
@@ -8,7 +8,7 @@
              if (this.isEyeInFluid(FluidTags.WATER)
                  && !level.getBlockState(BlockPos.containing(this.getX(), this.getEyeY(), this.getZ())).is(Blocks.BUBBLE_COLUMN)) {
                  boolean canDrownInWater = !this.canBreatheUnderwater()
-@@ -458,8 +_,15 @@
+@@ -477,8 +_,15 @@
                          level.broadcastEntityEvent(this, EntityEvent.DROWN_PARTICLES);
                          this.hurtServer(level, this.damageSources().drown(), 2.0F);
                      }
@@ -24,7 +24,7 @@
                  }
  
                  if (this.isPassenger() && this.getVehicle() != null && this.getVehicle().dismountsUnderwater()) {
-@@ -467,6 +_,7 @@
+@@ -486,6 +_,7 @@
                  }
              } else if (this.getAirSupply() < this.getMaxAirSupply()) {
                  this.setAirSupply(this.increaseAirSupply(this.getAirSupply()));
@@ -32,7 +32,7 @@
              }
  
              BlockPos pos = this.blockPosition();
-@@ -1367,6 +_,7 @@
+@@ -1370,6 +_,7 @@
      }
  
      public void heal(final float heal, final EntityRegainHealthEvent.RegainReason regainReason, final boolean isFastRegen) {
@@ -40,7 +40,7 @@
          // Paper end - Forward
          float health = this.getHealth();
          if (health > 0.0F) {
-@@ -1378,6 +_,12 @@
+@@ -1381,6 +_,12 @@
  
              if (!event.isCancelled()) {
                  this.setHealth((float) (this.getHealth() + event.getAmount()));
@@ -53,16 +53,16 @@
              }
              // CraftBukkit end
          }
-@@ -1897,7 +_,7 @@
+@@ -1887,7 +_,7 @@
          if (this.level() instanceof ServerLevel serverLevel) {
              boolean var6 = false;
-             if (this.dead && killer instanceof WitherBoss) { // Paper
+             if (killer instanceof WitherBoss) {
 -                if (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
 +                if (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING_KIOCG)) { // KioCG - better mob griefing setting
                      BlockPos pos = this.blockPosition();
                      BlockState state = Blocks.WITHER_ROSE.defaultBlockState();
                      if (this.level().getBlockState(pos).isAir() && state.canSurvive(this.level(), pos)) {
-@@ -2894,6 +_,17 @@
+@@ -2875,6 +_,17 @@
          }
      }
  
@@ -80,7 +80,7 @@
      public void setItemInHand(final InteractionHand hand, final ItemStack itemStack) {
          if (hand == InteractionHand.MAIN_HAND) {
              this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
-@@ -3589,6 +_,8 @@
+@@ -3595,6 +_,8 @@
                  final org.bukkit.inventory.ItemStack newItem = CraftItemStack.asBukkitCopy(current);
                  if (this instanceof ServerPlayer && slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
                      new com.destroystokyo.paper.event.player.PlayerArmorChangeEvent((org.bukkit.entity.Player)this.getBukkitEntity(), com.destroystokyo.paper.event.player.PlayerArmorChangeEvent.SlotType.valueOf(slot.name()), oldItem, newItem).callEvent();

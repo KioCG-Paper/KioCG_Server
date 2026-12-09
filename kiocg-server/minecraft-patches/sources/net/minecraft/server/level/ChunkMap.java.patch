@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
-@@ -1047,6 +_,7 @@
+@@ -1052,6 +_,7 @@
              if (tracker == null) {
                  continue;
              }

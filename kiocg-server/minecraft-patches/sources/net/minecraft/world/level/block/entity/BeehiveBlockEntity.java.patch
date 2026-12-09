@@ -7,7 +7,7 @@
 +    public int honeyTime = -1; // KioCG - raising animals
  
      public BeehiveBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-         super(BlockEntityType.BEEHIVE, worldPosition, blockState);
+         super(BlockEntityTypes.BEEHIVE, worldPosition, blockState);
 @@ -273,6 +_,11 @@
  
                              if (org.bukkit.craftbukkit.event.CraftEventFactory.callEntityChangeBlockEvent(entity, blockPos, newBlockState)) {

@@ -1,14 +1,14 @@
 --- a/net/minecraft/world/ticks/LevelChunkTicks.java
 +++ b/net/minecraft/world/ticks/LevelChunkTicks.java
-@@ -14,6 +_,7 @@
+@@ -15,6 +_,7 @@
  import org.jspecify.annotations.Nullable;
  
  public class LevelChunkTicks<T> implements TickContainerAccess<T>, SerializableTickContainer<T>, ca.spottedleaf.moonrise.patches.chunk_system.ticks.ChunkSystemLevelChunkTicks { // Paper - rewrite chunk system
 +    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger(); // KioCG - more api: unschedule scheduled tick
+     private static final Comparator<ScheduledTick<?>> SUB_TICK_ORDERING = Comparator.comparingLong(ScheduledTick::subTickOrder);
      private final Queue<ScheduledTick<T>> tickQueue = new PriorityQueue<>(ScheduledTick.DRAIN_ORDER);
      private @Nullable List<SavedTick<T>> pendingTicks;
-     private final Set<ScheduledTick<?>> ticksPerPosition = new ObjectOpenCustomHashSet<>(ScheduledTick.UNIQUE_TICK_HASH);
-@@ -84,6 +_,29 @@
+@@ -86,6 +_,29 @@
              this.onTickAdded.accept(this, tick);
          }
      }

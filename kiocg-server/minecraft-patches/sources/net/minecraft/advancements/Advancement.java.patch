@@ -1,6 +1,6 @@
 --- a/net/minecraft/advancements/Advancement.java
 +++ b/net/minecraft/advancements/Advancement.java
-@@ -109,6 +_,31 @@
+@@ -110,6 +_,31 @@
          });
      }
  

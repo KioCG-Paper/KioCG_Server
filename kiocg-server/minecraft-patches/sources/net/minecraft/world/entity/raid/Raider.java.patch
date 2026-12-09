@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/raid/Raider.java
 +++ b/net/minecraft/world/entity/raid/Raider.java
-@@ -397,7 +_,7 @@
+@@ -396,7 +_,7 @@
          }
  
          private boolean cannotPickUpBanner() {

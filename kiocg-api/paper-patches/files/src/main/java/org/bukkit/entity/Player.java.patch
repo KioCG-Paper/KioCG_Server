@@ -1,10 +1,9 @@
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -4013,4 +_,18 @@
-      */
+@@ -4016,6 +_,20 @@
      @ApiStatus.Experimental
      PlayerGameConnection getConnection();
-+
+ 
 +    // KioCG start - player thirst
 +    int getThirstLevel();
 +
@@ -18,4 +17,7 @@
 +
 +    void addDehydrationLevel(float add);
 +    // KioCG end - player thirst
- }
++
+     @Override
+     default ObjectContents asObjectContents() {
+         return this.getPlayerProfile().asObjectContents();

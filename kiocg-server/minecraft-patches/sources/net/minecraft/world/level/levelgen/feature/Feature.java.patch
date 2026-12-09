@@ -1,7 +1,7 @@
 --- a/net/minecraft/world/level/levelgen/feature/Feature.java
 +++ b/net/minecraft/world/level/levelgen/feature/Feature.java
-@@ -215,4 +_,6 @@
-             level.getChunk(pos).markPosForPostprocessing(pos);
+@@ -221,4 +_,6 @@
+             level.getChunk(pos).markPosForPostProcessing(pos);
          }
      }
 +

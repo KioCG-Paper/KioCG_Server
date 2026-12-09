@@ -1,6 +1,6 @@
 --- a/data/minecraft/loot_table/blocks/beetroots.json
 +++ b/data/minecraft/loot_table/blocks/beetroots.json
-@@ -48,18 +_,73 @@
+@@ -46,18 +_,73 @@
        "entries": [
          {
            "type": "minecraft:item",

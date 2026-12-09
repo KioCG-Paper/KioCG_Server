@@ -8,7 +8,7 @@
 +    private static final Component DEFAULT_NAME = Component.literal("精炼炉"); // KioCG - change container behavior
  
      public BlastFurnaceBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-         super(BlockEntityType.BLAST_FURNACE, worldPosition, blockState, RecipeType.BLASTING);
+         super(BlockEntityTypes.BLAST_FURNACE, worldPosition, blockState, RecipeType.BLASTING);
 @@ -21,10 +_,12 @@
          return DEFAULT_NAME;
      }

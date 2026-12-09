@@ -1,6 +1,6 @@
 --- a/data/minecraft/loot_table/blocks/carrots.json
 +++ b/data/minecraft/loot_table/blocks/carrots.json
-@@ -30,13 +_,68 @@
+@@ -28,13 +_,68 @@
        "entries": [
          {
            "type": "minecraft:item",

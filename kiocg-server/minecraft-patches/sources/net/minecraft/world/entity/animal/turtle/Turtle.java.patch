@@ -1,14 +1,14 @@
 --- a/net/minecraft/world/entity/animal/turtle/Turtle.java
 +++ b/net/minecraft/world/entity/animal/turtle/Turtle.java
-@@ -77,6 +_,7 @@
-     public BlockPos homePos = BlockPos.ZERO;
+@@ -78,6 +_,7 @@
+     private BlockPos homePos = BlockPos.ZERO;
      private @Nullable BlockPos travelPos;
      public boolean goingHome;
 +    private int scuteTime = this.pickNextScuteDropTime(); // KioCG - raising animals
  
      public Turtle(final EntityType<? extends Turtle> type, final Level level) {
          super(type, level);
-@@ -120,6 +_,7 @@
+@@ -125,6 +_,7 @@
          super.addAdditionalSaveData(output);
          output.store("home_pos", BlockPos.CODEC, this.homePos);
          output.putBoolean("has_egg", this.hasEgg());
@@ -16,7 +16,7 @@
      }
  
      @Override
-@@ -127,6 +_,7 @@
+@@ -132,6 +_,7 @@
          this.setHomePos(input.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
          super.readAdditionalSaveData(input);
          this.setHasEgg(input.getBooleanOr("has_egg", false));
@@ -24,7 +24,7 @@
      }
  
      @Override
-@@ -252,15 +_,65 @@
+@@ -257,13 +_,59 @@
          }
      }
  
@@ -32,9 +32,7 @@
 -    protected void ageBoundaryReached() {
 -        super.ageBoundaryReached();
 -        if (!this.isBaby() && this.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_DROPS)) {
--            this.forceDrops = true; // CraftBukkit
 -            this.dropFromGiftLootTable(level, BuiltInLootTables.TURTLE_GROW, this::spawnAtLocation);
--            this.forceDrops = false; // CraftBukkit
 -        }
 -    }
 +    // KioCG start - raising animals
@@ -42,21 +40,17 @@
 +    // protected void ageBoundaryReached() {
 +    //     super.ageBoundaryReached();
 +    //     if (!this.isBaby() && this.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_DROPS)) {
-+    //         this.forceDrops = true; // CraftBukkit
 +    //         this.dropFromGiftLootTable(level, BuiltInLootTables.TURTLE_GROW, this::spawnAtLocation);
-+    //         this.forceDrops = false; // CraftBukkit
 +    //     }
 +    // }
 +
 +    @Override
 +    protected void customServerAiStep(final ServerLevel level) {
 +        if (this.isAlive() && --this.scuteTime <= 0 && this.shouldDropLoot(level)) {
-+            this.forceDrops = true; // CraftBukkit
 +            if (this.dropFromGiftLootTable(level, BuiltInLootTables.TURTLE_GROW, this::spawnAtLocation)) {
 +                this.playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
 +                this.gameEvent(GameEvent.ENTITY_PLACE);
 +            }
-+            this.forceDrops = false; // CraftBukkit
 +
 +            this.scuteTime = this.pickNextScuteDropTime();
 +        }
@@ -85,9 +79,7 @@
 +        }
 +
 +        if (this.level() instanceof ServerLevel level) {
-+            this.forceDrops = true; // CraftBukkit
 +            this.dropFromEntityInteractLootTable(level, BuiltInLootTables.TURTLE_GROW, interactingEntity, tool, this::spawnAtLocation);
-+            this.forceDrops = false; // CraftBukkit
 +            this.playSound(SoundEvents.ARMADILLO_BRUSH);
 +            this.gameEvent(GameEvent.ENTITY_INTERACT);
 +        }

@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
++++ b/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
+@@ -311,7 +_,7 @@
+                 // Paper end - Fire events for SulfurCube explosions
+                 if (this.level() instanceof ServerLevel level) {
+                     if (level.getGameRules().get(GameRules.TNT_EXPLODES)) {
+-                        Level.ExplosionInteraction explosionInteraction = level.getGameRules().get(GameRules.MOB_GRIEFING)
++                        Level.ExplosionInteraction explosionInteraction = level.getGameRules().get(GameRules.MOB_GRIEFING_KIOCG) // KioCG - better mob griefing setting
+                             ? Level.ExplosionInteraction.TNT
+                             : Level.ExplosionInteraction.NONE;
+                         // Paper start - Fire events for SulfurCube explosions

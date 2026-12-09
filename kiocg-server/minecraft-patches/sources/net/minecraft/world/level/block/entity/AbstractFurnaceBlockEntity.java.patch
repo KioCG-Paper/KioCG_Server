@@ -21,29 +21,27 @@
      protected AbstractFurnaceBlockEntity(
          final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState, final RecipeType<? extends AbstractCookingRecipe> recipeType
      ) {
-@@ -207,7 +_,20 @@
-                             org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(fuel),
-                             entity.getBurnDuration(level.fuelValues(), fuel)
-                         );
--                        if (!furnaceBurnEvent.callEvent()) return;
-+                        // KioCG start - optimize block entity
-+                        if (!furnaceBurnEvent.callEvent()) {
-+                            // 提前 return 会跳过下面的 LIT 方块状态更新，刚烧完的炉子会永久停在 LIT=true
-+                            if (wasLit != isLit) {
-+                                state = state.setValue(AbstractFurnaceBlock.LIT, isLit);
-+                                level.setBlock(pos, state, Block.UPDATE_ALL);
-+                                setChanged(level, pos, state);
+@@ -209,7 +_,18 @@
+                                 org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(fuel),
+                                 newLitTime
+                             );
+-                            if (!burnEvent.callEvent()) return;
++                            // KioCG start - optimize block entity
++                            if (!burnEvent.callEvent()) {
++                                // 提前 return 会跳过下面的 LIT 方块状态更新，刚烧完的炉子会永久停在 LIT=true
++                                if (wasLit != isLit) {
++                                    state = state.setValue(AbstractFurnaceBlock.LIT, isLit);
++                                    level.setBlock(pos, state, Block.UPDATE_ALL);
++                                    setChanged(level, pos, state);
++                                }
++                                entity.removeTicker();
++                                return;
 +                            }
-+                            // 只有还在烧（litTimeRemaining 每 tick 都在递减）才需要继续 tick；
-+                            // 没在烧时 cookingTimer 的衰减分支也到不了这里，之后再没有任何属性会变化。
-+                            if (!isLit) entity.removeTicker();
-+                            return;
-+                        }
-+                        // KioCG end - optimize block entity
-                         // CraftBukkit end
-                         if (!isLit) {
-                             int newLitTime = furnaceBurnEvent.getBurnTime(); // CraftBukkit - respect event output
-@@ -240,6 +_,36 @@
++                            // KioCG end - optimize block entity
+                             newLitTime = burnEvent.getBurnTime();
+                             // CraftBukkit end
+                             entity.litTimeRemaining = newLitTime;
+@@ -241,6 +_,36 @@
                              if (entity.cookingTimer >= entity.cookingTotalTime) { // Paper - cook speed multiplier API
                                  entity.cookingTimer = 0;
                                  entity.cookingTotalTime = getTotalCookTime(level, entity, entity.recipeType, entity.cookSpeedMultiplier); // Paper - cook speed multiplier API
@@ -80,7 +78,7 @@
                                  if (burn(entity.items, ingredient, burnResult, recipe, level, entity.worldPosition)) { // CraftBukkit - add level & pos // Paper - make burn return a boolean again, add recipe
                                  entity.setRecipeUsed(recipe);
                                  } // Paper
-@@ -267,8 +_,19 @@
+@@ -268,8 +_,19 @@
  
          if (changed) {
              setChanged(level, pos, state);
@@ -100,7 +98,7 @@
  
      private static void consumeFuel(final NonNullList<ItemStack> items, final ItemStack fuel) {
          Item fuelItem = fuel.getItem();
-@@ -320,6 +_,12 @@
+@@ -321,6 +_,12 @@
                  return false;
              }
          }
@@ -113,7 +111,7 @@
          /*
          if (resultItemStack.isEmpty()) {
              items.set(2, result.copy());
-@@ -397,8 +_,16 @@
+@@ -398,8 +_,16 @@
              this.cookingTotalTime = getTotalCookTime(serverLevel, this, this.recipeType, this.cookSpeedMultiplier); // Paper - cook speed multiplier API
              this.cookingTimer = 0;
              this.setChanged();
@@ -132,7 +130,7 @@
  
      @Override
      public boolean canPlaceItem(final int slot, final ItemStack itemStack) {
-@@ -418,7 +_,14 @@
+@@ -419,7 +_,14 @@
      public void setRecipeUsed(final @Nullable RecipeHolder<?> recipeUsed) {
          if (recipeUsed != null) {
              ResourceKey<Recipe<?>> id = recipeUsed.id();
@@ -148,7 +146,7 @@
          }
      }
  
-@@ -454,7 +_,7 @@
+@@ -455,7 +_,7 @@
              level.recipeAccess().byKey(entry.getKey()).ifPresent(recipe -> {
                  if (!(recipe.value() instanceof AbstractCookingRecipe)) return; // Paper - don't process non-cooking recipes
                  recipesToAward.add((RecipeHolder<?>)recipe);

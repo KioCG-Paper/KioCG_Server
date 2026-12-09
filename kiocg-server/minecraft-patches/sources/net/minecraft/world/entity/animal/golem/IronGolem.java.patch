@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/golem/IronGolem.java
 +++ b/net/minecraft/world/entity/animal/golem/IronGolem.java
-@@ -299,6 +_,16 @@
+@@ -300,6 +_,16 @@
          super.die(source);
      }
  

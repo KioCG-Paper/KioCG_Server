@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/equine/Llama.java
 +++ b/net/minecraft/world/entity/animal/equine/Llama.java
-@@ -195,6 +_,15 @@
+@@ -196,6 +_,15 @@
              }
          }
  

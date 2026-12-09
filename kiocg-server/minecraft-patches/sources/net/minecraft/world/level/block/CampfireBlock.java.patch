@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/CampfireBlock.java
 +++ b/net/minecraft/world/level/block/CampfireBlock.java
-@@ -98,8 +_,27 @@
+@@ -99,8 +_,27 @@
      ) {
          if (level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire) {
              ItemStack itemInHand = player.getItemInHand(hand);
@@ -30,7 +30,7 @@
                      player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
                      return InteractionResult.SUCCESS_SERVER;
                  }
-@@ -110,6 +_,53 @@
+@@ -111,6 +_,53 @@
  
          return InteractionResult.TRY_WITH_EMPTY_HAND;
      }

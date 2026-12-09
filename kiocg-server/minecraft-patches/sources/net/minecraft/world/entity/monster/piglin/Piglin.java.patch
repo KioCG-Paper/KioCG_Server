@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/monster/piglin/Piglin.java
 +++ b/net/minecraft/world/entity/monster/piglin/Piglin.java
-@@ -385,7 +_,7 @@
+@@ -384,7 +_,7 @@
  
      @Override
      public boolean wantsToPickUp(final ServerLevel level, final ItemStack itemStack) {

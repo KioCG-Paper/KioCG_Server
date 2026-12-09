@@ -1,6 +1,6 @@
---- a/net/minecraft/advancements/criterion/InventoryChangeTrigger.java
-+++ b/net/minecraft/advancements/criterion/InventoryChangeTrigger.java
-@@ -20,7 +_,7 @@
+--- a/net/minecraft/advancements/triggers/InventoryChangeTrigger.java
++++ b/net/minecraft/advancements/triggers/InventoryChangeTrigger.java
+@@ -23,7 +_,7 @@
          return InventoryChangeTrigger.TriggerInstance.CODEC;
      }
  
@@ -9,7 +9,7 @@
          int slotsFull = 0;
          int slotsEmpty = 0;
          int slotsOccupied = 0;
-@@ -37,13 +_,13 @@
+@@ -40,13 +_,13 @@
              }
          }
  
@@ -26,7 +26,7 @@
      }
  
      public record TriggerInstance(
-@@ -81,7 +_,7 @@
+@@ -84,7 +_,7 @@
              return hasItems(predicates);
          }
  
@@ -35,7 +35,7 @@
              if (!this.slots.matches(slotsFull, slotsEmpty, slotsOccupied)) {
                  return false;
              }
-@@ -107,7 +_,17 @@
+@@ -110,7 +_,17 @@
  
                  return predicates.isEmpty();
              } else {

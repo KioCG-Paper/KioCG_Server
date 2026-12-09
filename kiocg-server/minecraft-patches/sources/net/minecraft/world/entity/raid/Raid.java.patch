@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/raid/Raid.java
 +++ b/net/minecraft/world/entity/raid/Raid.java
-@@ -130,7 +_,7 @@
+@@ -131,7 +_,7 @@
      public int numGroups;
      private Raid.RaidStatus status;
      private int celebrationTicks;
@@ -9,7 +9,7 @@
  
      public Raid(final BlockPos center, final Difficulty difficulty) {
          this.active = true;
-@@ -162,7 +_,7 @@
+@@ -163,7 +_,7 @@
          this.ticksActive = ticksActive;
          this.raidOmenLevel = raidOmenLevel;
          this.groupsSpawned = groupsSpawned;
@@ -18,7 +18,7 @@
          this.postRaidTicks = postRaidTicks;
          this.totalHealth = totalHealth;
          this.center = center;
-@@ -331,11 +_,13 @@
+@@ -332,11 +_,13 @@
                              return;
                          }
                      } else {
@@ -37,7 +37,7 @@
  
                          if (shouldTryToFindSpawnPos) {
                              this.waveSpawnPos = this.getValidSpawnPos(level);
-@@ -393,7 +_,26 @@
+@@ -394,7 +_,26 @@
                  int attempt = 0;
  
                  while (this.shouldSpawnGroup()) {
@@ -65,7 +65,7 @@
                      if (spawnPos != null) {
                          this.started = true;
                          this.spawnGroup(level, spawnPos);
-@@ -402,10 +_,7 @@
+@@ -403,10 +_,7 @@
                              soundPlayed = true;
                          }
                      } else {
@@ -77,7 +77,7 @@
                          org.bukkit.craftbukkit.event.CraftEventFactory.callRaidStopEvent(level, this, org.bukkit.event.raid.RaidStopEvent.Reason.UNSPAWNABLE); // CraftBukkit
                          this.stop();
                          break;
-@@ -465,10 +_,11 @@
+@@ -466,10 +_,11 @@
              .ifPresent(this::setCenter);
      }
  
@@ -92,7 +92,7 @@
  
      private boolean hasMoreWaves() {
          return this.hasBonusWave() ? !this.hasSpawnedBonusWave() : !this.isFinalWave();
-@@ -590,7 +_,7 @@
+@@ -591,7 +_,7 @@
              }
          }
  
@@ -101,7 +101,7 @@
          this.groupsSpawned++;
          this.updateBossbar();
          this.setDirty(level);
-@@ -689,7 +_,7 @@
+@@ -690,7 +_,7 @@
          return this.groupToLeaderMap.get(wave);
      }
  
@@ -110,7 +110,7 @@
          int secondsRemaining = this.raidCooldownTicks / 20;
          float howFar = 0.22F * secondsRemaining - 0.24F;
          BlockPos.MutableBlockPos spawnPos = new BlockPos.MutableBlockPos();
-@@ -699,7 +_,7 @@
+@@ -700,7 +_,7 @@
              float angle = startAngle + (float) Math.PI * i / 8.0F;
              int spawnX = this.center.getX() + Mth.floor(Mth.cos(angle) * 32.0F * howFar) + this.random.nextInt(3) * Mth.floor(howFar);
              int spawnZ = this.center.getZ() + Mth.floor(Mth.sin(angle) * 32.0F * howFar) + this.random.nextInt(3) * Mth.floor(howFar);
@@ -119,8 +119,8 @@
              if (Mth.abs(spawnY - this.center.getY()) <= 96) {
                  spawnPos.set(spawnX, spawnY, spawnZ);
                  if (!level.isVillage(spawnPos) || secondsRemaining <= 7) {
-@@ -710,13 +_,19 @@
-                             RAVAGER_SPAWN_PLACEMENT_TYPE.isSpawnPositionOk(level, spawnPos, EntityType.RAVAGER)
+@@ -711,13 +_,19 @@
+                             RAVAGER_SPAWN_PLACEMENT_TYPE.isSpawnPositionOk(level, spawnPos, EntityTypes.RAVAGER)
                                  || level.getBlockState(spawnPos.below()).is(Blocks.SNOW) && level.getBlockState(spawnPos).isAir()
                          )) {
 -                        return spawnPos;

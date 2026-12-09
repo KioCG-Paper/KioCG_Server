@@ -8,7 +8,7 @@
      // CraftBukkit start
      public boolean mustNotSave;
      public boolean needsDecoration;
-@@ -903,10 +_,20 @@
+@@ -901,10 +_,20 @@
          }
      }
  
@@ -30,7 +30,7 @@
          if (ticker == null) {
              this.removeBlockEntityTicker(blockEntity.getBlockPos());
          } else {
-@@ -948,9 +_,25 @@
+@@ -946,9 +_,25 @@
                      try {
                          ProfilerFiller profiler = Profiler.get();
                          profiler.push(this::getType);
@@ -56,7 +56,7 @@
                              this.loggedInvalidBlockState = false;
                              // Paper start - Remove the Block Entity if it's invalid
                          } else {
-@@ -968,6 +_,11 @@
+@@ -966,6 +_,11 @@
                              } // Paper - Remove the Block Entity if it's invalid
                          }
  

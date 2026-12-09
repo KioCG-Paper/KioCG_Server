@@ -25,8 +25,7 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -283,7 +282,7 @@ public final class TickingViewerCommand {
     }
 
     private static FakeDisplay spawn(final ServerPlayer observer, final TickingState ticking) {
-        final int entityId = Entity.nextEntityId();
+        final int entityId = observer.level().getNextEntityId();
         final UUID uuid = UUID.randomUUID();
         final BlockPos pos = ticking.pos;
         send(observer, new ClientboundAddEntityPacket(
@@ -291,7 +290,7 @@ public final class TickingViewerCommand {
                 uuid,
                 pos.getX(), pos.getY(), pos.getZ(),
                 0.0F, 0.0F,
-                EntityType.BLOCK_DISPLAY,
+                EntityTypes.BLOCK_DISPLAY,
                 0,
                 Vec3.ZERO,
                 0.0
@@ -308,12 +307,12 @@ public final class TickingViewerCommand {
         if (redData != null && greenData != null) {
             return;
         }
-        redData = createMetadata(level, Blocks.RED_STAINED_GLASS.defaultBlockState());
-        greenData = createMetadata(level, Blocks.GREEN_STAINED_GLASS.defaultBlockState());
+        redData = createMetadata(level, Blocks.STAINED_GLASS.red().defaultBlockState());
+        greenData = createMetadata(level, Blocks.STAINED_GLASS.green().defaultBlockState());
     }
 
     private static DisplayData createMetadata(final ServerLevel level, final BlockState blockState) {
-        final Display.BlockDisplay template = new Display.BlockDisplay(EntityType.BLOCK_DISPLAY, level);
+        final Display.BlockDisplay template = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
         // 先只设置方块状态并捕获它：packDirty 此时只会包含 block_state 一项
         template.setBlockState(blockState);
         final List<SynchedEntityData.DataValue<?>> blockStateData = template.getEntityData().packDirty();

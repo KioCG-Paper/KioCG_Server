@@ -4,8 +4,8 @@
          if (level instanceof ServerLevel serverLevel) {
              BlockPos blockPos = pos.immutable();
              effectApplier.runBefore(InsideBlockEffectType.EXTINGUISH, e -> {
--                if (e.isOnFire() && (entity instanceof net.minecraft.world.entity.player.Player || serverLevel.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) && e.mayInteract(serverLevel, blockPos)) { // Paper - Fixes MC-248588
-+                if (e.isOnFire() && (/*entity instanceof net.minecraft.world.entity.player.Player ||*/ serverLevel.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING_KIOCG)) && e.mayInteract(serverLevel, blockPos)) { // Paper - Fixes MC-248588 // KioCG - better mob griefing setting
+-                if (e.isOnFire() && (e instanceof net.minecraft.world.entity.player.Player || serverLevel.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) && e.mayInteract(serverLevel, blockPos)) { // Paper - Fixes MC-248588
++                if (e.isOnFire() && (/*e instanceof net.minecraft.world.entity.player.Player ||*/ serverLevel.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING_KIOCG)) && e.mayInteract(serverLevel, blockPos)) { // Paper - Fixes MC-248588 // KioCG - better mob griefing setting
                      // Paper start - Call CauldronLevelChangeEvent
                      if (this.handleEntityOnFireInside(state, level, blockPos, e)) { // Paper - track entity
                          InsideBlockEffectType.EXTINGUISH.effect().affect(e, blockPos); // apply extinguishing if event was not cancelled.

@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/BlastFurnaceBlock.java
 +++ b/net/minecraft/world/level/block/BlastFurnaceBlock.java
-@@ -31,6 +_,13 @@
+@@ -32,6 +_,13 @@
          super(properties);
      }
  

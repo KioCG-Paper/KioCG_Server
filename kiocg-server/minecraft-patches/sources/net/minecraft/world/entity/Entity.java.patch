@@ -13,7 +13,7 @@
      // Paper end - optimise entity tracker
  
      public Entity(final EntityType<?> type, final Level level) {
-@@ -854,6 +_,7 @@
+@@ -859,6 +_,7 @@
          // Paper start - entity despawn time limit
          if (this.despawnTime >= 0 && this.totalEntityAge >= this.despawnTime) {
              this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.DESPAWN);
@@ -21,7 +21,7 @@
              return;
          }
          // Paper end - entity despawn time limit
-@@ -3715,6 +_,7 @@
+@@ -3778,6 +_,7 @@
      }
  
      public int getAirSupply() {
@@ -29,7 +29,7 @@
          return this.entityData.get(DATA_AIR_SUPPLY_ID);
      }
  
-@@ -3726,11 +_,12 @@
+@@ -3789,11 +_,12 @@
              event.getEntity().getServer().getPluginManager().callEvent(event);
          }
          if (event.isCancelled() && this.getAirSupply() != supply) {
@@ -43,10 +43,10 @@
          this.entityData.set(DATA_AIR_SUPPLY_ID, event.getAmount());
          // CraftBukkit end
      }
-@@ -5385,4 +_,10 @@
+@@ -5456,4 +_,10 @@
          return ((ServerLevel) this.level()).isPositionEntityTicking(this.blockPosition());
      }
-     // Paper end - Expose entity id counter
+     // Paper end
 +
 +    // KioCG start - chunk load
 +    public boolean shouldAnalyzeLoad() {

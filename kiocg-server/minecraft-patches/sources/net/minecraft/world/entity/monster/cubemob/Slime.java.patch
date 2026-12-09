@@ -1,0 +1,22 @@
+--- a/net/minecraft/world/entity/monster/cubemob/Slime.java
++++ b/net/minecraft/world/entity/monster/cubemob/Slime.java
+@@ -129,4 +_,19 @@
+         this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(actualSize);
+         this.xpReward = actualSize;
+     }
++
++    // KioCG start - mob farm restrictor
++    @Override
++    protected void dropFromLootTable(final net.minecraft.server.level.ServerLevel level, final DamageSource source, final boolean playerKilled) {
++        if (this.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.POTION_EFFECT) {
++            return;
++        }
++        super.dropFromLootTable(level, source, playerKilled);
++    }
++
++    @Override
++    public boolean shouldDropExperience() {
++        return this.spawnReason != org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.POTION_EFFECT && super.shouldDropExperience();
++    }
++    // KioCG end - mob farm restrictor
+ }

@@ -1,6 +1,6 @@
---- a/net/minecraft/advancements/criterion/PlayerPredicate.java
-+++ b/net/minecraft/advancements/criterion/PlayerPredicate.java
-@@ -75,7 +_,7 @@
+--- a/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
++++ b/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
+@@ -79,7 +_,7 @@
          if (!(entity instanceof ServerPlayer player)) {
              return false;
          } else {

@@ -8,7 +8,7 @@
 +    private static final Component DEFAULT_NAME = Component.literal("柴火灶"); // KioCG - change container behavior
  
      public SmokerBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-         super(BlockEntityType.SMOKER, worldPosition, blockState, RecipeType.SMOKING);
+         super(BlockEntityTypes.SMOKER, worldPosition, blockState, RecipeType.SMOKING);
 @@ -21,10 +_,12 @@
          return DEFAULT_NAME;
      }

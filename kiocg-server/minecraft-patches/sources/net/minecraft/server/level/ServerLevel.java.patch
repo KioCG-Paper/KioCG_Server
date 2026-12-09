@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -221,6 +_,8 @@
+@@ -222,6 +_,8 @@
      private final boolean tickTime;
      private final LevelDebugSynchronizers debugSynchronizers = new LevelDebugSynchronizers(this);
  
@@ -9,7 +9,7 @@
      // CraftBukkit start
      private final ResourceKey<LevelStem> typeKey;
      public final String bukkitName;
-@@ -648,7 +_,7 @@
+@@ -651,7 +_,7 @@
          ChunkGenerator generator = levelStem.generator();
          // CraftBukkit start
          // Paper start - per-world time
@@ -18,7 +18,7 @@
              this.clockManager = savedDataStorage.computeIfAbsent(net.minecraft.world.clock.ServerClockManager.TYPE); // Paper - per-world time
              this.clockManager.init(server, this); // Paper - per-world time
          }
-@@ -690,7 +_,7 @@
+@@ -693,7 +_,7 @@
          this.chunkSource.getGeneratorState().ensureStructuresGenerated();
          this.portalForcer = new PortalForcer(this);
          if (this.canHaveWeather()) {
@@ -27,7 +27,7 @@
          }
  
          this.raids = this.getDataStorage().computeIfAbsent(Raids.TYPE);
-@@ -764,7 +_,12 @@
+@@ -779,7 +_,12 @@
  
      @Override
      public ServerClockManager clockManager() {
@@ -41,7 +41,7 @@
      }
  
      @Override
-@@ -822,6 +_,27 @@
+@@ -838,6 +_,27 @@
          this.updateSkyBrightness();
          if (runs) {
              this.tickTime();
@@ -59,7 +59,7 @@
 +                java.util.Iterator<BlockDestructionProgress> iterator = this.destroyingBlocks.values().iterator();
 +                while (iterator.hasNext()) {
 +                    BlockDestructionProgress blockDestructionProgress = iterator.next();
-+                    int i = blockDestructionProgress.getUpdatedRenderTick();
++                    long i = blockDestructionProgress.getUpdatedRenderTick();
 +                    if (this.lagCompensationTick - i > 400) {
 +                        iterator.remove();
 +                    }
@@ -69,7 +69,7 @@
          }
  
          profiler.push("tickPending");
-@@ -1203,6 +_,10 @@
+@@ -1218,6 +_,10 @@
          if (this.canHaveWeather()) {
              WeatherData weatherData = this.getWeatherData();
              if (this.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
@@ -80,7 +80,7 @@
                  int clearWeatherTime = weatherData.getClearWeatherTime();
                  int thunderTime = weatherData.getThunderTime();
                  int rainTime = weatherData.getRainTime();
-@@ -1241,6 +_,7 @@
+@@ -1256,6 +_,7 @@
                  weatherData.setClearWeatherTime(clearWeatherTime);
                  weatherData.setThundering(thundering, org.bukkit.event.weather.ThunderChangeEvent.Cause.NATURAL); // Paper - Add cause to Weather/ThunderChangeEvents
                  weatherData.setRaining(raining, org.bukkit.event.weather.WeatherChangeEvent.Cause.NATURAL); // Paper - Add cause to Weather/ThunderChangeEvents
@@ -88,7 +88,7 @@
              }
  
              this.oThunderLevel = this.thunderLevel;
-@@ -1349,7 +_,17 @@
+@@ -1364,7 +_,17 @@
      private void tickBlock(final BlockPos pos, final Block type) {
          BlockState state = this.getBlockState(pos);
          if (state.is(type)) {
@@ -106,7 +106,7 @@
          }
          // Paper start - rewrite chunk system
          if ((++this.tickedBlocksOrFluids & 7L) != 0L) {
-@@ -1386,10 +_,20 @@
+@@ -1401,10 +_,20 @@
          profiler.push(entity.typeHolder()::getRegisteredName);
          profiler.incrementCounter("tickNonPassenger");
          final boolean isActive = io.papermc.paper.entity.activation.ActivationRange.checkIfActive(entity); // Paper - EAR 2
@@ -127,7 +127,7 @@
          profiler.pop();
  
          for (Entity passenger : entity.getPassengers()) {
-@@ -1414,6 +_,11 @@
+@@ -1429,6 +_,11 @@
              ProfilerFiller profiler = Profiler.get();
              profiler.push(entity.typeHolder()::getRegisteredName);
              profiler.incrementCounter("tickPassenger");
@@ -139,7 +139,7 @@
              // Paper start - EAR 2
              if (isActive) {
              entity.rideTick();
-@@ -1425,6 +_,11 @@
+@@ -1440,6 +_,11 @@
                  vehicle.positionRider(entity);
              }
              // Paper end - EAR 2
@@ -151,7 +151,7 @@
              profiler.pop();
  
              for (Entity passenger : entity.getPassengers()) {
-@@ -1702,6 +_,21 @@
+@@ -1717,6 +_,21 @@
  
      @Override
      public void destroyBlockProgress(final int id, final BlockPos blockPos, final int progress) {
@@ -173,7 +173,7 @@
          // CraftBukkit start
          Player breakerPlayer = null;
          Entity entity = this.getEntity(id);
-@@ -1729,7 +_,7 @@
+@@ -1744,7 +_,7 @@
                          continue;
                      }
                      // CraftBukkit end
@@ -182,7 +182,7 @@
                  }
              }
          }
-@@ -1989,7 +_,7 @@
+@@ -2004,7 +_,7 @@
          Explosion.BlockInteraction blockInteraction = switch (interactionType) {
              case NONE -> Explosion.BlockInteraction.KEEP;
              case BLOCK -> this.getDestroyType(GameRules.BLOCK_EXPLOSION_DROP_DECAY);
@@ -191,7 +191,7 @@
                  ? this.getDestroyType(GameRules.MOB_EXPLOSION_DROP_DECAY)
                  : Explosion.BlockInteraction.KEEP;
              case TNT -> this.getDestroyType(GameRules.TNT_EXPLOSION_DROP_DECAY);
-@@ -2532,6 +_,44 @@
+@@ -2543,6 +_,44 @@
          return this.getEntities().getAll();
      }
  
@@ -236,7 +236,7 @@
      @Override
      public String toString() {
          return "ServerLevel[" + this.serverLevelData.getLevelName() + "]";
-@@ -2551,7 +_,12 @@
+@@ -2562,7 +_,12 @@
      }
  
      public WeatherData getWeatherData() {

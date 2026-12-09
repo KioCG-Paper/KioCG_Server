@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/monster/illager/Evoker.java
 +++ b/net/minecraft/world/entity/monster/illager/Evoker.java
-@@ -291,7 +_,7 @@
+@@ -305,7 +_,7 @@
              }
  
              ServerLevel level = getServerLevel(Evoker.this.level());

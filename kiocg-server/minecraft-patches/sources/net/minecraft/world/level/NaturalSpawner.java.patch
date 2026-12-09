@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -166,6 +_,7 @@
+@@ -163,6 +_,7 @@
          profiler.push("spawner");
  
          for (MobCategory mobCategory : spawningCategories) {
@@ -8,7 +8,7 @@
              // Paper start - Optional per player mob spawns
              final boolean canSpawn;
              int maxSpawns = Integer.MAX_VALUE;
-@@ -198,6 +_,7 @@
+@@ -195,6 +_,7 @@
                      maxSpawns, level.paperConfig().entities.spawning.perPlayerMobSpawns ? level.getChunkSource().chunkMap::updatePlayerMobTypeMap : null);
                  // Paper end - Optional per player mob spawns
              }
@@ -16,7 +16,7 @@
          }
  
          profiler.pop();
-@@ -289,6 +_,9 @@
+@@ -286,6 +_,9 @@
                      pos.set(x, yStart, z);
                      double xx = x + 0.5;
                      double zz = z + 0.5;
@@ -26,7 +26,7 @@
                      Player nearestPlayer = level.getNearestPlayer(xx, yStart, zz, -1.0, false);
                      if (nearestPlayer != null) {
                          double nearestPlayerDistanceSqr = nearestPlayer.distanceToSqr(xx, yStart, zz);
-@@ -335,6 +_,7 @@
+@@ -332,6 +_,7 @@
                                          clusterSize++;
                                          groupSize++;
                                          spawnCallback.run(mob, chunk);

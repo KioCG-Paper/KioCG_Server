@@ -9,7 +9,7 @@
 +                Optional<net.minecraft.world.entity.animal.golem.IronGolem> ironGolem;
 +                if ((ironGolem = SpawnUtil.trySpawnMob( // Paper - Set Golem Last Seen to stop it from spawning another one - switch to isPresent
 +                        // KioCG end - mob farm restrictor
-                         EntityType.IRON_GOLEM,
+                         EntityTypes.IRON_GOLEM,
                          EntitySpawnReason.MOB_SUMMONED,
                          level,
 @@ -913,9 +_,10 @@

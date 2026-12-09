@@ -40,12 +40,12 @@
                  for (int yOff = 0; yOff <= 5 && yOff >= -5; yOff = (yOff <= 0 ? 1 : 0) - yOff) {
                      for (int xOff = 0; xOff <= 10 && xOff >= -10; xOff = (xOff <= 0 ? 1 : 0) - xOff) {
                          for (int zOff = 0; zOff <= 10 && zOff >= -10; zOff = (zOff <= 0 ? 1 : 0) - zOff) {
-@@ -220,12 +_,12 @@
-                             Block block = blockState.getBlock();
-                             if (block instanceof InfestedBlock) {
+@@ -219,12 +_,12 @@
+                             BlockState blockState = level.getBlockState(testPos);
+                             if (blockState.getBlock() instanceof InfestedBlock infestedBlock) {
                                  // CraftBukkit start
--                                BlockState afterState = getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING) ? blockState.getFluidState().createLegacyBlock() : ((InfestedBlock) block).hostStateByInfested(level.getBlockState(testPos)); // Paper - fix wrong block state
-+                                BlockState afterState = /*getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING)*/false ? blockState.getFluidState().createLegacyBlock() : ((InfestedBlock) block).hostStateByInfested(level.getBlockState(testPos)); // Paper - fix wrong block state // KioCG - better mob griefing setting
+-                                BlockState afterState = getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING) ? blockState.getFluidState().createLegacyBlock() : infestedBlock.hostStateByInfested(level.getBlockState(testPos)); // Paper - fix wrong block state
++                                BlockState afterState = /*getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING)*/false ? blockState.getFluidState().createLegacyBlock() : infestedBlock.hostStateByInfested(level.getBlockState(testPos)); // Paper - fix wrong block state // KioCG - better mob griefing setting
                                  if (!org.bukkit.craftbukkit.event.CraftEventFactory.callEntityChangeBlockEvent(this.silverfish, testPos, afterState)) { // Paper - fix wrong block state
                                      continue;
                                  }
@@ -54,4 +54,4 @@
 +                                if (/*getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING)*/false) { // KioCG - better mob griefing setting
                                      level.destroyBlock(testPos, true, this.silverfish);
                                  } else {
-                                     level.setBlock(testPos, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(testPos)), Block.UPDATE_ALL);
+                                     level.setBlock(testPos, infestedBlock.hostStateByInfested(level.getBlockState(testPos)), Block.UPDATE_ALL);
