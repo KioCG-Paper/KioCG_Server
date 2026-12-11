@@ -1,8 +1,8 @@
 --- a/net/minecraft/world/entity/ExperienceOrb.java
 +++ b/net/minecraft/world/entity/ExperienceOrb.java
-@@ -491,4 +_,11 @@
-     public InterpolationHandler getInterpolation() {
-         return this.interpolation;
+@@ -494,4 +_,11 @@
+     public MoveSimulationType getMoveSimulationType() {
+         return MoveSimulationType.SERVER_AND_CLIENT;
      }
 +
 +    // KioCG start - optimize entity behavior

@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/Item.java
 +++ b/net/minecraft/world/item/Item.java
-@@ -115,6 +_,7 @@
+@@ -128,6 +_,7 @@
      public static final int MAX_BAR_WIDTH = 13;
      protected static final int APPROXIMATELY_INFINITE_USE_DURATION = 72000;
      private final Holder.Reference<Item> builtInRegistryHolder = BuiltInRegistries.ITEM.createIntrusiveHolder(this);
@@ -8,7 +8,7 @@
      private final @Nullable ItemStackTemplate craftingRemainingItem;
      protected final String descriptionId;
      private final FeatureFlagSet requiredFeatures;
-@@ -156,6 +_,17 @@
+@@ -169,6 +_,17 @@
      public DataComponentMap components() {
          return this.builtInRegistryHolder.components();
      }

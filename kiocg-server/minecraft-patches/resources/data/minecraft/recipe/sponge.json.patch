@@ -5,5 +5,5 @@
 -  "type": "minecraft:smelting",
 +  "type": "minecraft:smoking",
    "category": "blocks",
+   "cookingtime": 200,
    "experience": 0.15,
-   "ingredient": "minecraft:wet_sponge",

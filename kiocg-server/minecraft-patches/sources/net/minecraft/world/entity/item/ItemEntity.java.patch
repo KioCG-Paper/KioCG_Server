@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
-@@ -51,6 +_,7 @@
+@@ -52,6 +_,7 @@
      public int health = 5;
      public @Nullable EntityReference<Entity> thrower;
      public @Nullable UUID target;
@@ -8,7 +8,7 @@
      public final float bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
      public boolean canMobPickup = true; // Paper - Item#canEntityPickup
      private int despawnRate = -1; // Paper - Alternative item-despawn-rate
-@@ -135,6 +_,7 @@
+@@ -128,6 +_,7 @@
          if (this.age != -32768) {
              this.age++;
          }
@@ -16,7 +16,7 @@
  
          if (!this.level().isClientSide() && this.age >= this.despawnRate) {// Paper - Alternative item-despawn-rate
              // CraftBukkit start - fire ItemDespawnEvent
-@@ -214,6 +_,7 @@
+@@ -207,6 +_,7 @@
              if (this.age != -32768) {
                  this.age++;
              }
@@ -24,7 +24,7 @@
  
              this.needsSync = this.needsSync | this.updateFluidInteraction();
              if (!this.level().isClientSide()) {
-@@ -319,6 +_,7 @@
+@@ -312,6 +_,7 @@
          merge(toItem, toStack, fromStack);
          toItem.pickupDelay = Math.max(toItem.pickupDelay, fromItem.pickupDelay);
          toItem.age = Math.min(toItem.age, fromItem.age);
@@ -32,7 +32,7 @@
          if (fromStack.isEmpty()) {
              fromItem.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.MERGE); // CraftBukkit - add Bukkit remove cause
          }
-@@ -345,7 +_,7 @@
+@@ -338,7 +_,7 @@
              return false;
          }
  
@@ -41,7 +41,7 @@
              return false;
          }
  
-@@ -371,7 +_,7 @@
+@@ -364,7 +_,7 @@
  
      @Override
      public boolean ignoreExplosion(final Explosion explosion) {
@@ -50,7 +50,7 @@
      }
  
      @Override
-@@ -389,6 +_,7 @@
+@@ -382,6 +_,7 @@
              output.putString("Paper.FrictionState", this.frictionState.toString());
          }
          // Paper end - Friction API
@@ -58,7 +58,7 @@
      }
  
      @Override
-@@ -411,6 +_,7 @@
+@@ -404,6 +_,7 @@
          if (this.getItem().isEmpty()) {
              this.discard(null); // CraftBukkit - add Bukkit remove cause
          }
@@ -66,9 +66,9 @@
      }
  
      @Override
-@@ -588,4 +_,11 @@
-     public @Nullable SlotAccess getSlot(final int slot) {
-         return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
+@@ -586,4 +_,11 @@
+     public MoveSimulationType getMoveSimulationType() {
+         return MoveSimulationType.SERVER_AND_CLIENT;
      }
 +
 +    // KioCG start - optimize entity behavior

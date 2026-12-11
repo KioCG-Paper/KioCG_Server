@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/SweetBerryBushBlock.java
 +++ b/net/minecraft/world/level/block/SweetBerryBushBlock.java
-@@ -143,6 +_,14 @@
+@@ -137,6 +_,14 @@
                      popResource(level, pos, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(itemStack));
                  }
                  // CraftBukkit end
@@ -15,7 +15,7 @@
                  serverLevel.playSound(
                      null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + serverLevel.getRandom().nextFloat() * 0.4F
                  );
-@@ -177,4 +_,17 @@
+@@ -171,4 +_,17 @@
          int newAge = Math.min(3, state.getValue(AGE) + 1);
          level.setBlock(pos, state.setValue(AGE, newAge), Block.UPDATE_CLIENTS);
      }

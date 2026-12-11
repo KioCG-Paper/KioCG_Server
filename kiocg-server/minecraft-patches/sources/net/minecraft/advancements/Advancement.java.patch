@@ -1,23 +1,22 @@
 --- a/net/minecraft/advancements/Advancement.java
 +++ b/net/minecraft/advancements/Advancement.java
-@@ -110,6 +_,31 @@
+@@ -114,6 +_,30 @@
          });
      }
  
 +    // KioCG start - linear achievement system
-+    public Advancement withDisplay(@Nullable Component title, @Nullable Component description) {
++    public Advancement withDisplay(@org.jspecify.annotations.Nullable Component title, @org.jspecify.annotations.Nullable Component description) {
 +        DisplayInfo displayInfo = this.display.orElseThrow(() -> new IllegalStateException("No display provided"));
 +        DisplayInfo newDisplay = new DisplayInfo(
-+                displayInfo.getIcon(),
-+                title != null ? title : displayInfo.getTitle(),
-+                description != null ? description : displayInfo.getDescription(),
-+                displayInfo.getBackground(),
-+                displayInfo.getType(),
-+                displayInfo.shouldShowToast(),
-+                displayInfo.shouldAnnounceChat(),
-+                displayInfo.isHidden()
++                displayInfo.icon(),
++                title != null ? title : displayInfo.title(),
++                description != null ? description : displayInfo.description(),
++                displayInfo.background(),
++                displayInfo.type(),
++                displayInfo.showToast(),
++                displayInfo.announceToChat(),
++                displayInfo.hidden()
 +        );
-+        newDisplay.setLocation(displayInfo.getX(), displayInfo.getY());
 +        return new Advancement(
 +                this.parent(),
 +                Optional.of(newDisplay),

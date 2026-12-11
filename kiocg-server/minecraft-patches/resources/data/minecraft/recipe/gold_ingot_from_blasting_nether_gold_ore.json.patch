@@ -1,6 +1,6 @@
 --- a/data/minecraft/recipe/gold_ingot_from_blasting_nether_gold_ore.json
 +++ b/data/minecraft/recipe/gold_ingot_from_blasting_nether_gold_ore.json
-@@ -4,6 +_,6 @@
+@@ -5,6 +_,6 @@
    "group": "gold_ingot",
    "ingredient": "minecraft:nether_gold_ore",
    "result": {

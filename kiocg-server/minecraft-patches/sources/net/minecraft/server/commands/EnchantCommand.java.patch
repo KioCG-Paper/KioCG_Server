@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/EnchantCommand.java
 +++ b/net/minecraft/server/commands/EnchantCommand.java
-@@ -48,7 +_,7 @@
+@@ -57,7 +_,7 @@
                                      c -> enchant(c.getSource(), EntityArgument.getEntities(c, "targets"), ResourceArgument.getEnchantment(c, "enchantment"), 1)
                                  )
                                  .then(
@@ -9,7 +9,7 @@
                                          .executes(
                                              c -> enchant(
                                                  c.getSource(),
-@@ -67,7 +_,7 @@
+@@ -76,7 +_,7 @@
          final CommandSourceStack source, final Collection<? extends Entity> targets, final Holder<Enchantment> enchantmentHolder, final int level
      ) throws CommandSyntaxException {
          Enchantment enchantment = enchantmentHolder.value();
@@ -18,7 +18,7 @@
              throw ERROR_LEVEL_TOO_HIGH.create(level, enchantment.getMaxLevel());
          }
  
-@@ -77,9 +_,9 @@
+@@ -86,9 +_,9 @@
              if (entity instanceof LivingEntity target) {
                  ItemStack item = target.getMainHandItem();
                  if (!item.isEmpty()) {
@@ -27,6 +27,6 @@
                          && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantmentsForCrafting(item).keySet(), enchantmentHolder)) {
 -                        item.enchant(enchantmentHolder, level);
 +                        item.setEnchant(enchantmentHolder, level); // KioCG - allow unsafe enchant
-                         success++;
+                         tracker.track(entity);
                      } else if (targets.size() == 1) {
                          throw ERROR_INCOMPATIBLE.create(item.getHoverName().getString());

@@ -31,7 +31,7 @@ public final class TranslationService {
     }
 
     /**
-     * 重新读取汉化文件。由进度加载流程调用，所以改文件后 /reload 也能生效。
+     * 重新读取汉化文件。由资源加载流程调用，所以改文件后 /reload 也能生效。
      */
     public static void reload() {
         // 数据包在 MinecraftServer 实例创建之前就会加载，这里不能用 MinecraftServer#getServerDirectory()
@@ -77,7 +77,6 @@ public final class TranslationService {
 
     /**
      * 翻译物品上会显示给玩家的文本（自定义名称、物品名、lore），
-     * 用于进度奖励里的奖杯之类：它们把内容写在 custom_name/lore 里。
      */
     public static void translate(final ItemStack stack) {
         Map<String, String> map = translations;

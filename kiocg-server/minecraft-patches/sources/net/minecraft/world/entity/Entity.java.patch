@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -548,6 +_,12 @@
+@@ -553,6 +_,12 @@
              collectIndirectPassengers(into, ((Entity)(Object)passenger).passengers);
          }
      }
@@ -13,7 +13,7 @@
      // Paper end - optimise entity tracker
  
      public Entity(final EntityType<?> type, final Level level) {
-@@ -860,6 +_,7 @@
+@@ -867,6 +_,7 @@
          // Paper start - entity despawn time limit
          if (this.despawnTime >= 0 && this.totalEntityAge >= this.despawnTime) {
              this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.DESPAWN);
@@ -21,7 +21,7 @@
              return;
          }
          // Paper end - entity despawn time limit
-@@ -3780,6 +_,7 @@
+@@ -3880,6 +_,7 @@
      }
  
      public int getAirSupply() {
@@ -29,21 +29,15 @@
          return this.entityData.get(DATA_AIR_SUPPLY_ID);
      }
  
-@@ -3791,11 +_,12 @@
-             event.getEntity().getServer().getPluginManager().callEvent(event);
+@@ -3896,6 +_,7 @@
+             newAmount = event.getAmount();
          }
-         if (event.isCancelled() && this.getAirSupply() != supply) {
--            if (this instanceof ServerPlayer player) {
-+            if (false && this instanceof ServerPlayer player) { // KioCG - player thirst
-                 this.resendPossiblyDesyncedDataValues(java.util.List.of(DATA_AIR_SUPPLY_ID), player); // todo is that even needed?
-             }
-             return;
-         }
-+        if (this instanceof ServerPlayer player) player.realAirSupply = event.getAmount(); else // KioCG - player thirst
-         this.entityData.set(DATA_AIR_SUPPLY_ID, event.getAmount());
-         // CraftBukkit end
+ 
++        if (this instanceof ServerPlayer player) player.realAirSupply = newAmount; else // KioCG - player thirst
+         this.entityData.set(DATA_AIR_SUPPLY_ID, newAmount);
+         // Paper end - EntityAirChangeEvent
      }
-@@ -5470,4 +_,10 @@
+@@ -5626,4 +_,10 @@
          return ((ServerLevel) this.level()).isPositionEntityTicking(this.blockPosition());
      }
      // Paper end

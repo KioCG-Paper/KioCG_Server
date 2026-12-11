@@ -6,7 +6,6 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
@@ -56,8 +55,8 @@ public final class AdvancementOverride {
 
                 JsonObject object = entry.getValue().getAsJsonObject();
                 parsed.put(id, new DisplayOverride(
-                        parseComponent(object.get("title"), id, "title"),
-                        parseComponent(object.get("description"), id, "description")
+                    parseComponent(object.get("title"), id, "title"),
+                    parseComponent(object.get("description"), id, "description")
                 ));
             }
 
@@ -72,29 +71,24 @@ public final class AdvancementOverride {
     /**
      * 把配置的标题/描述套到对应进度上，其余字段（图标、类型、toast 等）原样保留。
      */
-    public static Map<Identifier, Advancement> apply(final Map<Identifier, Advancement> advancements) {
+    public static Advancement apply(final Identifier id, final Advancement advancement) {
         Map<Identifier, DisplayOverride> current = overrides;
         if (current.isEmpty()) {
-            return advancements;
+            return advancement;
         }
 
-        for (Map.Entry<Identifier, DisplayOverride> entry : current.entrySet()) {
-            Advancement advancement = advancements.get(entry.getKey());
-            if (advancement == null) {
-                LOGGER.warn("Unknown advancement for display override {}", entry.getKey());
-                continue;
-            }
-            DisplayInfo displayInfo = advancement.display().orElse(null);
-            if (displayInfo == null) {
-                LOGGER.warn("Advancement {} has no display to override", entry.getKey());
-                continue;
-            }
-
-            DisplayOverride override = entry.getValue();
-            advancements.put(entry.getKey(), advancement.withDisplay(override.title(), override.description()));
+        DisplayOverride override = current.get(id);
+        if (override == null) {
+            return advancement;
         }
 
-        return advancements;
+        // withDisplay 要求 display 存在；配置到无 display 的进度（如 minecraft:recipes/*）时跳过
+        if (advancement.display().isEmpty()) {
+            LOGGER.warn("Advancement {} has no display to override", id);
+            return advancement;
+        }
+
+        return advancement.withDisplay(override.title(), override.description());
     }
 
     private static @Nullable Component parseComponent(final @Nullable JsonElement element, final Identifier id, final String field) {

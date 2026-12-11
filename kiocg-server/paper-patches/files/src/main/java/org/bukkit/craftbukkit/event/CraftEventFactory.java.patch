@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-@@ -1002,11 +_,12 @@
+@@ -1013,11 +_,12 @@
          }
      }
  
@@ -14,12 +14,12 @@
          event.setKeepLevel(victim.keepLevel); // SPIGOT-2222: pre-set keepLevel
          populateFields(victim, event); // Paper - make cancellable
          Bukkit.getServer().getPluginManager().callEvent(event);
-@@ -2408,7 +_,7 @@
-     }
+@@ -2486,7 +_,7 @@
  
-     public static ClockTimeSkipEvent createTimeSkipEvent(final CommandSourceStack source, final long skipAmount) {
+     public static ClockTimeSkipEvent createTimeSkipEvent(final ServerLevel level, final Holder<net.minecraft.world.clock.WorldClock> clock, final ClockTimeSkipEvent.SkipReason reason, final long skipAmount) {
+         final io.papermc.paper.world.WorldClock bukkitClock = io.papermc.paper.world.PaperWorldClock.minecraftHolderToBukkit(clock);
 -        if (io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds) {
-+        if (!source.getLevel().paperConfig().kiocg.perWorldTime && source.getLevel().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME)) { // KioCG - per world time config
-             return new ClockTimeSkipEvent(ClockTimeSkipEvent.SkipReason.COMMAND, skipAmount);
++        if (!level.paperConfig().kiocg.perWorldTime && level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME)) { // KioCG - per world time config
+             return new ClockTimeSkipEvent(bukkitClock, reason, skipAmount);
          }
-         return new TimeSkipEvent(source.getLevel().getWorld(), ClockTimeSkipEvent.SkipReason.COMMAND, skipAmount);
+         return new TimeSkipEvent(level.getWorld(), bukkitClock, reason, skipAmount);

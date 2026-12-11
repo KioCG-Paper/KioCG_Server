@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -174,7 +_,7 @@
+@@ -176,7 +_,7 @@
          playerConnection.suspendFlushing();
          GameRules gameRules = level.getGameRules();
          boolean immediateRespawn = gameRules.get(GameRules.IMMEDIATE_RESPAWN);
@@ -9,9 +9,9 @@
          boolean doLimitedCrafting = gameRules.get(GameRules.LIMITED_CRAFTING);
          playerConnection.send(
              new ClientboundLoginPacket(
-@@ -433,6 +_,9 @@
+@@ -436,6 +_,9 @@
      }
-     public net.kyori.adventure.text.@Nullable Component remove(final ServerPlayer player, final net.kyori.adventure.text.Component leaveMessage) {
+     public net.kyori.adventure.text.@Nullable Component remove(final ServerPlayer player, final net.kyori.adventure.text.@Nullable Component leaveMessage) {
          // Paper end - Fix kick event leave message not being sent
 +        com.kiocg.server.tasks.BossBarTask.removeFromAll(player.getBukkitEntity()); // KioCG - bossbar task
 +        com.kiocg.server.commands.TickingViewerCommand.onPlayerQuit(player); // KioCG - ticking viewer
@@ -19,7 +19,7 @@
          ServerLevel level = player.level();
          player.awardStat(Stats.LEAVE_GAME);
          // CraftBukkit start - Quitting must be before we do final save of data, in case plugins need to modify it
-@@ -637,10 +_,11 @@
+@@ -645,10 +_,11 @@
          ServerLevel playerLevel = player.level();
          LevelData levelData = playerLevel.getLevelData();
          player.connection.send(new ClientboundRespawnPacket(player.createCommonSpawnInfo(playerLevel), dataToKeep));
@@ -30,9 +30,9 @@
 -        player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
 +        player.connection.send(new ClientboundSetExperiencePacket(player.insomniaProgress, player.totalExperience, player.experienceLevel)); // KioCG - EXP bar shows insomnia progress
          this.sendActivePlayerEffects(player);
+         player.sendPostEffects();
          this.sendLevelInfo(player, level);
-         this.sendPlayerPermissionLevel(player);
-@@ -1029,7 +_,7 @@
+@@ -1034,7 +_,7 @@
          player.refreshEntityData(player); // CraftBukkit - SPIGOT-7218: sync metadata
          player.connection.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
          // CraftBukkit start - from GameRules

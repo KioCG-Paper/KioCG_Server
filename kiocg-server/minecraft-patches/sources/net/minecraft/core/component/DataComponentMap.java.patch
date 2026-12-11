@@ -21,13 +21,13 @@
 +            // KioCG start - customize default components
 +            @Override
 +            public void override(final DataComponentPatch dataComponentPatch) {
-+                for (Map.Entry<DataComponentType<?>, java.util.Optional<?>> entry : dataComponentPatch.entrySet()) {
-+                    if (entry.getValue().isPresent()) {
-+                        this.map.put(entry.getKey(), entry.getValue().get());
++                dataComponentPatch.map.forEach((type, value) -> {
++                    if (Removed.isNotRemoved(value)) {
++                        this.map.put(type, value);
 +                    } else {
-+                        this.map.remove(entry.getKey());
++                        this.map.remove(type);
 +                    }
-+                }
++                });
 +            }
 +            // KioCG end - customize default components
  

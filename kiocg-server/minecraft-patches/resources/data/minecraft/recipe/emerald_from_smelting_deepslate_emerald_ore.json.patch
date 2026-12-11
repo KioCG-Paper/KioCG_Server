@@ -1,8 +1,9 @@
 --- a/data/minecraft/recipe/emerald_from_smelting_deepslate_emerald_ore.json
 +++ b/data/minecraft/recipe/emerald_from_smelting_deepslate_emerald_ore.json
-@@ -1,9 +_,9 @@
+@@ -1,10 +_,10 @@
  {
    "type": "minecraft:smelting",
+   "cookingtime": 200,
 -  "experience": 1.0,
 +  "experience": 21.0,
    "group": "emerald",

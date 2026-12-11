@@ -18,7 +18,7 @@
                  return false;
              }
          }
-@@ -270,7 +_,14 @@
+@@ -272,7 +_,14 @@
      private static boolean hopperPull(final Level level, final Hopper hopper, final Container container, ItemStack origItemStack, final int i) {
          ItemStack movedItem = origItemStack;
          final int originalItemCount = origItemStack.getCount();
@@ -31,6 +31,6 @@
 +            movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
 +        }
 +        // KioCG end - change container behavior
-         container.setChanged(); // original logic always marks source inv as changed even if no move happens.
          movedItem.setCount(movedItemCount);
  
+         if (!skipPullModeEventFire) {

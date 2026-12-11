@@ -1,0 +1,11 @@
+--- a/data/minecraft/tags/block/washed_away_by_fluids.json
++++ b/data/minecraft/tags/block/washed_away_by_fluids.json
+@@ -133,6 +_,7 @@
+     "minecraft:pale_moss_carpet",
+     "minecraft:red_shrub",
+     "minecraft:shelf_mushroom",
+-    "minecraft:straw_bed"
++    "minecraft:straw_bed",
++    "minecraft:sugar_cane"
+   ]
+ }

@@ -5,10 +5,10 @@
      private BlockState blockState;
      private DataComponentMap components = DataComponentMap.EMPTY;
 +    public boolean pendingFirstTick = true; // KioCG - optimize block entity
+     public boolean real = true; // Paper - mark block entities that aren't actually in the level
  
      public BlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
-         this.type = type;
-@@ -70,6 +_,45 @@
+@@ -71,6 +_,45 @@
      public boolean isValidBlockState(final BlockState blockState) {
          return this.type.isValid(blockState);
      }

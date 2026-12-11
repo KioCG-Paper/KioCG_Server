@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/CocoaBlock.java
 +++ b/net/minecraft/world/level/block/CocoaBlock.java
-@@ -127,4 +_,16 @@
+@@ -120,4 +_,16 @@
      protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
          return false;
      }

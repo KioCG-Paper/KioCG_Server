@@ -1,6 +1,6 @@
 --- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
 +++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
-@@ -522,8 +_,13 @@
+@@ -527,8 +_,13 @@
              protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
                  ServerLevel level = source.level();
                  BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
@@ -16,16 +16,16 @@
                      this.setSuccess(false);
                      return dispensed;
                  }
-@@ -532,7 +_,7 @@
+@@ -537,7 +_,7 @@
                  org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, source.pos());
-                 org.bukkit.craftbukkit.inventory.CraftItemStack craftItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(dispensed); // Paper - ignore stack size on damageable items
+                 org.bukkit.inventory.ItemStack craftItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(dispensed); // Paper - ignore stack size on damageable items
  
--                org.bukkit.event.block.BlockDispenseEvent event = new org.bukkit.event.block.BlockDispenseArmorEvent(block, craftItem.clone(), armadillos.get(0).getBukkitLivingEntity());
-+                org.bukkit.event.block.BlockDispenseEvent event = new org.bukkit.event.block.BlockDispenseArmorEvent(block, craftItem.clone(), animals.get(0).getBukkitLivingEntity()); // KioCG - raising animals
+-                org.bukkit.event.block.BlockDispenseEvent event = new org.bukkit.event.block.BlockDispenseArmorEvent(block, craftItem.clone(), armadillos.get(0).getBukkitEntity());
++                org.bukkit.event.block.BlockDispenseEvent event = new org.bukkit.event.block.BlockDispenseArmorEvent(block, craftItem.clone(), animals.get(0).getBukkitEntity()); // KioCG - raising animals
                  level.getCraftServer().getPluginManager().callEvent(event);
  
                  if (event.isCancelled()) {
-@@ -550,8 +_,11 @@
+@@ -555,8 +_,11 @@
                      }
                  }
                  // CraftBukkit end

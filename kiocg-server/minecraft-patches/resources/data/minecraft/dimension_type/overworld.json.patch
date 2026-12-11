@@ -1,9 +1,9 @@
 --- a/data/minecraft/dimension_type/overworld.json
 +++ b/data/minecraft/dimension_type/overworld.json
-@@ -30,10 +_,12 @@
+@@ -38,10 +_,12 @@
+         "translate": "block.minecraft.bed.no_sleep"
+       }
      },
-     "minecraft:gameplay/nether_portal_spawns_piglin": true,
-     "minecraft:gameplay/respawn_anchor_works": false,
 -    "minecraft:visual/ambient_light_color": "#0a0a0a",
 +    "minecraft:visual/ambient_light_color": "#030303",
 +    "minecraft:visual/block_light_tint": "#bfa269",

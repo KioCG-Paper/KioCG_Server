@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ public class BiomeModification {
         final Holder.Reference<PlacedFeature> oreDiamond = lookup.getOrThrow(OrePlacements.ORE_DIAMOND);
         final Holder.Reference<PlacedFeature> oreEmerald = lookup.getOrThrow(OrePlacements.ORE_EMERALD);
         final Holder.Reference<PlacedFeature> mixedOre = lookup.getOrThrow(
-                ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(Identifier.KIOCG_NAMESPACE, "mixed_ore"))
+            ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(Identifier.KIOCG_NAMESPACE, "mixed_ore"))
         );
 
         final Registry<Biome> biomeRegistry = registryAccess.lookupOrThrow(Registries.BIOME);
@@ -65,11 +65,11 @@ public class BiomeModification {
         private void apply() {
             modifications.forEach((biome, placedFeatureModifications) -> {
                 final BiomeGenerationSettings generationSettings = biome.getGenerationSettings();
-                final Iterable<Holder<ConfiguredWorldCarver<?>>> carvers = generationSettings.getCarvers();
+                final Iterable<Holder<WorldCarver>> carvers = generationSettings.getCarvers();
                 final List<HolderSet<PlacedFeature>> features = generationSettings.features();
 
                 final BiomeGenerationSettings.PlainBuilder builder = new BiomeGenerationSettings.PlainBuilder();
-                for (Holder<ConfiguredWorldCarver<?>> carver : carvers) {
+                for (Holder<WorldCarver> carver : carvers) {
                     builder.addCarver(carver);
                 }
                 for (int i = 0; i < features.size(); i++) {

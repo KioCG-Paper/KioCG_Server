@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/Display.java
 +++ b/net/minecraft/world/entity/Display.java
-@@ -430,6 +_,13 @@
+@@ -435,6 +_,13 @@
          );
      }
  

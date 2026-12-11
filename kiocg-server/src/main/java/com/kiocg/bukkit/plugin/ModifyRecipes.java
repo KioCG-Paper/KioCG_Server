@@ -59,8 +59,8 @@ public final class ModifyRecipes {
 
         collectSmithingTransformAdditions(plugin, recipesToAdd);
 
-        Bukkit.removeRecipe(recipesToRemove);
-        Bukkit.addRecipe(recipesToAdd);
+        Bukkit.removeRecipes(recipesToRemove);
+        Bukkit.addRecipes(recipesToAdd);
     }
 
     private static boolean isVanillaRecipe(final Keyed recipe) {
@@ -68,11 +68,11 @@ public final class ModifyRecipes {
     }
 
     private static void collectFurnaceLikeRemovals(
-            final Plugin plugin,
-            final List<FurnaceRecipe> furnaceRecipes,
-            final List<SmokingRecipe> smokingRecipes,
-            final List<BlastingRecipe> blastingRecipes,
-            final List<NamespacedKey> recipesToRemove
+        final Plugin plugin,
+        final List<FurnaceRecipe> furnaceRecipes,
+        final List<SmokingRecipe> smokingRecipes,
+        final List<BlastingRecipe> blastingRecipes,
+        final List<NamespacedKey> recipesToRemove
     ) {
         final Set<RecipeChoice> smokingInputs = new HashSet<>();
         smokingRecipes.forEach(smokingRecipe -> smokingInputs.add(smokingRecipe.getInputChoice()));
@@ -96,9 +96,9 @@ public final class ModifyRecipes {
     }
 
     private static void collectStonecuttingCraftingRemovals(
-            final Plugin plugin,
-            final List<StonecuttingRecipe> stonecuttingRecipes,
-            final List<NamespacedKey> recipesToRemove
+        final Plugin plugin,
+        final List<StonecuttingRecipe> stonecuttingRecipes,
+        final List<NamespacedKey> recipesToRemove
     ) {
         // 多个切石配方可能指向同一个合成配方，先按 key 去重。
         final Set<NamespacedKey> forRemove = new HashSet<>();
@@ -112,7 +112,7 @@ public final class ModifyRecipes {
 
             final NamespacedKey craftingKey = NamespacedKey.minecraft(key.substring(0, index));
             if (Bukkit.getRecipe(craftingKey) instanceof CraftingRecipe craftingRecipe
-                    && craftingRecipe.getResult().isSimilar(recipe.getResult())) {
+                && craftingRecipe.getResult().isSimilar(recipe.getResult())) {
                 forRemove.add(craftingKey);
             }
         }
@@ -122,9 +122,9 @@ public final class ModifyRecipes {
     }
 
     private static void collectSmithingTemplateRemovals(
-            final Plugin plugin,
-            final List<CraftingRecipe> craftingRecipes,
-            final List<NamespacedKey> recipesToRemove
+        final Plugin plugin,
+        final List<CraftingRecipe> craftingRecipes,
+        final List<NamespacedKey> recipesToRemove
     ) {
         int count = 0;
 
@@ -153,9 +153,9 @@ public final class ModifyRecipes {
     }
 
     private static void collectSmithingTransformRemovals(
-            final Plugin plugin,
-            final List<SmithingTransformRecipe> smithingTransformRecipes,
-            final List<NamespacedKey> recipesToRemove
+        final Plugin plugin,
+        final List<SmithingTransformRecipe> smithingTransformRecipes,
+        final List<NamespacedKey> recipesToRemove
     ) {
         int count = 0;
         for (final SmithingTransformRecipe recipe : smithingTransformRecipes) {
@@ -166,8 +166,8 @@ public final class ModifyRecipes {
     }
 
     private static void collectSmithingTransformAdditions(
-            final Plugin plugin,
-            final List<Recipe> recipesToAdd
+        final Plugin plugin,
+        final List<Recipe> recipesToAdd
     ) {
         final int before = recipesToAdd.size();
 
@@ -256,11 +256,11 @@ public final class ModifyRecipes {
         final ItemStack template = TemplateUtils.templateFor(result);
         final NamespacedKey namespacedKey = NamespacedKey.kiocg(result.name().toLowerCase(Locale.ROOT) + "_smithing");
         recipesToAdd.add(new SmithingTransformRecipe(
-                namespacedKey,
-                new ItemStack(result),
-                new RecipeChoice.ExactChoice(template),
-                new RecipeChoice.MaterialChoice(base),
-                new RecipeChoice.MaterialChoice(addition)));
+            namespacedKey,
+            new ItemStack(result),
+            RecipeChoice.exactChoice(template),
+            new RecipeChoice.MaterialChoice(base),
+            new RecipeChoice.MaterialChoice(addition)));
     }
 
     private static void log(final Plugin plugin, final String format, final Object... args) {

@@ -66,7 +66,7 @@
 +        if (recipe == null) return 1;
 +        final net.minecraft.resources.Identifier identifier = recipe.id().identifier();
 +        if (identifier.getNamespace().equals(net.minecraft.resources.Identifier.KIOCG_NAMESPACE) && identifier.getPath().endsWith("_smithing")) {
-+            return com.kiocg.bukkit.plugin.TemplateUtils.typeMaterialCount(base.asBukkitMirror().getType());
++            return com.kiocg.bukkit.plugin.TemplateUtils.typeMaterialCount(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(base).getType());
 +        }
 +        return 1;
 +    }

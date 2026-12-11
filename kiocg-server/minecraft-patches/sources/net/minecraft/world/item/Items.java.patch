@@ -1,7 +1,7 @@
 --- a/net/minecraft/world/item/Items.java
 +++ b/net/minecraft/world/item/Items.java
-@@ -64,6 +_,13 @@
- import net.minecraft.world.level.material.Fluids;
+@@ -67,6 +_,13 @@
+ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
  import net.minecraft.world.waypoints.Waypoint;
  
 +// KioCG start - customize default components
@@ -14,7 +14,7 @@
  public class Items {
      public static final Item AIR = registerItem(BlockItemIds.AIR.item(), AirItem::new, new Item.Properties().useBlockDescriptionPrefix());
      public static final Item STONE = registerBlock(BlockItemIds.STONE, Blocks.STONE);
-@@ -2146,4 +_,37 @@
+@@ -3033,4 +_,37 @@
  
          return Registry.register(BuiltInRegistries.ITEM, id, item);
      }

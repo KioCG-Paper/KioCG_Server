@@ -1,15 +1,15 @@
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -199,7 +_,7 @@
+@@ -200,7 +_,7 @@
      public Time time;
  
      public class Time extends ConfigurationPart {
 -        public boolean affectsAllWorlds = false;
-+        // public boolean affectsAllWorlds = false; // KioCG
++        // public boolean affectsAllWorlds = false; // KioCG - per world time config
      }
  
      public Scoreboards scoreboards;
-@@ -396,4 +_,40 @@
+@@ -395,4 +_,40 @@
      public class UpdateChecker extends ConfigurationPart {
          public boolean enabled = true;
      }

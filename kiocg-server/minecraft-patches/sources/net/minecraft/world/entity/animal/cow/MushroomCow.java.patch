@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/cow/MushroomCow.java
 +++ b/net/minecraft/world/entity/animal/cow/MushroomCow.java
-@@ -120,6 +_,7 @@
+@@ -121,6 +_,7 @@
                  milkSound = SoundEvents.MOOSHROOM_MILK;
              }
  

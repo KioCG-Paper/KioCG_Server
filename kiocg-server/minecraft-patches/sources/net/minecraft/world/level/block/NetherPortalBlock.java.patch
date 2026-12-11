@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/NetherPortalBlock.java
 +++ b/net/minecraft/world/level/block/NetherPortalBlock.java
-@@ -70,6 +_,7 @@
+@@ -63,6 +_,7 @@
          if (level.spigotConfig.enableZombiePigmenPortalSpawns && level.isSpawningMonsters() // Paper
              && level.getLevelData().getDifficulty() != Difficulty.PEACEFUL
              && level.environmentAttributes().getValue(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, pos)
@@ -8,7 +8,7 @@
              && random.nextInt(2000) < level.getDifficulty().getId()
              && level.anyPlayerCloseEnoughForSpawning(pos)) {
              while (level.getBlockState(pos).is(this)) {
-@@ -88,6 +_,7 @@
+@@ -81,6 +_,7 @@
                      if (vehicle != null) {
                          vehicle.setPortalCooldown();
                      }

@@ -1,0 +1,44 @@
+--- a/net/minecraft/resources/RegistryLoadTask.java
++++ b/net/minecraft/resources/RegistryLoadTask.java
+@@ -58,7 +_,11 @@
+ 
+     protected void registerElements(final Stream<RegistryLoadTask.PendingRegistration<T>> elements, final io.papermc.paper.registry.data.util.Conversions conversions) { // Paper - pass conversions
+         synchronized (this.registryWriteLock) {
+-            elements.forEach(
++            // KioCG start - allow datapack element removal
++            elements
++            .filter(element -> element.value.right().orElse(null) != RegistryLoadTask.SkippedElement.INSTANCE)
++            .forEach(
++                // KioCG end - allow datapack element removal
+                 element -> element.value
+                     .ifLeft(value -> io.papermc.paper.registry.PaperRegistryListenerManager.INSTANCE.registerWithListeners(this.registry, element.key, (T)value, element.registrationInfo, conversions)) // Paper - register with listeners
+                     .ifRight(error -> this.loadingErrors.put(element.key, error))
+@@ -94,12 +_,28 @@
+         return Optional.empty();
+     }
+ 
++    // KioCG start - allow datapack element removal
++    static final class SkippedElement extends Exception {
++        static final RegistryLoadTask.SkippedElement INSTANCE = new RegistryLoadTask.SkippedElement();
++
++        private SkippedElement() {
++            super(null, null, false, false);
++        }
++    }
++    // KioCG end - allow datapack element removal
++
+     protected record PendingRegistration<T>(ResourceKey<T> key, Either<T, Exception> value, RegistrationInfo registrationInfo) {
+         public static <T> Either<T, Exception> loadFromResource(
+             final Decoder<T> elementDecoder, final RegistryOps<JsonElement> ops, final ResourceKey<T> elementKey, final Resource thunk
+         ) {
+             try (Reader reader = thunk.openAsReader()) {
+                 JsonElement json = StrictJsonParser.parse(reader);
++                // KioCG start - allow datapack element removal
++                // 0 字节 / null 的 JSON 表示删除该元素（recipe、advancement 等），跳过注册。
++                if (json.isJsonNull()) {
++                    return Either.right(RegistryLoadTask.SkippedElement.INSTANCE);
++                }
++                // KioCG end - allow datapack element removal
+                 return Either.left(elementDecoder.parse(ops, json).getOrThrow());
+             } catch (Exception e) {
+                 return Either.right(

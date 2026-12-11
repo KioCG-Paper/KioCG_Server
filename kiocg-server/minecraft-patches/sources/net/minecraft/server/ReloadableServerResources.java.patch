@@ -1,6 +1,17 @@
 --- a/net/minecraft/server/ReloadableServerResources.java
 +++ b/net/minecraft/server/ReloadableServerResources.java
-@@ -127,5 +_,6 @@
+@@ -84,6 +_,10 @@
+         final Executor mainThreadExecutor
+         , final io.papermc.paper.plugin.lifecycle.event.registrar.ReloadableRegistrarEvent.Cause cause // Paper - add registrar event cause
+     ) {
++        // KioCG start - bacap
++        com.kiocg.core.i18n.TranslationService.reload();
++        com.kiocg.core.i18n.AdvancementOverride.reload();
++        // KioCG end - bacap
+         return ReloadableServerRegistries.reload(contextLayers, updatedContextTags, resourceManager, backgroundExecutor, cause) // Paper - tag lifecycle - add registrar event cause
+             .thenCompose(
+                 fullRegistries -> CompletableFuture.<List<DataComponentInitializers.PendingComponents<?>>>supplyAsync(
+@@ -124,5 +_,6 @@
      public void updateComponentsAndStaticRegistryTags() {
          this.postponedTags.forEach(Registry.PendingTags::apply);
          this.newComponents.forEach(DataComponentInitializers.PendingComponents::apply);

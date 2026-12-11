@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/decoration/BlockAttachedEntity.java
 +++ b/net/minecraft/world/entity/decoration/BlockAttachedEntity.java
-@@ -89,7 +_,7 @@
+@@ -131,7 +_,7 @@
              return false;
          }
  
@@ -9,7 +9,7 @@
              return false;
          }
  
-@@ -197,4 +_,11 @@
+@@ -253,4 +_,11 @@
      @Override
      public void refreshDimensions() {
      }

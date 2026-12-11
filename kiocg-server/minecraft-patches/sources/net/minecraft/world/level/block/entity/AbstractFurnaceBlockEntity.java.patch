@@ -1,7 +1,7 @@
 --- a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
-@@ -107,6 +_,20 @@
-     public final RecipeType<? extends AbstractCookingRecipe> recipeType; // Paper - cook speed multiplier API
+@@ -113,6 +_,20 @@
+     public final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> quickCheck;
      public double cookSpeedMultiplier = 1.0; // Paper - cook speed multiplier API
  
 +    // KioCG start - fortune smelting
@@ -21,8 +21,8 @@
      protected AbstractFurnaceBlockEntity(
          final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState, final RecipeType<? extends AbstractCookingRecipe> recipeType
      ) {
-@@ -209,7 +_,18 @@
-                                 org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(fuel),
+@@ -216,7 +_,18 @@
+                                 org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(fuel),
                                  newLitTime
                              );
 -                            if (!burnEvent.callEvent()) return;
@@ -31,7 +31,7 @@
 +                                // 提前 return 会跳过下面的 LIT 方块状态更新，刚烧完的炉子会永久停在 LIT=true
 +                                if (wasLit != isLit) {
 +                                    state = state.setValue(AbstractFurnaceBlock.LIT, isLit);
-+                                    level.setBlock(pos, state, Block.UPDATE_ALL);
++                                    level.setBlockAndUpdate(pos, state);
 +                                    setChanged(level, pos, state);
 +                                }
 +                                entity.removeTicker();
@@ -40,20 +40,20 @@
 +                            // KioCG end - optimize block entity
                              newLitTime = burnEvent.getBurnTime();
                              // CraftBukkit end
-                             entity.litTimeRemaining = newLitTime;
-@@ -241,6 +_,36 @@
-                             if (entity.cookingTimer >= entity.cookingTotalTime) { // Paper - cook speed multiplier API
+                             float newSpeedMultiplier = entity.getSpeedMultiplier(level, fuel);
+@@ -256,6 +_,36 @@
+                             if (entity.cookingTimer >= entity.cookingTotalTime) {
                                  entity.cookingTimer = 0;
-                                 entity.cookingTotalTime = getTotalCookTime(level, entity, entity.recipeType, entity.cookSpeedMultiplier); // Paper - cook speed multiplier API
+                                 entity.cookingTotalTime = getTotalCookTime(recipe, entity);
 +
 +                                // KioCG start - fortune smelting
 +                                // 电荷矿石的配方产物是圆石/深板岩圆石, 不是它的矿物产物, 不套用时运产量
 +                                if (ingredient.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
-+                                        && com.destroystokyo.paper.MaterialTags.ORES.isTagged(ingredient.asBukkitMirror())
++                                        && com.destroystokyo.paper.MaterialTags.ORES.isTagged(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(ingredient))
 +                                        && blockItem.getBlock() != net.minecraft.world.level.block.Blocks.EMERALD_ORE
 +                                        && blockItem.getBlock() != net.minecraft.world.level.block.Blocks.DEEPSLATE_EMERALD_ORE) {
 +                                    int total = 0;
-+                                    for (final ItemStack drop : Block.getDrops(blockItem.getBlock().defaultBlockState(), level, pos, null, null, fortunePickaxe(level))) {
++                                    for (final ItemStack drop : net.minecraft.world.level.block.Block.getDrops(blockItem.getBlock().defaultBlockState(), level, pos, null, null, fortunePickaxe(level))) {
 +                                        total += drop.getCount();
 +                                    }
 +                                    if (burnResult.getCount() < total) {
@@ -66,7 +66,7 @@
 +                                    final net.minecraft.resources.Identifier identifier = recipe.id().identifier();
 +                                    if (identifier.getNamespace().equals(net.minecraft.resources.Identifier.DEFAULT_NAMESPACE)) {
 +                                        if (identifier.getPath().startsWith("iron_nugget_from_") || identifier.getPath().startsWith("gold_nugget_from_") || identifier.getPath().startsWith("copper_nugget_from_")) {
-+                                            int count = com.kiocg.bukkit.plugin.TemplateUtils.typeMaterialCount(ingredient.asBukkitMirror().getType());
++                                            int count = com.kiocg.bukkit.plugin.TemplateUtils.typeMaterialCount(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(ingredient).getType());
 +                                            if (burnResult.getCount() < count) {
 +                                                burnResult.setCount(count);
 +                                            }
@@ -78,7 +78,7 @@
                                  if (burn(entity.items, ingredient, burnResult, recipe, level, entity.worldPosition)) { // CraftBukkit - add level & pos // Paper - make burn return a boolean again, add recipe
                                  entity.setRecipeUsed(recipe);
                                  } // Paper
-@@ -268,8 +_,19 @@
+@@ -283,8 +_,19 @@
  
          if (changed) {
              setChanged(level, pos, state);
@@ -96,9 +96,9 @@
      }
 +    // KioCG end - optimize block entity
  
-     private static void consumeFuel(final NonNullList<ItemStack> items, final ItemStack fuel) {
+     private static void consumeFuel(final ServerLevel level, final BlockPos pos, final NonNullList<ItemStack> items, final ItemStack fuel) {
          Item fuelItem = fuel.getItem();
-@@ -321,6 +_,12 @@
+@@ -343,6 +_,12 @@
                  return false;
              }
          }
@@ -111,8 +111,8 @@
          /*
          if (resultItemStack.isEmpty()) {
              items.set(2, result.copy());
-@@ -398,8 +_,16 @@
-             this.cookingTotalTime = getTotalCookTime(serverLevel, this, this.recipeType, this.cookSpeedMultiplier); // Paper - cook speed multiplier API
+@@ -430,8 +_,16 @@
+             this.cookingTotalTime = getTotalCookTime(serverLevel, this);
              this.cookingTimer = 0;
              this.setChanged();
 -        }
@@ -130,7 +130,7 @@
  
      @Override
      public boolean canPlaceItem(final int slot, final ItemStack itemStack) {
-@@ -419,7 +_,14 @@
+@@ -451,7 +_,14 @@
      public void setRecipeUsed(final @Nullable RecipeHolder<?> recipeUsed) {
          if (recipeUsed != null) {
              ResourceKey<Recipe<?>> id = recipeUsed.id();
@@ -146,7 +146,7 @@
          }
      }
  
-@@ -455,7 +_,7 @@
+@@ -487,7 +_,7 @@
              level.recipeAccess().byKey(entry.getKey()).ifPresent(recipe -> {
                  if (!(recipe.value() instanceof AbstractCookingRecipe)) return; // Paper - don't process non-cooking recipes
                  recipesToAward.add((RecipeHolder<?>)recipe);

@@ -1,6 +1,6 @@
---- a/net/minecraft/world/entity/monster/EnderMan.java
-+++ b/net/minecraft/world/entity/monster/EnderMan.java
-@@ -430,7 +_,7 @@
+--- a/net/minecraft/world/entity/monster/Enderman.java
++++ b/net/minecraft/world/entity/monster/Enderman.java
+@@ -449,7 +_,7 @@
  
      @Override
      public boolean requiresCustomPersistence() {
@@ -9,7 +9,7 @@
      }
  
      private static class EndermanFreezeWhenLookedAt extends Goal {
-@@ -474,7 +_,7 @@
+@@ -493,7 +_,7 @@
          @Override
          public boolean canUse() {
              return this.enderman.getCarriedBlock() != null
@@ -18,20 +18,20 @@
                  && this.enderman.getRandom().nextInt(reducedTickDelay(2000)) == 0;
          }
  
-@@ -494,8 +_,10 @@
+@@ -513,8 +_,10 @@
              if (carried != null) {
                  carried = Block.updateFromNeighbourShapes(carried, this.enderman.level(), pos);
                  if (this.canPlaceBlock(level, pos, carried, targetState, belowState, below)) {
 -                    if (org.bukkit.craftbukkit.event.CraftEventFactory.callEntityChangeBlockEvent(this.enderman, pos, carried)) { // CraftBukkit - Place event
--                    level.setBlock(pos, carried, Block.UPDATE_ALL);
+-                    level.setBlockAndUpdate(pos, carried);
 +                    // KioCG start - better mob griefing setting
 +                    if (true || org.bukkit.craftbukkit.event.CraftEventFactory.callEntityChangeBlockEvent(this.enderman, pos, carried)) { // CraftBukkit - Place event
-+                        // level.setBlock(pos, carried, Block.UPDATE_ALL);
++                        // level.setBlockAndUpdate(pos, carried);
 +                        // KioCG end - better mob griefing setting
                      level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(this.enderman, carried));
                      this.enderman.setCarriedBlock(null);
                      } // CraftBukkit
-@@ -617,7 +_,7 @@
+@@ -636,7 +_,7 @@
          @Override
          public boolean canUse() {
              return this.enderman.getCarriedBlock() == null
@@ -40,7 +40,7 @@
                  && this.enderman.getRandom().nextInt(reducedTickDelay(20)) == 0;
          }
  
-@@ -636,8 +_,10 @@
+@@ -655,8 +_,10 @@
              BlockHitResult result = level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.enderman));
              boolean reachable = result.getBlockPos().equals(pos);
              if (blockState.is(BlockTags.ENDERMAN_HOLDABLE) && reachable) {

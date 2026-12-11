@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/StemBlock.java
 +++ b/net/minecraft/world/level/block/StemBlock.java
-@@ -41,6 +_,32 @@
+@@ -28,6 +_,32 @@
      public static final int MAX_AGE = 7;
      public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
      private static final VoxelShape[] SHAPES = Block.boxes(7, age -> Block.column(2.0, 0.0, 2 + age * 2));
@@ -33,7 +33,7 @@
      private final ResourceKey<Block> fruit;
      private final ResourceKey<Block> attachedStem;
      private final ResourceKey<Item> seed;
-@@ -103,6 +_,17 @@
+@@ -85,6 +_,17 @@
                              }
                              // CraftBukkit end
                              level.setBlockAndUpdate(pos, stem.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction));
@@ -51,7 +51,7 @@
                          }
                      }
                  }
-@@ -110,6 +_,46 @@
+@@ -92,6 +_,46 @@
          }
      }
  
@@ -98,7 +98,7 @@
      @Override
      protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
          return new ItemStack(DataFixUtils.orElse(level.registryAccess().lookupOrThrow(Registries.ITEM).getOptional(this.seed), this));
-@@ -139,4 +_,16 @@
+@@ -121,4 +_,16 @@
      protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
          builder.add(AGE);
      }

@@ -1,11 +1,11 @@
 --- a/data/minecraft/tags/block/mineable/hoe.json
 +++ b/data/minecraft/tags/block/mineable/hoe.json
-@@ -18,6 +_,26 @@
-     "minecraft:sculk",
+@@ -19,6 +_,26 @@
      "minecraft:sculk_catalyst",
      "minecraft:sculk_vein",
--    "minecraft:sculk_shrieker"
-+    "minecraft:sculk_shrieker",
+     "minecraft:sculk_shrieker",
+-    "minecraft:straw_bed"
++    "minecraft:straw_bed",
 +    "minecraft:wheat",
 +    "minecraft:carrots",
 +    "minecraft:potatoes",

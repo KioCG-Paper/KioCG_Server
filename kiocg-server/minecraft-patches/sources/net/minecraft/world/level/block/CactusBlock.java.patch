@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/CactusBlock.java
 +++ b/net/minecraft/world/level/block/CactusBlock.java
-@@ -144,4 +_,16 @@
+@@ -137,4 +_,16 @@
      protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
          return false;
      }

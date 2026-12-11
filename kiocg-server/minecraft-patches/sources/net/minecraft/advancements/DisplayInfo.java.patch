@@ -1,13 +1,16 @@
 --- a/net/minecraft/advancements/DisplayInfo.java
 +++ b/net/minecraft/advancements/DisplayInfo.java
-@@ -49,8 +_,8 @@
-         final boolean announceChat,
-         final boolean hidden
-     ) {
--        this.title = title;
--        this.description = description;
-+        this.title = com.kiocg.core.i18n.TranslationService.translate(title); // KioCG - bacap
-+        this.description = com.kiocg.core.i18n.TranslationService.translate(description); // KioCG - bacap
-         this.icon = icon;
-         this.background = background;
-         this.type = type;
+@@ -20,6 +_,13 @@
+     boolean announceToChat,
+     boolean hidden
+ ) {
++    // KioCG start - bacap
++    public DisplayInfo {
++        title = com.kiocg.core.i18n.TranslationService.translate(title);
++        description = com.kiocg.core.i18n.TranslationService.translate(description);
++    }
++    // KioCG end - bacap
++
+     public static final Codec<DisplayInfo> CODEC = RecordCodecBuilder.create(
+         i -> i.group(
+                 ItemStackTemplate.CODEC.fieldOf("icon").forGetter(DisplayInfo::icon),

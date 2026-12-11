@@ -1,78 +1,82 @@
 --- a/data/minecraft/loot_table/blocks/beetroots.json
 +++ b/data/minecraft/loot_table/blocks/beetroots.json
-@@ -46,18 +_,73 @@
+@@ -40,16 +_,69 @@
        "entries": [
          {
            "type": "minecraft:item",
+-          "modifier": {
+-            "type": "minecraft:apply_bonus",
+-            "enchantment": "minecraft:fortune",
+-            "formula": "minecraft:binomial_with_bonus_count",
+-            "parameters": {
+-              "extra": 3,
+-              "probability": 0.5714286
+-            }
+-          },
+-          "name": "minecraft:beetroot_seeds"
 +          "name": "minecraft:beetroot_seeds"
 +        }
 +      ],
-+      "rolls": 1.0
++      "rolls": 1
 +    },
 +    {
-+      "bonus_rolls": 0.0,
-+      "conditions": [
-+        {
-+          "block": "minecraft:beetroots",
-+          "condition": "minecraft:block_state_property",
-+          "properties": {
-+            "age": "3"
-+          }
++      "condition": {
++        "type": "minecraft:match_block",
++        "blocks": "minecraft:beetroots",
++        "state": {
++          "age": "3"
 +        }
-+      ],
++      },
 +      "entries": [
 +        {
 +          "type": "minecraft:item",
-+          "conditions": [
-+            {
-+              "chance": 0.5714286,
-+              "condition": "minecraft:random_chance"
++          "condition": {
++            "type": "minecraft:random_chance",
++            "chance": 0.5714286
++          },
++          "name": "minecraft:beetroot_seeds"
++        }
++      ],
++      "rolls": 3
++    },
++    {
++      "condition": {
++        "type": "minecraft:all_of",
++        "terms": [
++          {
++            "type": "minecraft:match_block",
++            "blocks": "minecraft:beetroots",
++            "state": {
++              "age": "3"
 +            }
-+          ],
-+          "name": "minecraft:beetroot_seeds"
-+        }
-+      ],
-+      "rolls": 3.0
-+    },
-+    {
-+      "bonus_rolls": 0.0,
-+      "conditions": [
-+        {
-+          "block": "minecraft:beetroots",
-+          "condition": "minecraft:block_state_property",
-+          "properties": {
-+            "age": "3"
++          },
++          {
++            "type": "minecraft:match_tool",
++            "predicate": {
++              "items": "#minecraft:hoes"
++            }
 +          }
-+        },
-+        {
-+          "condition": "minecraft:match_tool",
-+          "predicate": {
-+            "items": "#minecraft:hoes"
-+          }
-+        }
-+      ],
++        ]
++      },
 +      "entries": [
 +        {
 +          "type": "minecraft:item",
-           "functions": [
-             {
-+              "add": false,
-+              "count": 0.0,
-+              "function": "minecraft:set_count"
++          "modifier": [
++            {
++              "type": "minecraft:set_count",
++              "count": 0
 +            },
 +            {
-               "enchantment": "minecraft:fortune",
-               "formula": "minecraft:binomial_with_bonus_count",
-               "function": "minecraft:apply_bonus",
-               "parameters": {
--                "extra": 3,
++              "type": "minecraft:apply_bonus",
++              "enchantment": "minecraft:fortune",
++              "formula": "minecraft:binomial_with_bonus_count",
++              "parameters": {
 +                "extra": 0,
-                 "probability": 0.5714286
-               }
-             }
-           ],
--          "name": "minecraft:beetroot_seeds"
++                "probability": 0.5714286
++              }
++            }
++          ],
 +          "name": "minecraft:beetroot"
          }
        ],
-       "rolls": 1.0
+       "rolls": 1

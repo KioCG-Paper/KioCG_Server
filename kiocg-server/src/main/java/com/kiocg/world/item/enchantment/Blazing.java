@@ -16,9 +16,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
 public class Blazing {
-    private static final SmeltItemFunction SMELT_ITEM_FUNCTION = new SmeltItemFunction(List.of(), true);
+    private static final SmeltItemFunction SMELT_ITEM_FUNCTION = new SmeltItemFunction(Optional.empty(), true);
 
     private static final Registry<Enchantment> ENCHANTMENT = MinecraftServer.getServer().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
     private static final Identifier KEY_BLAZING = Identifier.fromNamespaceAndPath(Identifier.KIOCG_NAMESPACE, "blazing");

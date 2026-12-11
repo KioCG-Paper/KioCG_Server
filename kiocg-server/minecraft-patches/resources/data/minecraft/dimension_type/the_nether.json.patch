@@ -1,6 +1,6 @@
 --- a/data/minecraft/dimension_type/the_nether.json
 +++ b/data/minecraft/dimension_type/the_nether.json
-@@ -23,12 +_,12 @@
+@@ -28,12 +_,12 @@
      "minecraft:visual/sky_light_factor": 0.0
    },
    "cardinal_light": "nether",

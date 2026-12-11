@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/CaveVines.java
 +++ b/net/minecraft/world/level/block/CaveVines.java
-@@ -49,6 +_,14 @@
+@@ -50,6 +_,14 @@
                      for (org.bukkit.inventory.ItemStack itemStack : event.getItemsHarvested()) {
                          Block.popResource(level, pos, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(itemStack));
                      }

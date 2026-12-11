@@ -51,7 +51,7 @@
      @Override
      public void slotsChanged(final Container container) {
          if (container == this.enchantSlots) {
-@@ -194,7 +_,7 @@
+@@ -203,7 +_,7 @@
  
              if (this.costs[buttonId] <= 0
                  || itemStack.isEmpty()
@@ -60,7 +60,7 @@
                  return false;
              }
  
-@@ -216,7 +_,7 @@
+@@ -225,7 +_,7 @@
                      int hintedEnchantmentLevel = this.levelClue[buttonId];
                      org.bukkit.event.enchantment.EnchantItemEvent event = new org.bukkit.event.enchantment.EnchantItemEvent((org.bukkit.entity.Player) player.getBukkitEntity(), this.getBukkitView(), this.access.getLocation().getBlock(), craftItemStack, this.costs[buttonId], enchants, hintedEnchantment, hintedEnchantmentLevel, buttonId);
                      level.getCraftServer().getPluginManager().callEvent(event);
@@ -69,7 +69,7 @@
                      if (event.isCancelled() || (itemLevel > player.experienceLevel && !player.getAbilities().instabuild) || event.getEnchantsToAdd().isEmpty()) {
                          return;
                      }
-@@ -241,7 +_,7 @@
+@@ -250,7 +_,7 @@
  
                          enchantmentItem.enchant(enchantment, entry.getValue());
                      }

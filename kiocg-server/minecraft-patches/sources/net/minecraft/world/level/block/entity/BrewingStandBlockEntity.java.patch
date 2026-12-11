@@ -1,38 +1,39 @@
 --- a/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
-@@ -46,6 +_,7 @@
-     private boolean[] lastPotionCount;
-     private Item ingredient;
+@@ -61,6 +_,7 @@
      public int fuel;
+     private int totalFuel;
+     private float speedMultiplier = 1.0F;
 +    private boolean brewPause = true; // KioCG - mix potion effect: 默认暂停, 避免在生成结构中酿造
      protected final ContainerData dataAccess = new ContainerData() {
          @Override
          public int get(final int dataId) {
-@@ -139,6 +_,7 @@
+@@ -164,6 +_,7 @@
      }
  
-     public static void serverTick(final Level level, final BlockPos pos, final BlockState selfState, final BrewingStandBlockEntity entity) {
+     public static void serverTick(final ServerLevel level, final BlockPos pos, final BlockState selfState, final BrewingStandBlockEntity entity) {
 +        boolean changed = false; // KioCG - optimize block entity
-         ItemStack fuel = entity.items.get(4);
-         if (entity.fuel <= 0 && fuel.is(ItemTags.BREWING_FUEL)) {
-             // CraftBukkit start
-@@ -147,19 +_,24 @@
-                 org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(fuel),
-                 20
+         NonNullList<ItemStack> items = entity.getItems();
+         ItemStack fuel = items.get(4);
+         BrewingFuel brewingFuel = fuel.get(DataComponents.BREWING_FUEL);
+@@ -174,9 +_,10 @@
+                 org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(fuel),
+                 entity.getUses(level, brewingFuel)
              );
 -            if (!event.callEvent()) {
 -                return;
 -            }
--
 +            // KioCG start - optimize block entity
 +            // 不能在这里 return：正在酿造（brewTime>0）的台子还要继续 tick，HAS_BOTTLE 的同步也在本 tick 末尾
 +            if (event.callEvent()) {
 +                // KioCG end - optimize block entity
              entity.fuel = event.getFuelPower();
-             if (entity.fuel > 0 && event.isConsuming()) {
-                 fuel.shrink(1);
-             }
-             // CraftBukkit end
+             // Paper end - call BrewingStandFuelEvent
+             entity.totalFuel = entity.fuel;
+@@ -195,10 +_,15 @@
+             } // Paper - call BrewingStandFuelEvent
+ 
+             items.set(4, newFuel);
 +            // KioCG start - optimize block entity
 +            if (entity.fuel > 0) {
 +                changed = true;
@@ -41,12 +42,12 @@
 +            }} // KioCG - optimize block entity
          }
  
--        boolean brewable = isBrewable(level.potionBrewing(), entity.items);
-+        boolean brewable = !entity.brewPause && isBrewable(level.potionBrewing(), entity.items); // KioCG - mix potion effect
+-        boolean brewable = isBrewable(level, entity);
++        boolean brewable = !entity.brewPause && isBrewable(level, entity); // KioCG - mix potion effect
          boolean isBrewing = entity.brewTime > 0;
          ItemStack ingredient = entity.items.get(3);
          if (isBrewing) {
-@@ -171,6 +_,22 @@
+@@ -210,6 +_,22 @@
                  entity.brewTime = 0;
              }
  
@@ -56,7 +57,7 @@
 +                double x = (double) pos.getX() + 0.5;
 +                double y = (double) pos.getY() + 0.85;
 +                double z = (double) pos.getZ() + 0.5;
-+                ((net.minecraft.server.level.ServerLevel) level).sendParticles(
++                level.sendParticles(
 +                        net.minecraft.core.particles.ColorParticleOption.create(net.minecraft.core.particles.ParticleTypes.ENTITY_EFFECT, argb),
 +                        x, y, z,
 +                        1,
@@ -68,10 +69,10 @@
 +            changed = true; // KioCG - optimize block entity
              setChanged(level, pos, selfState);
          } else if (brewable && entity.fuel > 0) {
-             entity.fuel--;
-@@ -183,9 +_,17 @@
-             entity.brewTime = event.getBrewingTime(); // 400 -> event.getTotalBrewTime() // Paper - use brewing time from event
-             // CraftBukkit end
+             float speedMutliplier = entity.speedMultiplier > 0.0F ? entity.speedMultiplier : 1.0F;
+@@ -225,9 +_,17 @@
+             entity.totalBrewTime = event.getRecipeBrewTime();
+             // Paper end - call BrewingStartEvent
              entity.ingredient = ingredient.getItem();
 +            changed = true; // KioCG - optimize block entity
              setChanged(level, pos, selfState);
@@ -82,12 +83,12 @@
 +        if (!changed) entity.removeTicker();
 +    }
 +
-+    private static void refreshBottleDisplay(final Level level, final BlockPos pos, final BlockState selfState, final BrewingStandBlockEntity entity) {
++    private static void refreshBottleDisplay(final ServerLevel level, final BlockPos pos, final BlockState selfState, final BrewingStandBlockEntity entity) {
 +        // KioCG end - optimize block entity
          boolean[] newCount = entity.getPotionBits();
          if (!Arrays.equals(newCount, entity.lastPotionCount)) {
              entity.lastPotionCount = newCount;
-@@ -202,6 +_,30 @@
+@@ -244,6 +_,30 @@
          }
      }
  
@@ -97,10 +98,10 @@
 +        if (this.brewTime > 0) {
 +            return true;
 +        }
-+        if (this.fuel <= 0 && this.items.get(FUEL_SLOT).is(ItemTags.BREWING_FUEL)) {
++        if (this.fuel <= 0 && this.items.get(FUEL_SLOT).get(DataComponents.BREWING_FUEL) != null) {
 +            return true;
 +        }
-+        if (!this.brewPause && this.fuel > 0 && isBrewable(level.potionBrewing(), this.items)) {
++        if (!this.brewPause && this.fuel > 0 && isBrewable(level, this)) {
 +            return true;
 +        }
 +        // 瓶子增减后 HAS_BOTTLE 要同步到方块状态
@@ -118,7 +119,24 @@
      private boolean[] getPotionBits() {
          boolean[] result = new boolean[3];
  
-@@ -277,9 +_,20 @@
+@@ -271,6 +_,7 @@
+         for (int dest = 0; dest < 3; dest++) {
+             ItemStack itemStack = items.get(dest);
+             if (!itemStack.isEmpty()) {
++                if (itemStack.has(DataComponents.POTION_CONTENTS)) return true; // KioCG - mix potion effect
+                 Optional<RecipeHolder<BrewingRecipe>> recipe = entity.quickCheck.getRecipeFor(new BrewingInput(itemStack, ingredient), serverLevel);
+                 if (recipe.isPresent()) {
+                     return true;
+@@ -293,7 +_,7 @@
+             ItemStack container = items.get(dest);
+             BrewingInput input = new BrewingInput(container, ingredient);
+             Optional<RecipeHolder<BrewingRecipe>> recipe = entity.quickCheck.getRecipeFor(input, level);
+-            brewResults.add(dest, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(recipe.isPresent() ? recipe.get().value().assemble(input) : container)); // Paper - call BrewEvent - store results in map first.
++            brewResults.add(dest, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(doMixBrew(level, entity, input, recipe))); // Paper - call BrewEvent - store results in map first. // KioCG - mix potion effect
+         }
+ 
+         // Paper start - call BrewEvent
+@@ -329,9 +_,78 @@
          }
  
          items.set(3, ingredient);
@@ -127,6 +145,64 @@
      }
  
 +    // KioCG start - mix potion effect
++    private static ItemStack doMixBrew(final ServerLevel level, final BrewingStandBlockEntity entity, final BrewingInput brewingInput, final Optional<RecipeHolder<BrewingRecipe>> recipe) {
++        if (recipe.isPresent()) {
++            final ItemStack input = brewingInput.input();
++            final ItemStack result = recipe.get().value().assemble(brewingInput);
++            final net.minecraft.world.item.alchemy.PotionContents inputPotion = input.get(DataComponents.POTION_CONTENTS);
++            final net.minecraft.world.item.alchemy.PotionContents resultPotion = result.get(DataComponents.POTION_CONTENTS);
++            if (inputPotion != null && resultPotion != null
++                && !inputPotion.customEffects().isEmpty()
++                && resultPotion.potion().isPresent()
++                && !resultPotion.potion().get().value().getEffects().isEmpty()) {
++                return mixPotion(result, resultPotion, inputPotion.customEffects()) ? result : setRuinedPotion(input);
++            }
++            return result;
++        }
++
++        final ItemStack input = brewingInput.input();
++        final net.minecraft.world.item.alchemy.PotionContents inputPotion = input.get(DataComponents.POTION_CONTENTS);
++        if (inputPotion == null) {
++            return input;
++        }
++
++        final java.util.List<net.minecraft.world.effect.MobEffectInstance> allEffects = com.google.common.collect.Lists.newArrayList(inputPotion.getAllEffects());
++        if (!allEffects.isEmpty()) {
++            final ItemStack awkward = net.minecraft.world.item.alchemy.PotionContents.createItemStack(input.getItem(), net.minecraft.world.item.alchemy.Potions.AWKWARD);
++            final BrewingInput awkwardInput = new BrewingInput(awkward, brewingInput.reagent());
++            final Optional<RecipeHolder<BrewingRecipe>> base = entity.quickCheck.getRecipeFor(awkwardInput, level);
++            if (base.isPresent()) {
++                final ItemStack result = base.get().value().assemble(awkwardInput);
++                final net.minecraft.world.item.alchemy.PotionContents resultPotion = result.get(DataComponents.POTION_CONTENTS);
++                if (resultPotion != null && resultPotion.potion().isPresent() && !resultPotion.potion().get().value().getEffects().isEmpty()) {
++                    if (mixPotion(result, resultPotion, allEffects)) {
++                        return result;
++                    }
++                }
++            }
++        }
++
++        return setRuinedPotion(input);
++    }
++
++    private static boolean mixPotion(final ItemStack result, final net.minecraft.world.item.alchemy.PotionContents resultPotion, final java.util.List<net.minecraft.world.effect.MobEffectInstance> allEffects) {
++        final java.util.List<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> exclude = com.google.common.collect.Lists.transform(allEffects, net.minecraft.world.effect.MobEffectInstance::getEffect);
++        for (final net.minecraft.world.effect.MobEffectInstance effect : resultPotion.potion().get().value().getEffects()) {
++            if (exclude.contains(effect.getEffect())) {
++                return false;
++            }
++        }
++
++        result.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(resultPotion.potion(), Optional.empty(), allEffects, Optional.empty()));
++        return true;
++    }
++
++    private static ItemStack setRuinedPotion(final ItemStack itemStack) {
++        final ItemStack result = itemStack.copyWithCount(1);
++        result.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(Optional.empty(), Optional.of(0), java.util.List.of(), Optional.empty()));
++        return result;
++    }
++
 +    @Override
 +    public void setItem(final int slot, final ItemStack itemStack) {
 +        if (this.brewPause && (slot == 3 || slot == 0 || slot == 1 || slot == 2) && !itemStack.isEmpty() && !ItemStack.isSameItemSameComponents(itemStack, this.items.get(slot))) {
@@ -139,18 +215,18 @@
      @Override
      protected void loadAdditional(final ValueInput input) {
          super.loadAdditional(input);
-@@ -291,6 +_,7 @@
-         }
- 
-         this.fuel = input.getByteOr("Fuel", (byte)0);
+@@ -346,6 +_,7 @@
+         this.fuel = input.getIntOr("Fuel", 0);
+         this.totalFuel = input.getIntOr("total_fuel", 20);
+         this.speedMultiplier = input.getFloatOr("speed_multiplier", 1.0F);
 +        this.brewPause = input.getBooleanOr("KioCG.BrewPause", true); // KioCG - mix potion effect: 默认暂停, 避免在生成结构中酿造
      }
  
      @Override
-@@ -299,6 +_,7 @@
-         output.putShort("BrewTime", (short)this.brewTime);
-         ContainerHelper.saveAllItems(output, this.items);
-         output.putByte("Fuel", (byte)this.fuel);
+@@ -357,6 +_,7 @@
+         output.putInt("Fuel", this.fuel);
+         output.putInt("total_fuel", this.totalFuel);
+         output.putFloat("speed_multiplier", this.speedMultiplier);
 +        output.putBoolean("KioCG.BrewPause", this.brewPause); // KioCG - mix potion effect
      }
  

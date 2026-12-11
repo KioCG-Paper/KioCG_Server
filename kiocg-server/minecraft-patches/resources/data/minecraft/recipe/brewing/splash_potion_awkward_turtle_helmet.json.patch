@@ -1,0 +1,10 @@
+--- a/data/minecraft/recipe/brewing/splash_potion_awkward_turtle_helmet.json
++++ b/data/minecraft/recipe/brewing/splash_potion_awkward_turtle_helmet.json
+@@ -15,6 +_,6 @@
+     "id": "minecraft:splash_potion"
+   },
+   "reagent": {
+-    "item": "minecraft:turtle_helmet"
++    "item": "minecraft:turtle_scute"
+   }
+ }

@@ -1,0 +1,11 @@
+--- a/data/minecraft/worldgen/material_rule/bedrock_roof.json
++++ b/data/minecraft/worldgen/material_rule/bedrock_roof.json
+@@ -6,7 +_,7 @@
+       "type": "paper:optionally_flat_bedrock_material_condition",
+       "is_roof": true,
+       "false_at_and_above": {
+-        "below_top": 0
++        "below_top": 1
+       },
+       "random_name": "minecraft:bedrock_roof",
+       "true_at_and_below": {

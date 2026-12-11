@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/ChorusFlowerBlock.java
 +++ b/net/minecraft/world/level/block/ChorusFlowerBlock.java
-@@ -273,4 +_,16 @@
+@@ -262,4 +_,16 @@
              level.destroyBlock(pos, true, projectile);
          }
      }

@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/PlayerAdvancements.java
 +++ b/net/minecraft/server/PlayerAdvancements.java
-@@ -53,6 +_,11 @@
+@@ -54,6 +_,11 @@
      private AdvancementTree tree;
      private final Map<AdvancementHolder, AdvancementProgress> progress = new LinkedHashMap<>();
      private final Set<AdvancementHolder> visible = new HashSet<>();
@@ -12,7 +12,7 @@
      private final Set<AdvancementHolder> progressChanged = new HashSet<>();
      private final Set<AdvancementNode> rootsToUpdate = new HashSet<>();
      private ServerPlayer player;
-@@ -85,6 +_,11 @@
+@@ -86,6 +_,11 @@
          this.clearTriggers();
          this.progress.clear();
          this.visible.clear();
@@ -24,7 +24,7 @@
          this.rootsToUpdate.clear();
          this.progressChanged.clear();
          this.isFirstPacket = true;
-@@ -99,6 +_,47 @@
+@@ -100,6 +_,47 @@
          }
      }
  
@@ -72,7 +72,7 @@
      private void checkForAutomaticTriggers(final ServerAdvancementManager manager) {
          for (AdvancementHolder holder : manager.getAllAdvancements()) {
              Advancement advancement = holder.value();
-@@ -123,7 +_,7 @@
+@@ -124,7 +_,7 @@
          }
  
          this.checkForAutomaticTriggers(manager);
@@ -81,7 +81,7 @@
      }
  
      public void save() {
-@@ -231,7 +_,9 @@
+@@ -240,7 +_,9 @@
          }
      }
  
@@ -92,7 +92,7 @@
          AdvancementProgress advancementProgress = this.getOrStartProgress(holder);
          if (!advancementProgress.isDone()) {
              for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
-@@ -240,7 +_,9 @@
+@@ -249,7 +_,9 @@
                      this.addListener(entry.getValue(), new PlayerAdvancements.TriggerInstanceKey(holder, entry.getKey()));
                  }
              }
@@ -102,7 +102,18 @@
      }
  
      private void unregisterListeners(final AdvancementHolder holder) {
-@@ -278,6 +_,7 @@
+@@ -284,12 +_,17 @@
+             this.progressChanged.clear();
+             if (!progress.isEmpty() || !added.isEmpty() || !removed.isEmpty()) {
+                 List<ClientboundUpdateAdvancementsPacket.PositionedAdvancement> convertedAdded = added.stream()
+-                    .map(ClientboundUpdateAdvancementsPacket.PositionedAdvancement::fromNode)
++                    // KioCG start - linear achievement system
++                    .map(node -> this.lockedShown.contains(node.holder())
++                        ? ClientboundUpdateAdvancementsPacket.PositionedAdvancement.fromNodeWithLockedDescription(node)
++                        : ClientboundUpdateAdvancementsPacket.PositionedAdvancement.fromNode(node))
++                    // KioCG end - linear achievement system
+                     .toList();
+                 player.connection.send(new ClientboundUpdateAdvancementsPacket(this.isFirstPacket, convertedAdded, removed, progress, showAdvancements));
              }
          }
  
@@ -110,12 +121,12 @@
          this.isFirstPacket = false;
      }
  
-@@ -309,27 +_,73 @@
+@@ -321,27 +_,63 @@
          this.progress.put(holder, progress);
      }
  
 +    // KioCG start - linear achievement system
-     private void updateTreeVisibility(final AdvancementNode root, final Set<AdvancementHolder> added, final Set<Identifier> removed) {
+     private void updateTreeVisibility(final AdvancementNode root, final Set<AdvancementNode> added, final Set<Identifier> removed) {
 -        AdvancementVisibilityEvaluator.evaluateVisibility(root, node -> this.getOrStartProgress(node.holder()).isDone(), (node, shouldBeVisible) -> {
 -            AdvancementHolder advancement = node.holder();
 -            if (shouldBeVisible) {
@@ -142,22 +153,18 @@
 +            if (shouldBeVisible) {
 +                boolean locked = !this.isDone(advancement) && !this.hasRegisterListeners(advancement);
                  if (this.visible.add(advancement)) {
--                    added.add(advancement);
-+                    if (!locked) {
-+                        added.add(advancement);
-+                    } else {
-+                        added.add(withLockedDescription(advancement));
-+                        this.lockedShown.add(advancement);
-+                    }
+                     added.add(node);
                      if (this.progress.containsKey(advancement)) {
                          this.progressChanged.add(advancement);
                      }
-+                } else if (locked != this.lockedShown.contains(advancement)) {
 +                    if (locked) {
-+                        added.add(withLockedDescription(advancement));
++                        this.lockedShown.add(advancement);
++                    }
++                } else if (locked != this.lockedShown.contains(advancement)) {
++                    added.add(node);
++                    if (locked) {
 +                        this.lockedShown.add(advancement);
 +                    } else {
-+                        added.add(advancement);
 +                        this.lockedShown.remove(advancement);
 +                    }
                  }
@@ -166,18 +173,10 @@
 +                this.lockedShown.remove(advancement);
              }
          });
--    }
 +
 +        // 写回服务端状态，避免将来被其他地方调用时出现问题
 +        AdvancementVisibilityEvaluator.VISIBILITY_DEPTH = AdvancementVisibilityEvaluator.SERVER_VISIBILITY_DEPTH;
-+    }
-+
-+    private static AdvancementHolder withLockedDescription(final AdvancementHolder holder) {
-+        Advancement advancement = holder.value();
-+        net.minecraft.advancements.DisplayInfo display = advancement.display().orElseThrow();
-+        Advancement locked = advancement.withDisplay(null, display.getDescription().copy().withStyle(net.minecraft.ChatFormatting.OBFUSCATED));
-+        return new AdvancementHolder(holder.id(), locked);
-+    }
+     }
 +    // KioCG end - linear achievement system
  
      private <T extends CriterionTriggerInstance> Map<PlayerAdvancements.TriggerInstanceKey, T> getOrCreateTriggerMapForType(final CriterionTrigger<T> type) {
@@ -189,7 +188,7 @@
          this.getOrCreateTriggerMapForType(typeAndInstance.trigger()).put(criterion, typeAndInstance.triggerInstance());
      }
  
-@@ -338,6 +_,7 @@
+@@ -350,6 +_,7 @@
      }
  
      private <T extends CriterionTriggerInstance> void removeListener(final CriterionTrigger<T> type, final PlayerAdvancements.TriggerInstanceKey criterion) {

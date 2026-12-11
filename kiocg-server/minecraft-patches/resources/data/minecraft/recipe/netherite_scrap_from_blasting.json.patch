@@ -1,6 +1,6 @@
 --- a/data/minecraft/recipe/netherite_scrap_from_blasting.json
 +++ b/data/minecraft/recipe/netherite_scrap_from_blasting.json
-@@ -3,6 +_,6 @@
+@@ -4,6 +_,6 @@
    "experience": 2.0,
    "ingredient": "minecraft:ancient_debris",
    "result": {

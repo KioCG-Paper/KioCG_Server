@@ -12,8 +12,8 @@
 #
 # 修改后执行 /minecraft: reload 与数据包一起重载。
 {
-    "Reach 30 experience levels": "达到3000级",
-    "Reach 100 experience levels": "达到10000级",
-    "Reach 300 experience levels": "达到30000级",
-    "Reach 1000 experience levels": "达到100000级"
+  "Reach 30 experience levels": "达到3000级",
+  "Reach 100 experience levels": "达到10000级",
+  "Reach 300 experience levels": "达到30000级",
+  "Reach 1000 experience levels": "达到100000级"
 }

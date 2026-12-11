@@ -16,11 +16,11 @@
 +        if (merged == patch) return predicate; // 物品没有覆盖组件, 原样返回
 +
 +        final DataComponentExactPredicate.Builder builder = DataComponentExactPredicate.builder();
-+        for (java.util.Map.Entry<net.minecraft.core.component.DataComponentType<?>, Optional<?>> entry : merged.entrySet()) {
-+            if (entry.getValue().isPresent()) {
-+                builder.expect((net.minecraft.core.component.DataComponentType) entry.getKey(), (Object) entry.getValue().get());
++        merged.map.forEach((type, value) -> {
++            if (net.minecraft.core.component.Removed.isNotRemoved(value)) {
++                builder.expect((net.minecraft.core.component.DataComponentType) type, value);
 +            }
-+        }
++        });
 +        return builder.build();
 +    }
 +    // KioCG end - customize default components

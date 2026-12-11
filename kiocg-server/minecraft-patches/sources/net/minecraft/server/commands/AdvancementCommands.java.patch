@@ -1,7 +1,7 @@
 --- a/net/minecraft/server/commands/AdvancementCommands.java
 +++ b/net/minecraft/server/commands/AdvancementCommands.java
-@@ -242,6 +_,14 @@
-         int playerCount = 0;
+@@ -240,6 +_,14 @@
+         CommandResponseTracker<ServerPlayer> tracker = CommandResponseTracker.create();
  
          for (ServerPlayer player : players) {
 +            // KioCG start - linear achievement system
@@ -12,11 +12,11 @@
 +            }
 +            // KioCG end - linear achievement system
 +
-             int changedAdvancements = action.perform(player, advancements, showAdvancements);
-             if (changedAdvancements > 0) {
-                 playerCount++;
-@@ -314,6 +_,14 @@
+             tracker.track(player, action.perform(player, advancements, showAdvancements));
          }
+ 
+@@ -273,6 +_,14 @@
+         CommandResponseTracker<ServerPlayer> tracker = CommandResponseTracker.create();
  
          for (ServerPlayer player : players) {
 +            // KioCG start - linear achievement system
@@ -27,6 +27,6 @@
 +            }
 +            // KioCG end - linear achievement system
 +
-             if (action.performCriterion(player, holder, criterion)) {
-                 playerCount++;
-             }
+             tracker.track(player, action.performCriterion(player, holder, criterion));
+         }
+ 

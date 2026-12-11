@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/CropBlock.java
 +++ b/net/minecraft/world/level/block/CropBlock.java
-@@ -124,7 +_,7 @@
+@@ -117,7 +_,7 @@
                  BlockState blockState = level.getBlockState(below.offset(xx, 0, zz));
                  if (blockState.is(BlockTags.GROWS_CROPS)) {
                      blockSpeed = 1.0F;
@@ -9,7 +9,7 @@
                          blockSpeed = 3.0F;
                      }
                  }
-@@ -177,7 +_,7 @@
+@@ -170,7 +_,7 @@
          final boolean isPrecise
      ) {
          if (!new io.papermc.paper.event.entity.EntityInsideBlockEvent(entity.getBukkitEntity(), org.bukkit.craftbukkit.block.CraftBlock.at(level, pos)).callEvent()) { return; } // Paper - Add EntityInsideBlockEvent
@@ -18,7 +18,7 @@
              serverLevel.destroyBlock(pos, true, entity);
          }
  
-@@ -212,4 +_,16 @@
+@@ -205,4 +_,16 @@
      protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
          builder.add(AGE);
      }

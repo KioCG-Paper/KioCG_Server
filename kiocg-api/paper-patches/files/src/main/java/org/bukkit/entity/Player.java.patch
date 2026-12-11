@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -4040,6 +_,20 @@
+@@ -4078,6 +_,20 @@
       */
      PlayerGameConnection getConnection();
  

@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/LayeredCauldronBlock.java
 +++ b/net/minecraft/world/level/block/LayeredCauldronBlock.java
-@@ -94,7 +_,7 @@
+@@ -78,7 +_,7 @@
          if (level instanceof ServerLevel serverLevel) {
              BlockPos blockPos = pos.immutable();
              effectApplier.runBefore(InsideBlockEffectType.EXTINGUISH, e -> {
@@ -9,7 +9,7 @@
                      // Paper start - Call CauldronLevelChangeEvent
                      if (this.handleEntityOnFireInside(state, level, blockPos, e)) { // Paper - track entity
                          InsideBlockEffectType.EXTINGUISH.effect().affect(e, blockPos); // apply extinguishing if event was not cancelled.
-@@ -104,6 +_,7 @@
+@@ -88,6 +_,7 @@
              });
          }
  

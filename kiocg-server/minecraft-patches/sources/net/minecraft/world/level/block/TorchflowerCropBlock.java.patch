@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/TorchflowerCropBlock.java
 +++ b/net/minecraft/world/level/block/TorchflowerCropBlock.java
-@@ -73,4 +_,11 @@
+@@ -66,4 +_,11 @@
      protected int getBonemealAgeIncrease(final Level level) {
          return 1;
      }

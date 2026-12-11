@@ -4,6 +4,6 @@
  {
 -  "type": "minecraft:smelting",
 +  "type": "minecraft:smoking",
+   "cookingtime": 200,
    "experience": 1.0,
    "ingredient": "minecraft:cactus",
-   "result": {

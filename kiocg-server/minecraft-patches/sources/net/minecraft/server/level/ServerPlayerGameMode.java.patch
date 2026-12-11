@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerPlayerGameMode.java
 +++ b/net/minecraft/server/level/ServerPlayerGameMode.java
-@@ -48,6 +_,7 @@
+@@ -54,6 +_,7 @@
      private int lastSentState = -1;
      public boolean captureSentBlockEntities = false; // Paper - Send block entities after destroy prediction
      public boolean capturedBlockEntity = false; // Paper - Send block entities after destroy prediction
@@ -8,16 +8,16 @@
  
      public ServerPlayerGameMode(final ServerPlayer player) {
          this.player = player;
-@@ -154,6 +_,8 @@
-                 this.incrementDestroyProgress(blockState, this.destroyPos, this.destroyProgressStart);
+@@ -170,6 +_,8 @@
+                 this.level.levelEvent(null, event, this.destroyPos, this.destroyDirection.ordinal());
              }
          }
 +
 +        if (!this.veinchains.isEmpty()) this.veinchains.removeIf(veinchain -> !veinchain.tick(this.player, this.player.getMainHandItem())); // KioCG - more enchantments
      }
  
-     private float incrementDestroyProgress(final BlockState blockState, final BlockPos delayedDestroyPos, final int destroyStartTick) {
-@@ -227,7 +_,7 @@
+     private float incrementDestroyProgress(final BlockState blockState, final BlockPos delayedDestroyPos, final int ticksSpentDestroying) {
+@@ -246,7 +_,7 @@
                      return;
                  }
  
@@ -26,7 +26,7 @@
                  float progress = 1.0F;
                  BlockState blockState = this.level.getBlockState(pos);
                  if (event.useInteractedBlock() != org.bukkit.event.Event.Result.DENY && !blockState.isAir()) { // Paper
-@@ -265,6 +_,8 @@
+@@ -284,6 +_,8 @@
                  if (!blockState.isAir() && progress >= 1.0F) {
                      this.destroyAndAck(pos, sequence, "insta mine");
                  } else {
@@ -35,7 +35,7 @@
                      if (this.isDestroyingBlock) {
                          this.player.connection.send(new ClientboundBlockUpdatePacket(this.destroyPos, this.level.getBlockState(this.destroyPos)));
                          this.debugLogging(pos, false, sequence, "abort destroying since another started (client insta mine, server disagreed)");
-@@ -333,6 +_,12 @@
+@@ -359,6 +_,12 @@
      }
  
      public boolean destroyBlock(final BlockPos pos) {
@@ -48,7 +48,7 @@
          BlockState state = this.level.getBlockState(pos);
          // CraftBukkit start - fire BlockBreakEvent
          org.bukkit.block.Block bblock = org.bukkit.craftbukkit.block.CraftBlock.at(this.level, pos);
-@@ -435,6 +_,16 @@
+@@ -466,6 +_,16 @@
          }
          // Paper end - Trigger bee_nest_destroyed trigger in the correct place
          // CraftBukkit end

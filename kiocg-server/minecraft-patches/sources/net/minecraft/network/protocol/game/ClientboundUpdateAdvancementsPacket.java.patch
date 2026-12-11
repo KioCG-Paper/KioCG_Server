@@ -1,0 +1,22 @@
+--- a/net/minecraft/network/protocol/game/ClientboundUpdateAdvancementsPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundUpdateAdvancementsPacket.java
+@@ -60,5 +_,19 @@
+         public static ClientboundUpdateAdvancementsPacket.PositionedAdvancement fromNode(final AdvancementNode node) {
+             return new ClientboundUpdateAdvancementsPacket.PositionedAdvancement(node.holder(), node.x(), node.y());
+         }
++
++        // KioCG start - linear achievement system
++        public static ClientboundUpdateAdvancementsPacket.PositionedAdvancement fromNodeWithLockedDescription(final AdvancementNode node) {
++            net.minecraft.advancements.Advancement advancement = node.holder().value();
++            net.minecraft.advancements.DisplayInfo display = advancement.display().orElse(null);
++            if (display == null) {
++                return fromNode(node);
++            }
++
++            net.minecraft.network.chat.MutableComponent obfuscated = display.description().copy().withStyle(net.minecraft.ChatFormatting.OBFUSCATED);
++            net.minecraft.advancements.AdvancementHolder locked = new net.minecraft.advancements.AdvancementHolder(node.holder().id(), advancement.withDisplay(null, obfuscated));
++            return new ClientboundUpdateAdvancementsPacket.PositionedAdvancement(locked, node.x(), node.y());
++        }
++        // KioCG end - linear achievement system
+     }
+ }
