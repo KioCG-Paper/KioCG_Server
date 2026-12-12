@@ -1,0 +1,20 @@
+--- a/net/minecraft/world/level/chunk/PalettedContainer.java
++++ b/net/minecraft/world/level/chunk/PalettedContainer.java
+@@ -274,7 +_,7 @@
+ 
+         try {
+             // Paper start - Anti-Xray
+-            this.data.write(buffer, this.strategy.globalMap(), chunkPacketInfo, chunkSectionIndex);
++            this.data.write(buffer, com.kiocg.world.level.chunk.NetworkBlockStateRegistry.of(this.strategy.globalMap()), chunkPacketInfo, chunkSectionIndex); // KioCG - anti cheat
+             if (chunkPacketInfo != null) {
+                 chunkPacketInfo.setPresetValues(chunkSectionIndex, this.presetValues);
+             }
+@@ -449,7 +_,7 @@
+ 
+     @Override
+     public int getSerializedSize() {
+-        return this.data.getSerializedSize(this.strategy.globalMap());
++        return this.data.getSerializedSize(com.kiocg.world.level.chunk.NetworkBlockStateRegistry.of(this.strategy.globalMap())); // KioCG - anti cheat
+     }
+ 
+     @Override

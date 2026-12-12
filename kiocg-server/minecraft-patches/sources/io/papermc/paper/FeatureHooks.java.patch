@@ -1,0 +1,14 @@
+--- a/io/papermc/paper/FeatureHooks.java
++++ b/io/papermc/paper/FeatureHooks.java
+@@ -57,9 +_,11 @@
+             if (player.connection == null) continue;
+ 
+             final Boolean shouldModify = chunk.getLevel().chunkPacketBlockController.shouldModify(player, chunk);
++            com.kiocg.world.level.chunk.NetworkBlockStateRegistry.setBypass(!shouldModify); // KioCG - anti cheat
+             player.connection.send(refreshPackets.computeIfAbsent(shouldModify, s -> { // Use connection to prevent creating firing event
+                 return new ClientboundLevelChunkWithLightPacket(chunk, chunk.getLevel().getLightEngine(), null, null, (Boolean) s);
+             }));
++            com.kiocg.world.level.chunk.NetworkBlockStateRegistry.setBypass(false); // KioCG - anti cheat
+             // Paper end - Anti-Xray
+         }
+     }
