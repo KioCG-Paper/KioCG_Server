@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/decoration/ArmorStand.java
 +++ b/net/minecraft/world/entity/decoration/ArmorStand.java
-@@ -329,7 +_,7 @@
+@@ -330,7 +_,7 @@
              return false;
          }
  
@@ -9,7 +9,7 @@
              return false;
          }
  
-@@ -836,4 +_,11 @@
+@@ -849,4 +_,11 @@
          }
      }
      // Paper end

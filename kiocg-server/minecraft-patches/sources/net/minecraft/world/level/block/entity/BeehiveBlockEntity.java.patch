@@ -1,7 +1,7 @@
 --- a/net/minecraft/world/level/block/entity/BeehiveBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BeehiveBlockEntity.java
 @@ -87,6 +_,7 @@
-     private List<BeehiveBlockEntity.BeeData> stored = Lists.newArrayList();
+     private List<BeehiveBlockEntity.BeeData> stored = new ArrayList<>();
      public @Nullable BlockPos savedFlowerPos;
      public int maxBees = MAX_OCCUPANTS; // CraftBukkit - allow setting max amount of bees a hive can hold
 +    public int honeyTime = -1; // KioCG - raising animals
@@ -29,7 +29,7 @@
              double x = blockPos.getX() + 0.5;
              double y = blockPos.getY();
              double z = blockPos.getZ() + 0.5;
-             level.playSound(null, x, y, z, SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1.0F, 1.0F);
+             level.playSound(null, x, y, z, SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS);
          }
 -    }
 +

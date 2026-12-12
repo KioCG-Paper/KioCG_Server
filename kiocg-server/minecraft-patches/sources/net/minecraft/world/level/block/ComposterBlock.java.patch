@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/ComposterBlock.java
 +++ b/net/minecraft/world/level/block/ComposterBlock.java
-@@ -109,7 +_,7 @@
+@@ -108,7 +_,7 @@
      @Override
      protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
          if (state.getValue(LEVEL) == 7) {
@@ -9,7 +9,7 @@
          }
      }
  
-@@ -185,7 +_,7 @@
+@@ -184,7 +_,7 @@
          // CraftBukkit end
          if (!level.isClientSide()) {
              Vec3 itemPos = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(level.getRandom(), 0.7F);
@@ -18,7 +18,7 @@
              entity.setDefaultPickUpDelay();
              level.addFreshEntity(entity);
          }
-@@ -238,7 +_,7 @@
+@@ -237,7 +_,7 @@
              level.setBlockAndUpdate(pos, newState);
              level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
              if (newLevel == 7) {
@@ -27,7 +27,7 @@
              }
  
              return newState;
-@@ -279,7 +_,7 @@
+@@ -278,7 +_,7 @@
      public WorldlyContainer getContainer(final BlockState state, final LevelAccessor level, final BlockPos pos) {
          int contentLevel = state.getValue(LEVEL);
          if (contentLevel == 8) {
@@ -36,7 +36,7 @@
          } else {
              return contentLevel < 7 ? new ComposterBlock.InputContainer(state, level, pos) : new ComposterBlock.EmptyContainer(level, pos); // CraftBukkit - empty levelAccessor, blockPos
          }
-@@ -364,6 +_,7 @@
+@@ -363,6 +_,7 @@
          private final LevelAccessor level;
          private final BlockPos pos;
          private boolean changed;
@@ -44,7 +44,7 @@
  
          public OutputContainer(final BlockState state, final LevelAccessor level, final BlockPos pos, final ItemStack contents) {
              super(contents);
-@@ -371,6 +_,7 @@
+@@ -370,6 +_,7 @@
              this.state = state;
              this.level = level;
              this.pos = pos;
@@ -52,7 +52,7 @@
          }
  
          @Override
-@@ -396,7 +_,7 @@
+@@ -395,7 +_,7 @@
          @Override
          public void setChanged() {
              // CraftBukkit start - allow putting items back (eg cancelled InventoryMoveItemEvent)

@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
-@@ -44,6 +_,7 @@
+@@ -43,6 +_,7 @@
      private final Explosion.BlockInteraction blockInteraction;
      private final ServerLevel level;
      private final Vec3 center;
@@ -8,7 +8,7 @@
      private final @Nullable Entity source;
      private final float radius;
      private final DamageSource damageSource;
-@@ -390,6 +_,8 @@
+@@ -388,6 +_,8 @@
              initialCache = this.getOrCacheExplosionBlock(blockX, blockY, blockZ, key, true);
          }
  
@@ -17,7 +17,7 @@
          // only ~1/3rd of the loop iterations in vanilla will result in a ray, as it is iterating the perimeter of
          // a 16x16x16 cube
          // we can cache the rays and their normals as well, so that we eliminate the excess iterations / checks and
-@@ -444,12 +_,14 @@
+@@ -442,12 +_,14 @@
                      if (shouldExplode) {
                          if (this.fire || !cachedBlock.blockState.isAir()) {
                              ret.add(cachedBlock.immutablePos);
@@ -32,7 +32,7 @@
                                  }
                              }
  
-@@ -469,6 +_,12 @@
+@@ -467,6 +_,12 @@
          // Paper end - collision optimisations
      }
  
@@ -45,7 +45,7 @@
      private void hurtEntities() {
          if (!(this.radius < 1.0E-5F)) {
              float doubleRadius = this.radius * 2.0F;
-@@ -701,14 +_,17 @@
+@@ -703,14 +_,17 @@
      @Override
      public boolean canTriggerBlocks() {
          return this.blockInteraction == Explosion.BlockInteraction.TRIGGER_BLOCK

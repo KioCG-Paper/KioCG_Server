@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
-@@ -62,12 +_,18 @@
+@@ -61,12 +_,18 @@
          boolean changed = false;
  
          for (int slot = 0; slot < entity.items.size(); slot++) {
@@ -22,7 +22,7 @@
                  if (entity.cookingProgress[slot] >= entity.cookingTime[slot]) {
                      SingleRecipeInput input = new SingleRecipeInput(itemStack);
                      // Paper start - add recipe to cook events
-@@ -87,12 +_,15 @@
+@@ -86,12 +_,15 @@
                          );
  
                          if (!blockCookEvent.callEvent()) {
@@ -39,7 +39,7 @@
                          // Paper start - Fix item locations dropped from campfires
                          double deviation = 0.05F * RandomSource.GAUSSIAN_SPREAD_FACTOR;
                          while (!result.isEmpty()) {
-@@ -101,9 +_,14 @@
+@@ -100,9 +_,14 @@
                              level.addFreshEntity(droppedItem);
                          }
                          // Paper end - Fix item locations dropped from campfires
@@ -54,7 +54,7 @@
                      }
                  }
              }
-@@ -111,7 +_,7 @@
+@@ -110,7 +_,7 @@
  
          if (changed) {
              setChanged(level, pos, state);
@@ -63,7 +63,7 @@
      }
  
      public static void cooldownTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
-@@ -126,8 +_,37 @@
+@@ -125,8 +_,37 @@
  
          if (changed) {
              setChanged(level, pos, state);
@@ -102,7 +102,7 @@
  
      public static void particleTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
          RandomSource random = level.getRandom();
-@@ -214,16 +_,20 @@
+@@ -213,16 +_,20 @@
          }
      }
  
@@ -128,7 +128,7 @@
                  // CraftBukkit start
                  org.bukkit.event.block.CampfireStartEvent event = new org.bukkit.event.block.CampfireStartEvent(
                      org.bukkit.craftbukkit.block.CraftBlock.at(this.level, this.worldPosition),
-@@ -234,6 +_,7 @@
+@@ -233,6 +_,7 @@
                  this.cookingTime[slot] = event.getTotalCookTime(); // recipe.get().value().cookingTime() -> event.getTotalCookTime()
                  // CraftBukkit end
                  this.cookingProgress[slot] = 0;

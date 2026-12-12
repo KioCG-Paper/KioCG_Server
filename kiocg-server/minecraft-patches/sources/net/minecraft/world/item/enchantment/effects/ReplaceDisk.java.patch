@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/item/enchantment/effects/ReplaceDisk.java
++++ b/net/minecraft/world/item/enchantment/effects/ReplaceDisk.java
+@@ -41,7 +_,7 @@
+ 
+     @Override
+     public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+-        if (!(entity instanceof Mob) || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
++        if (/*!(entity instanceof Mob) ||*/ serverLevel.getGameRules().get(GameRules.MOB_GRIEFING_KIOCG)) { // KioCG - better mob griefing setting
+             BlockPos centerBlock = BlockPos.containing(position).offset(this.offset);
+             RandomSource random = entity.getRandom();
+             int dist = (int)this.radius.calculate(enchantmentLevel);

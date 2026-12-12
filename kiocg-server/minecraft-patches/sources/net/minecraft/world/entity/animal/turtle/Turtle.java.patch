@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/turtle/Turtle.java
 +++ b/net/minecraft/world/entity/animal/turtle/Turtle.java
-@@ -78,6 +_,7 @@
+@@ -77,6 +_,7 @@
      private BlockPos homePos = BlockPos.ZERO;
      private @Nullable BlockPos travelPos;
      public boolean goingHome;
@@ -8,7 +8,7 @@
  
      public Turtle(final EntityType<? extends Turtle> type, final Level level) {
          super(type, level);
-@@ -125,6 +_,7 @@
+@@ -124,6 +_,7 @@
          super.addAdditionalSaveData(output);
          output.store("home_pos", BlockPos.CODEC, this.homePos);
          output.putBoolean("has_egg", this.hasEgg());
@@ -16,7 +16,7 @@
      }
  
      @Override
-@@ -132,6 +_,7 @@
+@@ -131,6 +_,7 @@
          this.setHomePos(input.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
          super.readAdditionalSaveData(input);
          this.setHasEgg(input.getBooleanOr("has_egg", false));
@@ -24,7 +24,7 @@
      }
  
      @Override
-@@ -257,13 +_,59 @@
+@@ -256,13 +_,59 @@
          }
      }
  

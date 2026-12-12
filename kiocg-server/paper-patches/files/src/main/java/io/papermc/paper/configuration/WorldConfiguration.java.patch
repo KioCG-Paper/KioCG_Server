@@ -1,15 +1,19 @@
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -176,7 +_,7 @@
-             public IntOr.Disabled maxArrowDespawnInvulnerability = new IntOr.Disabled(OptionalInt.of(200));
-             public boolean filterBadTileEntityNbtFromFallingBlocks = true;
+@@ -325,8 +_,10 @@
+                 **Note**: Some adventure maps may require this to be an empty list to function correctly, but we do not
+                 recommend turning it off on a public server.""")
              public List<NbtPathArgument.NbtPath> filteredEntityTagNbtPaths = NbtPathSerializer.fromString(List.of("Pos", "Motion", "sleeping_pos"));
+-            @Comment("Whether to block players from changing the type of mob spawners with a spawn egg.")
 -            public boolean disableMobSpawnerSpawnEggTransformation = false;
-+            // public boolean disableMobSpawnerSpawnEggTransformation = false; // KioCG - change configuration options
-             public boolean perPlayerMobSpawns = true;
-             public boolean scanForLegacyEnderDragon = true;
-             @MergeMap
-@@ -603,4 +_,42 @@
++            // KioCG start - change configuration options
++            // @Comment("Whether to block players from changing the type of mob spawners with a spawn egg.")
++            // public boolean disableMobSpawnerSpawnEggTransformation = false;
++            // KioCG end - change configuration options
+             @Comment("""
+                 Determines whether the mob limit (`spawn-limits`) is counted per player or for the entire server. Enabling
+                 this setting results in roughly the same number of mobs, but with a more even distribution that prevents one
+@@ -1368,4 +_,42 @@
          	HORIZONTAL_FIRST_OUTWARD, HORIZONTAL_FIRST_INWARD, VERTICAL_FIRST_OUTWARD, VERTICAL_FIRST_INWARD
          }
      }

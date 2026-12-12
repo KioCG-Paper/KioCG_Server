@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/ExperienceOrb.java
 +++ b/net/minecraft/world/entity/ExperienceOrb.java
-@@ -494,4 +_,11 @@
+@@ -506,4 +_,11 @@
      public MoveSimulationType getMoveSimulationType() {
          return MoveSimulationType.SERVER_AND_CLIENT;
      }

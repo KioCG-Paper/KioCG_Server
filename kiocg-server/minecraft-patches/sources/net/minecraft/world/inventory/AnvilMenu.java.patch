@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/inventory/AnvilMenu.java
 +++ b/net/minecraft/world/inventory/AnvilMenu.java
-@@ -33,6 +_,7 @@
+@@ -32,6 +_,7 @@
      public int repairItemCountCost;
      public @Nullable String itemName;
      public final DataSlot cost = DataSlot.standalone();
@@ -8,7 +8,7 @@
      private boolean onlyRenaming = false;
      private static final int COST_FAIL = 0;
      private static final int COST_BASE = 1;
-@@ -47,7 +_,7 @@
+@@ -46,7 +_,7 @@
      private static final int SLOT_Y_PLACEMENT = 47;
      // CraftBukkit start
      public static final int DEFAULT_DENIED_COST = -1;
@@ -17,7 +17,7 @@
      private org.bukkit.craftbukkit.inventory.view.CraftAnvilView bukkitEntity;
      // CraftBukkit end
      public boolean bypassEnchantmentLevelRestriction = false; // Paper - bypass anvil level restrictions
-@@ -58,7 +_,7 @@
+@@ -57,7 +_,7 @@
  
      public AnvilMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
          super(MenuType.ANVIL, containerId, inventory, access, createInputSlotDefinitions());
@@ -26,7 +26,7 @@
      }
  
      private static ItemCombinerMenuSlotDefinition createInputSlotDefinitions() {
-@@ -134,19 +_,25 @@
+@@ -133,19 +_,25 @@
  
      @Override
      public void createResult() {
@@ -42,7 +42,7 @@
              ItemStack result = input.copy();
              ItemStack addition = this.inputSlots.getItem(1);
 +            // KioCG start - dyed or upright name
-+            boolean dye = addition.has(DataComponents.DYE);
++            boolean dye = addition.has(DataComponents.DYE) || addition.is(Items.GLOW_INK_SAC) || addition.is(Items.INK_SAC);
 +            boolean resin = addition.is(Items.RESIN_CLUMP);
 +            // KioCG end - dyed or upright name
              ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(result));
@@ -53,7 +53,7 @@
                  boolean usingBook = addition.has(DataComponents.STORED_ENCHANTMENTS);
                  if (result.isDamageableItem() && input.isValidRepairItem(addition)) {
                      int repairAmount = Math.min(result.getDamageValue(), result.getMaxDamage() / 4);
-@@ -161,6 +_,7 @@
+@@ -160,6 +_,7 @@
                          int resultDamage = result.getDamageValue() - repairAmount;
                          result.setDamageValue(resultDamage);
                          price++;
@@ -61,7 +61,7 @@
                          repairAmount = Math.min(result.getDamageValue(), result.getMaxDamage() / 4);
                      }
  
-@@ -239,19 +_,60 @@
+@@ -238,19 +_,75 @@
                  }
              }
  
@@ -77,20 +77,36 @@
 +                // KioCG start - dyed or upright name
 +                boolean nameChanged = !this.itemName.equals(hoverName.getString());
 +                net.minecraft.network.chat.TextColor currentColor = hoverName.getStyle().getColor();
-+                boolean colorChanged = dye && (currentColor == null || currentColor.getValue() != (addition.get(DataComponents.DYE).getTextColor() & 0xFFFFFF));
++                // 染色（染料/荧光墨囊/墨囊）最终要写入的名字颜色
++                Integer nameColor = null;
++                if (dye) {
++                    if (addition.is(Items.GLOW_INK_SAC)) {
++                        nameColor = net.minecraft.util.CommonColors.brightenNameColor(currentColor);
++                    } else if (addition.is(Items.INK_SAC)) {
++                        nameColor = net.minecraft.util.CommonColors.darkenNameColor(currentColor);
++                    } else {
++                        nameColor = (net.minecraft.util.CommonColors.isBrightNameColor(currentColor) ? net.minecraft.util.CommonColors.TEXT_COLORS_BRIGHT : net.minecraft.util.CommonColors.TEXT_COLORS_DARK).pick(addition.get(DataComponents.DYE));
++                    }
++                }
++                boolean colorChanged = nameColor != null && (currentColor == null || currentColor.getValue() != nameColor);
 +                boolean uprightChanged = resin && !uprightName;
 +                if (nameChanged || colorChanged || uprightChanged) {
 +                    if (uprightName) forceFailed = true;
 +                    // KioCG end - dyed or upright name
                      namingCost = 1;
                      price += namingCost;
-+                    if (nameChanged) { // KioCG - dyed or upright name
-+                        if (this.itemName.length() > 16) forceFailed = true; // KioCG - change container behavior
-                     result.set(DataComponents.CUSTOM_NAME, Component.literal(this.itemName));
-+                    } // KioCG - dyed or upright name
+-                    result.set(DataComponents.CUSTOM_NAME, Component.literal(this.itemName));
 +                    // KioCG start - dyed or upright name
-+                    if (dye) {
-+                        result.set(DataComponents.CUSTOM_NAME, Component.literal(this.itemName).withColor(addition.get(DataComponents.DYE).getTextColor()));
++                    if (nameChanged) {
++                        if (this.itemName.length() > 16) forceFailed = true; // KioCG - change container behavior
++                        net.minecraft.network.chat.MutableComponent renamedName = Component.literal(this.itemName);
++                        if (currentColor != null) {
++                            renamedName = renamedName.withColor(currentColor);
++                        }
++                        result.set(DataComponents.CUSTOM_NAME, renamedName);
++                    }
++                    if (nameColor != null) {
++                        result.set(DataComponents.CUSTOM_NAME, Component.literal(this.itemName).withColor(nameColor));
 +                        this.repairItemCountCost = 1;
 +                        dyed = true;
 +                    } else if (resin && (input.isDamageableItem() || input.has(DataComponents.EQUIPPABLE)) && result.has(DataComponents.CUSTOM_NAME)) {
@@ -107,7 +123,7 @@
                  result.remove(DataComponents.CUSTOM_NAME);
              }
  
--            int finalPrice = price <= 0 ? 0 : (int)Mth.clamp(tax + price, 0L, 2147483647L);
+-            int finalPrice = price <= 0 ? 0 : Math.clamp(tax + price, 0, Integer.MAX_VALUE);
 +            // KioCG start - dyed or upright name
 +            if (dye && !dyed || resin && !resined || forceFailed) {
 +                org.bukkit.craftbukkit.event.CraftEventFactory.callPrepareAnvilEvent(this.getBukkitView(), ItemStack.EMPTY); // CraftBukkit
@@ -119,12 +135,12 @@
 +
 +            // KioCG start - change container behavior
 +            int paidPrice = price - namingCost - repairCost;
-+            int finalPrice = paidPrice <= 0 ? 0 : (int)Mth.clamp((tax + paidPrice) * 100L, 0L, 2147483647L); // KioCG - EXP is money: 扣除100倍合成等级
++            int finalPrice = paidPrice <= 0 ? 0 : Math.clamp((tax + paidPrice) * 100L, 0, Integer.MAX_VALUE); // KioCG - EXP is money: 扣除100倍合成等级
 +            // KioCG end - change container behavior
              this.cost.set(finalPrice);
              if (price <= 0) {
                  result = ItemStack.EMPTY;
-@@ -278,6 +_,7 @@
+@@ -277,6 +_,7 @@
                  }
  
                  if (namingCost != price || namingCost == 0) {
@@ -132,7 +148,7 @@
                      baseCost = calculateIncreasedRepairCost(baseCost);
                  }
  
-@@ -302,6 +_,8 @@
+@@ -301,6 +_,8 @@
          String validatedName = validateName(name);
          if (validatedName != null && !validatedName.equals(this.itemName)) {
              this.itemName = validatedName;
@@ -141,7 +157,7 @@
              if (this.getSlot(2).hasItem()) {
                  ItemStack itemStack = this.getSlot(2).getItem();
                  if (StringUtil.isBlank(validatedName)) {
-@@ -310,6 +_,8 @@
+@@ -309,6 +_,8 @@
                      itemStack.set(DataComponents.CUSTOM_NAME, Component.literal(validatedName));
                  }
              }
@@ -150,7 +166,7 @@
  
              this.createResult();
              org.bukkit.craftbukkit.event.CraftEventFactory.callPrepareResultEvent(this, RESULT_SLOT); // Paper - Add PrepareResultEvent
-@@ -318,6 +_,117 @@
+@@ -317,6 +_,117 @@
              return false;
          }
      }

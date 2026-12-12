@@ -9,7 +9,7 @@
      // CraftBukkit start
      private final ResourceKey<LevelStem> typeKey;
      public final String bukkitName;
-@@ -655,7 +_,7 @@
+@@ -653,7 +_,7 @@
          ChunkGenerator generator = levelStem.generator();
          // CraftBukkit start
          // Paper start - per-world time
@@ -18,7 +18,7 @@
              this.clockManager = savedDataStorage.computeIfAbsent(net.minecraft.world.clock.ServerClockManager.TYPE); // Paper - per-world time
              this.clockManager.init(server, this); // Paper - per-world time
          }
-@@ -696,7 +_,7 @@
+@@ -694,7 +_,7 @@
          this.chunkSource.getGeneratorState().ensureStructuresGenerated();
          this.portalForcer = new PortalForcer(this);
          if (this.canHaveWeather()) {
@@ -27,7 +27,7 @@
          }
  
          this.raids = this.getDataStorage().computeIfAbsent(Raids.TYPE);
-@@ -787,7 +_,12 @@
+@@ -783,7 +_,12 @@
  
      @Override
      public ServerClockManager clockManager() {
@@ -41,7 +41,7 @@
      }
  
      @Override
-@@ -848,6 +_,27 @@
+@@ -844,6 +_,27 @@
          this.updateSkyBrightness();
          if (runs) {
              this.tickTime();
@@ -69,7 +69,7 @@
          }
  
          profiler.push("tickPending");
-@@ -1229,6 +_,10 @@
+@@ -1227,6 +_,10 @@
          if (this.canHaveWeather()) {
              WeatherData weatherData = this.getWeatherData();
              if (this.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
@@ -80,7 +80,7 @@
                  int clearWeatherTime = weatherData.getClearWeatherTime();
                  int thunderTime = weatherData.getThunderTime();
                  int rainTime = weatherData.getRainTime();
-@@ -1267,6 +_,7 @@
+@@ -1265,6 +_,7 @@
                  weatherData.setClearWeatherTime(clearWeatherTime);
                  weatherData.setThundering(thundering, org.bukkit.event.weather.ThunderChangeEvent.Cause.NATURAL); // Paper - Add cause to Weather/ThunderChangeEvents
                  weatherData.setRaining(raining, org.bukkit.event.weather.WeatherChangeEvent.Cause.NATURAL); // Paper - Add cause to Weather/ThunderChangeEvents
@@ -88,7 +88,7 @@
              }
  
              this.oThunderLevel = this.thunderLevel;
-@@ -1375,7 +_,17 @@
+@@ -1373,7 +_,17 @@
      private void tickBlock(final BlockPos pos, final Block type) {
          BlockState state = this.getBlockState(pos);
          if (state.is(type)) {
@@ -106,7 +106,7 @@
          }
          // Paper start - rewrite chunk system
          if ((++this.tickedBlocksOrFluids & 7L) != 0L) {
-@@ -1408,6 +_,11 @@
+@@ -1406,6 +_,11 @@
          ProfilerFiller profiler = Profiler.get();
          profiler.push(entity.typeHolder()::getRegisteredName);
          profiler.incrementCounter("tickNonPassenger");
@@ -118,7 +118,7 @@
          entity.commonTick();
          final boolean isActive = io.papermc.paper.entity.activation.ActivationRange.checkIfActive(entity); // Paper - EAR 2
          if (isActive) { // Paper - EAR 2
-@@ -1419,6 +_,11 @@
+@@ -1417,6 +_,11 @@
          for (Entity passenger : entity.getPassengers()) {
              this.tickPassenger(entity, passenger, isActive); // Paper - EAR 2
          }
@@ -130,7 +130,7 @@
          // Paper start - log detailed entity tick information
          } finally {
              if (currentlyTickingEntity.get() == entity) {
-@@ -1724,6 +_,21 @@
+@@ -1722,6 +_,21 @@
  
      @Override
      public void destroyBlockProgress(final int id, final BlockPos blockPos, final int progress) {
@@ -152,7 +152,7 @@
          // CraftBukkit start
          Player breakerPlayer = null;
          Entity entity = this.getEntity(id);
-@@ -1751,7 +_,7 @@
+@@ -1749,7 +_,7 @@
                          continue;
                      }
                      // CraftBukkit end
@@ -161,7 +161,7 @@
                  }
              }
          }
-@@ -2011,7 +_,7 @@
+@@ -2009,7 +_,7 @@
          Explosion.BlockInteraction blockInteraction = switch (interactionType) {
              case NONE -> Explosion.BlockInteraction.KEEP;
              case BLOCK -> this.getDestroyType(GameRules.BLOCK_EXPLOSION_DROP_DECAY);
@@ -170,7 +170,7 @@
                  ? this.getDestroyType(GameRules.MOB_EXPLOSION_DROP_DECAY)
                  : Explosion.BlockInteraction.KEEP;
              case TNT -> this.getDestroyType(GameRules.TNT_EXPLOSION_DROP_DECAY);
-@@ -2786,6 +_,44 @@
+@@ -2779,6 +_,44 @@
          return this.getEntities().getAll();
      }
  
@@ -215,7 +215,7 @@
      @Override
      public String toString() {
          return "ServerLevel[" + this.serverLevelData.getLevelName() + "]";
-@@ -2805,7 +_,12 @@
+@@ -2798,7 +_,12 @@
      }
  
      public WeatherData getWeatherData() {

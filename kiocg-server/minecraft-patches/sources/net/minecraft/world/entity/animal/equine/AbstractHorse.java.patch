@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
 +++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-@@ -467,6 +_,15 @@
+@@ -459,6 +_,15 @@
              }
          }
  
@@ -13,6 +13,6 @@
 +        }
 +        // KioCG end - raising animals
 +
-         if (this.getHealth() < this.getMaxHealth() && heal > 0.0F) {
-             this.heal(heal, org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.EATING); // CraftBukkit
+         if (this.canHealNaturally() && heal > 0.0F) {
+             this.healNaturally(heal, org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.EATING); // CraftBukkit
              itemUsed = true;

@@ -22,13 +22,13 @@
      private static boolean hopperPull(final Level level, final Hopper hopper, final Container container, ItemStack origItemStack, final int i) {
          ItemStack movedItem = origItemStack;
          final int originalItemCount = origItemStack.getCount();
--        final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
+-        final int movedItemCount = Math.min(level.paperConfig().hopper.amount, originalItemCount);
 +        // KioCG start - change container behavior
 +        final int movedItemCount;
 +        if (container instanceof net.minecraft.world.level.block.ComposterBlock.OutputContainer) {
 +            movedItemCount = originalItemCount;
 +        } else {
-+            movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
++            movedItemCount = Math.min(level.paperConfig().hopper.amount, originalItemCount);
 +        }
 +        // KioCG end - change container behavior
          movedItem.setCount(movedItemCount);

@@ -1,0 +1,56 @@
+--- a/net/minecraft/util/CommonColors.java
++++ b/net/minecraft/util/CommonColors.java
+@@ -37,4 +_,53 @@
+         -5231066,
+         -14869215
+     );
++
++    // KioCG start - more api
++    // 亮色版纯黑用 #010101（压暗后得到暗色版纯黑 #000000），用来区分颜色的明暗状态
++    public static final ColorCollection<Integer> TEXT_COLORS_BRIGHT = new ColorCollection<>(
++        16777215,
++        16738335,
++        16711935,
++        10141901,
++        16776960,
++        12582656,
++        16738740,
++        8421504,
++        13882323,
++        65535,
++        10494192,
++        255,
++        9127187,
++        65280,
++        16711680,
++        0x010101
++    );
++    public static final ColorCollection<Integer> TEXT_COLORS_DARK = TEXT_COLORS_BRIGHT.map(CommonColors::darkenColor);
++    private static final java.util.List<Integer> TEXT_COLORS_BRIGHT_LIST = TEXT_COLORS_BRIGHT.asList();
++    private static final java.util.List<Integer> TEXT_COLORS_DARK_LIST = TEXT_COLORS_DARK.asList();
++
++    private static int darkenColor(final int color) {
++        return ((int) (((color >> 16) & 0xFF) * 0.4F) << 16) | ((int) (((color >> 8) & 0xFF) * 0.4F) << 8) | (int) ((color & 0xFF) * 0.4F);
++    }
++
++    public static @org.jspecify.annotations.Nullable Integer brightenNameColor(final net.minecraft.network.chat.@org.jspecify.annotations.Nullable TextColor textColor) {
++        if (textColor == null) return null;
++        final int index = TEXT_COLORS_DARK_LIST.indexOf(textColor.getValue());
++        return index < 0 ? null : TEXT_COLORS_BRIGHT_LIST.get(index);
++    }
++
++    public static @org.jspecify.annotations.Nullable Integer darkenNameColor(final net.minecraft.network.chat.@org.jspecify.annotations.Nullable TextColor textColor) {
++        if (textColor == null) return null;
++        final int index = TEXT_COLORS_BRIGHT_LIST.indexOf(textColor.getValue());
++        return index < 0 ? null : TEXT_COLORS_DARK_LIST.get(index);
++    }
++
++    public static boolean isBrightNameColor(final net.minecraft.network.chat.@org.jspecify.annotations.Nullable TextColor textColor) {
++        return textColor != null && TEXT_COLORS_BRIGHT_LIST.contains(textColor.getValue());
++    }
++
++    public static boolean isDarkNameColor(final net.minecraft.network.chat.@org.jspecify.annotations.Nullable TextColor textColor) {
++        return textColor != null && TEXT_COLORS_DARK_LIST.contains(textColor.getValue());
++    }
++    // KioCG end - more api
+ }

@@ -1,15 +1,14 @@
 package com.kiocg.world.food;
 
-import net.minecraft.core.QuartPos;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -129,8 +128,8 @@ public class ThirstData {
     // 基准湿度=湿度-0.5
     // 口渴倍率=1+ABS(基准温度)*0.7+(基准温度+基准湿度)*0.3
     public void causeThirstDehydration(final ServerPlayer player, final float amount) {
-        Level level = player.level();
-        Biome biome = level.getNoiseBiome(QuartPos.fromBlock(player.getBlockX()), QuartPos.fromBlock(player.getBlockY()), QuartPos.fromBlock(player.getBlockZ())).value();
+        ServerLevel level = player.level();
+        Biome biome = level.getBiome(player.blockPosition()).value();
         float temperature = biome.getTemperature(player.blockPosition(), level.getSeaLevel()) - 0.5F;
         float humidity = biome.climateSettings.downfall() - 0.5F;
         float multiplier = 1.0F + Math.abs(temperature) * 0.7F + (temperature + humidity) * 0.3F;

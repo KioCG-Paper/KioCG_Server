@@ -1,6 +1,15 @@
 --- a/net/minecraft/world/entity/projectile/Projectile.java
 +++ b/net/minecraft/world/entity/projectile/Projectile.java
-@@ -519,7 +_,7 @@
+@@ -237,7 +_,7 @@
+             if (owner == null) {
+                 return worldGameMode != GameType.ADVENTURE;
+             } else {
+-                return owner instanceof Player player ? player.gameMode() != GameType.ADVENTURE : level.getGameRules().get(GameRules.MOB_GRIEFING);
++                return owner instanceof Player player ? player.gameMode() != GameType.ADVENTURE && level.getGameRules().get(GameRules.MOB_GRIEFING_KIOCG) : level.getGameRules().get(GameRules.MOB_GRIEFING_KIOCG); // KioCG - better mob griefing setting
+             }
+         }
+     }
+@@ -541,7 +_,7 @@
      @Override
      public boolean mayInteract(final ServerLevel level, final BlockPos pos) {
          Entity owner = this.getOwner();

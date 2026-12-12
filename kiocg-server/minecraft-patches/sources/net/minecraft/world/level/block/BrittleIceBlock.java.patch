@@ -1,0 +1,15 @@
+--- a/net/minecraft/world/level/block/BrittleIceBlock.java
++++ b/net/minecraft/world/level/block/BrittleIceBlock.java
+@@ -39,8 +_,10 @@
+             return false;
+         } else {
+             return entity instanceof Player player
+-                ? !level.getServer().isUnderSpawnProtection(level, pos, player)
+-                : level.getGameRules().get(GameRules.MOB_GRIEFING);
++                // KioCG start - better mob griefing setting
++                ? !level.getServer().isUnderSpawnProtection(level, pos, player) && level.getGameRules().get(GameRules.MOB_GRIEFING_KIOCG)
++                : level.getGameRules().get(GameRules.MOB_GRIEFING_KIOCG);
++            // KioCG end - better mob griefing setting
+         }
+     }
+ 

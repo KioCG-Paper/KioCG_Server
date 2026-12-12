@@ -1,0 +1,10 @@
+--- a/net/minecraft/world/level/levelgen/structure/templatesystem/RuleTestTypes.java
++++ b/net/minecraft/world/level/levelgen/structure/templatesystem/RuleTestTypes.java
+@@ -15,6 +_,7 @@
+         Registry.register(registry, "not", NotRuleTest.CODEC);
+         Registry.register(registry, "random_block_match", RandomBlockMatchTest.CODEC);
+         Registry.register(registry, "random_blockstate_match", RandomBlockStateMatchTest.CODEC);
++        Registry.register(registry, "kiocg:random_match", com.kiocg.world.level.levelgen.structure.templatesystem.RandomMatchTest.CODEC); // KioCG - random rule match
+         Registry.register(registry, "tag_match", TagMatchTest.CODEC);
+     }
+ }

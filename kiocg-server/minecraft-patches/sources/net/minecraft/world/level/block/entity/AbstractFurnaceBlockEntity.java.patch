@@ -148,10 +148,10 @@
  
 @@ -487,7 +_,7 @@
              level.recipeAccess().byKey(entry.getKey()).ifPresent(recipe -> {
-                 if (!(recipe.value() instanceof AbstractCookingRecipe)) return; // Paper - don't process non-cooking recipes
                  recipesToAward.add((RecipeHolder<?>)recipe);
--                createExperience(level, position, entry.getIntValue(), ((AbstractCookingRecipe)recipe.value()).experience(), blockPos, serverPlayer, itemStack, amount); // Paper - don't process non-cooking recipes
-+                createExperience(level, position, entry.getIntValue(), ((AbstractCookingRecipe)recipe.value()).experience() * 5, blockPos, serverPlayer, itemStack, amount); // Paper - don't process non-cooking recipes // KioCG - EXP is money: 烧炼经验提升为5倍
+                 if (recipe.value() instanceof AbstractCookingRecipe cookingRecipe) {
+-                    createExperience(level, position, entry.getIntValue(), cookingRecipe.experience(), blockPos, serverPlayer, itemStack, amount); // Paper - furnace events
++                    createExperience(level, position, entry.getIntValue(), cookingRecipe.experience() * 5, blockPos, serverPlayer, itemStack, amount); // Paper - furnace events // KioCG - EXP is money: 烧炼经验提升为5倍
+                 }
              });
          }
- 

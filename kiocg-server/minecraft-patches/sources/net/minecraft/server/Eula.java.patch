@@ -4,7 +4,7 @@
  
      public Eula(final Path file) {
          this.file = file;
--        this.agreed = SharedConstants.IS_RUNNING_IN_IDE || this.readFile();
+-        this.agreed = DevUtil.IS_RUNNING_IN_IDE || this.readFile();
 +        this.agreed = true; // KioCG - we accept eula
      }
  

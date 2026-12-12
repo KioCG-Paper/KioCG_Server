@@ -26,7 +26,7 @@
      @Override
 @@ -55,7 +_,7 @@
          } else if (this == Blocks.CAVE_VINES) {
-             modifier = level.spigotConfig.caveVinesModifier;
+             modifier = level.paperConfig().growthModifiers.caveVines;
          }
 -        if (state.getValue(AGE) < 25 && random.nextDouble() < ((modifier / 100.0) * this.growPerTickProbability)) { // Spigot - SPIGOT-7159: Better modifier resolution
 +        if (state.getValue(AGE) < MAX_AGE && random.nextDouble() < ((modifier / 100.0) * this.growPerTickProbability)) { // Spigot - SPIGOT-7159: Better modifier resolution // KioCG - shorter plants

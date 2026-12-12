@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/ReloadableServerResources.java
 +++ b/net/minecraft/server/ReloadableServerResources.java
-@@ -84,6 +_,10 @@
+@@ -91,6 +_,10 @@
          final Executor mainThreadExecutor
          , final io.papermc.paper.plugin.lifecycle.event.registrar.ReloadableRegistrarEvent.Cause cause // Paper - add registrar event cause
      ) {
@@ -11,7 +11,7 @@
          return ReloadableServerRegistries.reload(contextLayers, updatedContextTags, resourceManager, backgroundExecutor, cause) // Paper - tag lifecycle - add registrar event cause
              .thenCompose(
                  fullRegistries -> CompletableFuture.<List<DataComponentInitializers.PendingComponents<?>>>supplyAsync(
-@@ -124,5 +_,6 @@
+@@ -131,5 +_,6 @@
      public void updateComponentsAndStaticRegistryTags() {
          this.postponedTags.forEach(Registry.PendingTags::apply);
          this.newComponents.forEach(DataComponentInitializers.PendingComponents::apply);

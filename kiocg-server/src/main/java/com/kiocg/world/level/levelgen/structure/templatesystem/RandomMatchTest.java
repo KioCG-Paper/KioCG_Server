@@ -7,9 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
-import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 
-public class RandomMatchTest extends RuleTest {
+public class RandomMatchTest implements RuleTest {
     public static final MapCodec<RandomMatchTest> CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 RuleTest.CODEC.fieldOf("rule").forGetter(t -> t.rule),
@@ -31,7 +30,7 @@ public class RandomMatchTest extends RuleTest {
     }
 
     @Override
-    protected RuleTestType<?> getType() {
-        return RuleTestType.KIOCG_RANDOM_MATCH_TEST;
+    public MapCodec<RandomMatchTest> codec() {
+        return CODEC;
     }
 }

@@ -1,0 +1,55 @@
+--- a/net/minecraft/core/dispenser/BrushArmadilloDispenseBehavior.java
++++ b/net/minecraft/core/dispenser/BrushArmadilloDispenseBehavior.java
+@@ -21,13 +_,13 @@
+         ServerLevel level = source.level();
+         BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+ 
+-        for (Armadillo armadillo : level.getEntitiesOfClass(Armadillo.class, new AABB(pos), EntitySelector.ENTITY_STILL_ALIVE)) {
++        for (net.minecraft.world.entity.animal.Animal animal : level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, new AABB(pos), EntitySelector.ENTITY_STILL_ALIVE)) { // KioCG - raising animals
+             // Paper start - BlockDispenseEvent
+-            if (armadillo.probeBrushOffScute(null, dispensed)) {
++            if (probeBrushOffScute(animal, dispensed)) { // KioCG - raising animals
+                 org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, source.pos());
+                 org.bukkit.inventory.ItemStack craftItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(dispensed);
+ 
+-                org.bukkit.event.block.BlockDispenseEvent event = new org.bukkit.event.block.BlockDispenseArmorEvent(block, craftItem.clone(), armadillo.getBukkitEntity());
++                org.bukkit.event.block.BlockDispenseEvent event = new org.bukkit.event.block.BlockDispenseArmorEvent(block, craftItem.clone(), animal.getBukkitEntity()); // KioCG - raising animals
+                 level.getCraftServer().getPluginManager().callEvent(event);
+ 
+                 if (event.isCancelled()) return DispenseResult.stoppingFailure();
+@@ -37,7 +_,7 @@
+                     ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
+                     if (source.behaviourLookup().changedDispenseBehaviour(dispensed, eventStack)) return DispenseResult.redispense(eventStack);
+                 }
+-                armadillo.brushOffScute(null, dispensed); // Copy from if to actually affect entity.
++                brushOffScute(animal, dispensed); // Copy from if to actually affect entity. // KioCG - raising animals
+                 // Paper end - BlockDispenseEvent
+                 dispensed.hurtAndBreak(16, level, null, item -> {});
+                 return DispenseBehavior.DispenseResult.success(dispensed);
+@@ -46,6 +_,26 @@
+ 
+         return DispenseBehavior.DispenseResult.failure();
+     }
++
++    // KioCG start - raising animals
++    private static boolean probeBrushOffScute(final net.minecraft.world.entity.animal.Animal animal, final ItemStack dispensed) {
++        if (animal instanceof Armadillo armadillo) {
++            return armadillo.probeBrushOffScute(null, dispensed);
++        } else if (animal instanceof net.minecraft.world.entity.animal.turtle.Turtle turtle) {
++            // Turtle#brushOffScute only rejects babies; probe before firing the dispense event, like the armadillo path does
++            return !turtle.isBaby();
++        }
++        return false;
++    }
++
++    private static void brushOffScute(final net.minecraft.world.entity.animal.Animal animal, final ItemStack dispensed) {
++        if (animal instanceof Armadillo armadillo) {
++            armadillo.brushOffScute(null, dispensed);
++        } else if (animal instanceof net.minecraft.world.entity.animal.turtle.Turtle turtle) {
++            turtle.brushOffScute(null, dispensed);
++        }
++    }
++    // KioCG end - raising animals
+ 
+     @Override
+     public MapCodec<BrushArmadilloDispenseBehavior> codec() {

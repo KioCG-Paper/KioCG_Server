@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/chunk/PalettedContainer.java
 +++ b/net/minecraft/world/level/chunk/PalettedContainer.java
-@@ -274,7 +_,7 @@
+@@ -321,7 +_,7 @@
  
          try {
              // Paper start - Anti-Xray
@@ -9,7 +9,7 @@
              if (chunkPacketInfo != null) {
                  chunkPacketInfo.setPresetValues(chunkSectionIndex, this.presetValues);
              }
-@@ -449,7 +_,7 @@
+@@ -496,7 +_,7 @@
  
      @Override
      public int getSerializedSize() {

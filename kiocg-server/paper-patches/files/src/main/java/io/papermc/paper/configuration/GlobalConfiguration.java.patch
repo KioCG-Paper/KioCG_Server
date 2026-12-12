@@ -1,17 +1,36 @@
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -200,7 +_,7 @@
+@@ -78,7 +_,7 @@
+             new LinkedHashSet<>(List.of(DataComponents.CONTAINER, DataComponents.CHARGED_PROJECTILES, DataComponents.BUNDLE_CONTENTS)) // ordered, so the export is stable
+         );
+         config.commands.suggestPlayerNamesWhenNullTabCompletions = false;
+-        config.time.affectsAllWorlds = true;
++        // config.time.affectsAllWorlds = true; // KioCG - per world time config
+         config.itemValidation.bookSize.pageMax = IntOr.Disabled.DISABLED;
+         config.itemValidation.resolveSelectorsInBooks = true;
+         config.packetLimiter.allPackets = config.packetLimiter.allPackets.disabled();
+@@ -384,11 +_,13 @@
      public Time time;
  
      public class Time extends ConfigurationPart {
+-        @Comment("""
+-            Whether the worlds share a clock by dimension type or each runs independently. This for example affects the
+-            time command where it should act on all worlds or just the sender's current world. This also affects World
+-            time API.""")
 -        public boolean affectsAllWorlds = false;
-+        // public boolean affectsAllWorlds = false; // KioCG - per world time config
++        // KioCG start - per world time config
++        // @Comment("""
++        //     Whether the worlds share a clock by dimension type or each runs independently. This for example affects the
++        //     time command where it should act on all worlds or just the sender's current world. This also affects World
++        //     time API.""")
++        // public boolean affectsAllWorlds = false;
++        // KioCG end - per world time config
      }
  
-     public Scoreboards scoreboards;
-@@ -395,4 +_,40 @@
-     public class UpdateChecker extends ConfigurationPart {
-         public boolean enabled = true;
+     public Logging logging;
+@@ -838,4 +_,40 @@
+             });
+         }
      }
 +
 +    // KioCG start - kiocg config

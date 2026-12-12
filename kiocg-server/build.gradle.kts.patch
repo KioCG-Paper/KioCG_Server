@@ -23,9 +23,9 @@
 +
 +    activeFork = fork
 +
-     updatingMinecraft {
-         //oldPaperCommit = "e5fe71723e2ffde7cc9fafc085ac3bb73e63175e"
-     }
+     //updatingMinecraft {
+     //    oldPaperCommit = "26e0e6344fe7625e70cdf32b89e7aea11d6fb3b2"
+     //}
  }
  
 -paperCheckstyle {
@@ -35,11 +35,10 @@
  tasks.generateDevelopmentBundle {
      libraryRepositories.addAll(
          "https://repo.maven.apache.org/maven2/",
-@@ -91,7 +_,20 @@
-     }
+@@ -92,6 +_,17 @@
  }
  
--val log4jPlugins = sourceSets.create("log4jPlugins")
+ 
 +sourceSets {
 +    main {
 +        java { srcDir("../paper-server/src/main/java") }
@@ -51,13 +50,10 @@
 +    }
 +}
 +
-+val log4jPlugins = sourceSets.create("log4jPlugins") {
-+    java { srcDir("../paper-server/src/log4jPlugins/java") }
-+}
- configurations.named(log4jPlugins.compileClasspathConfigurationName) {
-     extendsFrom(configurations.compileClasspath.get())
- }
-@@ -114,7 +_,7 @@
+ configurations.consumable("runtimeConfiguration") {
+     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+     extendsFrom(configurations.getByName(sourceSets.main.get().runtimeElementsConfigurationName))
+@@ -109,7 +_,7 @@
  }
  
  dependencies {
@@ -66,7 +62,7 @@
      implementation(platform("ca.spottedleaf.leafpile:bom:1.3.3"))
      implementation("ca.spottedleaf.leafpile:common")
      implementation("ca.spottedleaf.leafpile:concurrentutil")
-@@ -179,14 +_,14 @@
+@@ -164,14 +_,14 @@
          val gitBranch = git.exec(providers, "rev-parse", "--abbrev-ref", "HEAD").get().trim()
          attributes(
              "Main-Class" to "org.bukkit.craftbukkit.Main",
@@ -86,7 +82,7 @@
              "Build-Number" to (build ?: ""),
              "Build-Time" to buildTime.toString(),
              "Git-Branch" to gitBranch,
-@@ -264,7 +_,7 @@
+@@ -226,7 +_,7 @@
      )
  }
  
@@ -95,7 +91,7 @@
  idea {
      module {
          generatedSourceDirs.add(generatedDir.toFile())
-@@ -294,6 +_,8 @@
+@@ -256,6 +_,8 @@
          vendor.set(JvmVendorSpec.JETBRAINS)
      })
      jvmArgs("-XX:+AllowEnhancedClassRedefinition", "--enable-native-access=ALL-UNNAMED")

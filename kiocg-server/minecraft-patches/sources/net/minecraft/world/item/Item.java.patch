@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/Item.java
 +++ b/net/minecraft/world/item/Item.java
-@@ -128,6 +_,7 @@
+@@ -130,6 +_,7 @@
      public static final int MAX_BAR_WIDTH = 13;
      protected static final int APPROXIMATELY_INFINITE_USE_DURATION = 72000;
      private final Holder.Reference<Item> builtInRegistryHolder = BuiltInRegistries.ITEM.createIntrusiveHolder(this);

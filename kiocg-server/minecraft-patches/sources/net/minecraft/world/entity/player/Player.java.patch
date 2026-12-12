@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -158,12 +_,16 @@
+@@ -165,12 +_,16 @@
      public final InventoryMenu inventoryMenu;
      public AbstractContainerMenu containerMenu;
      protected FoodData foodData = new FoodData();
@@ -18,7 +18,7 @@
      public int totalExperience = 0;
      public float experienceProgress = 0.0F;
      public int enchantmentSeed = 0;
-@@ -696,7 +_,7 @@
+@@ -715,7 +_,7 @@
          this.inventory.setSelectedSlot(input.getIntOr("SelectedItemSlot", 0));
          this.sleepCounter = input.getShortOr("SleepTimer", (short)0);
          this.experienceProgress = input.getFloatOr("XpP", 0.0F);
@@ -27,7 +27,7 @@
          this.totalExperience = input.getIntOr("XpTotal", 0);
          this.enchantmentSeed = input.getIntOr("XpSeed", 0);
          if (this.enchantmentSeed == 0) {
-@@ -705,6 +_,7 @@
+@@ -724,6 +_,7 @@
  
          this.setScore(input.getIntOr("Score", 0));
          this.foodData.readAdditionalSaveData(input);
@@ -35,7 +35,7 @@
          input.read("abilities", Abilities.Packed.CODEC).ifPresent(this.abilities::apply);
          this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkingSpeed());
          this.enderChestInventory.fromSlots(input.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC));
-@@ -724,6 +_,7 @@
+@@ -743,6 +_,7 @@
          output.putInt("XpSeed", this.enchantmentSeed);
          output.putInt("Score", this.getScore());
          this.foodData.addAdditionalSaveData(output);
@@ -43,13 +43,13 @@
          output.store("abilities", Abilities.Packed.CODEC, this.abilities.pack());
          this.enderChestInventory.storeAsSlots(output.list("EnderItems", ItemStackWithSlot.CODEC));
          this.lastDeathLocation.ifPresent(pos -> output.store("LastDeathLocation", GlobalPos.CODEC, pos));
-@@ -1677,6 +_,22 @@
+@@ -1709,6 +_,22 @@
  
      public void giveExperiencePoints(final int i) {
          this.increaseScore(i);
 +        // KioCG start - EXP is money
 +        if (this.getXpNeededForNextLevel() == 1) {
-+            this.totalExperience = Mth.clamp(this.totalExperience + i, 0, Integer.MAX_VALUE);
++            this.totalExperience = Math.clamp(this.totalExperience + i, 0, Integer.MAX_VALUE);
 +            // 跨越 10000 的整数倍时拆成两次授予: 第一次刚好落在整数倍上, 由 giveExperienceLevels 触发升级音效, 第二次给剩下的
 +            if (i > 0) {
 +                int toMilestone = 10000 - this.experienceLevel % 10000;
@@ -64,9 +64,9 @@
 +        }
 +        // KioCG end - EXP is money
          this.experienceProgress = this.experienceProgress + (float)i / this.getXpNeededForNextLevel();
-         this.totalExperience = Mth.clamp(this.totalExperience + i, 0, Integer.MAX_VALUE);
+         this.totalExperience = Math.clamp(this.totalExperience + i, 0, Integer.MAX_VALUE);
  
-@@ -1703,25 +_,39 @@
+@@ -1735,25 +_,39 @@
      }
  
      public void onEnchantmentPerformed(final ItemStack itemStack, final int enchantmentCost) {
@@ -107,7 +107,7 @@
              float vol = this.experienceLevel > 30 ? 1.0F : this.experienceLevel / 30.0F;
              Player.sendSoundEffect(this, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), vol * 0.75F, 1.0F); // Paper - send while respecting visibility
              this.lastLevelUpTime = this.tickCount;
-@@ -1729,6 +_,8 @@
+@@ -1761,6 +_,8 @@
      }
  
      public int getXpNeededForNextLevel() {
@@ -116,7 +116,7 @@
          if (this.experienceLevel >= 30) {
              return 112 + (this.experienceLevel - 30) * 9;
          } else { // Paper - diff on change; calculateTotalExperiencePoints
-@@ -1772,6 +_,12 @@
+@@ -1808,6 +_,12 @@
          return this.foodData;
      }
  
@@ -129,7 +129,7 @@
      public boolean canEat(final boolean canAlwaysEat) {
          return this.abilities.invulnerable || canAlwaysEat || this.foodData.needsFood();
      }
-@@ -1796,7 +_,7 @@
+@@ -1828,7 +_,7 @@
  
      @Override
      protected int getBaseExperienceReward(final ServerLevel level) {
@@ -138,7 +138,7 @@
      }
  
      @Override
-@@ -2240,6 +_,13 @@
+@@ -2281,6 +_,13 @@
      public boolean onClimbable() {
          return !this.abilities.flying && super.onClimbable();
      }
@@ -150,5 +150,5 @@
 +    }
 +    // KioCG end - chunk load
  
-     public String debugInfo() {
-         return MoreObjects.toStringHelper(this)
+     protected ToStringHelper debugInfoBuilder(final boolean includeLevelName) {
+         Vec3 position = this.position();

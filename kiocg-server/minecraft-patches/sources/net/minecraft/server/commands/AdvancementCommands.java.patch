@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/AdvancementCommands.java
 +++ b/net/minecraft/server/commands/AdvancementCommands.java
-@@ -240,6 +_,14 @@
+@@ -238,6 +_,14 @@
          CommandResponseTracker<ServerPlayer> tracker = CommandResponseTracker.create();
  
          for (ServerPlayer player : players) {
@@ -15,7 +15,7 @@
              tracker.track(player, action.perform(player, advancements, showAdvancements));
          }
  
-@@ -273,6 +_,14 @@
+@@ -272,6 +_,14 @@
          CommandResponseTracker<ServerPlayer> tracker = CommandResponseTracker.create();
  
          for (ServerPlayer player : players) {

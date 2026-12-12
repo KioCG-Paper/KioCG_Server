@@ -12,7 +12,7 @@
      private final Set<AdvancementHolder> progressChanged = new HashSet<>();
      private final Set<AdvancementNode> rootsToUpdate = new HashSet<>();
      private ServerPlayer player;
-@@ -86,6 +_,11 @@
+@@ -85,6 +_,11 @@
          this.clearTriggers();
          this.progress.clear();
          this.visible.clear();
@@ -24,7 +24,7 @@
          this.rootsToUpdate.clear();
          this.progressChanged.clear();
          this.isFirstPacket = true;
-@@ -100,6 +_,47 @@
+@@ -99,6 +_,47 @@
          }
      }
  
@@ -72,7 +72,7 @@
      private void checkForAutomaticTriggers(final ServerAdvancementManager manager) {
          for (AdvancementHolder holder : manager.getAllAdvancements()) {
              Advancement advancement = holder.value();
-@@ -124,7 +_,7 @@
+@@ -123,7 +_,7 @@
          }
  
          this.checkForAutomaticTriggers(manager);
@@ -81,7 +81,7 @@
      }
  
      public void save() {
-@@ -240,7 +_,9 @@
+@@ -239,7 +_,9 @@
          }
      }
  
@@ -92,7 +92,7 @@
          AdvancementProgress advancementProgress = this.getOrStartProgress(holder);
          if (!advancementProgress.isDone()) {
              for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
-@@ -249,7 +_,9 @@
+@@ -248,7 +_,9 @@
                      this.addListener(entry.getValue(), new PlayerAdvancements.TriggerInstanceKey(holder, entry.getKey()));
                  }
              }
@@ -102,7 +102,7 @@
      }
  
      private void unregisterListeners(final AdvancementHolder holder) {
-@@ -284,12 +_,17 @@
+@@ -283,12 +_,17 @@
              this.progressChanged.clear();
              if (!progress.isEmpty() || !added.isEmpty() || !removed.isEmpty()) {
                  List<ClientboundUpdateAdvancementsPacket.PositionedAdvancement> convertedAdded = added.stream()
@@ -121,7 +121,7 @@
          this.isFirstPacket = false;
      }
  
-@@ -321,27 +_,63 @@
+@@ -320,27 +_,63 @@
          this.progress.put(holder, progress);
      }
  
@@ -188,7 +188,7 @@
          this.getOrCreateTriggerMapForType(typeAndInstance.trigger()).put(criterion, typeAndInstance.triggerInstance());
      }
  
-@@ -350,6 +_,7 @@
+@@ -349,6 +_,7 @@
      }
  
      private <T extends CriterionTriggerInstance> void removeListener(final CriterionTrigger<T> type, final PlayerAdvancements.TriggerInstanceKey criterion) {

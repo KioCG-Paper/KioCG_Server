@@ -1,10 +1,10 @@
 --- a/net/minecraft/server/ServerAdvancementManager.java
 +++ b/net/minecraft/server/ServerAdvancementManager.java
-@@ -32,7 +_,7 @@
+@@ -33,7 +_,7 @@
              }
              // Spigot end
-             validate(registries, (Holder.Reference<Advancement>)advancement);
--            builder.put(advancement.key().identifier(), new AdvancementHolder(advancement.key().identifier(), advancement.value()));
+             validate((Holder.Reference<Advancement>)advancement);
+-            builder.put(advancement.key().identifier(), AdvancementHolder.wrap((Holder.Reference<Advancement>)advancement));
 +            builder.put(id, new AdvancementHolder(id, com.kiocg.core.i18n.AdvancementOverride.apply(id, advancement.value()))); // KioCG - bacap
          });
          this.advancements = builder.buildOrThrow();

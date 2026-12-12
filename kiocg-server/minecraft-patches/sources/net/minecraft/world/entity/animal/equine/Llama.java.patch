@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/equine/Llama.java
 +++ b/net/minecraft/world/entity/animal/equine/Llama.java
-@@ -196,6 +_,15 @@
+@@ -194,6 +_,15 @@
              }
          }
  
@@ -13,6 +13,6 @@
 +        }
 +        // KioCG end - raising animals
 +
-         if (this.getHealth() < this.getMaxHealth() && heal > 0.0F) {
-             this.heal(heal, org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.EATING); // Paper - Add missing regain reason
+         if (this.canHealNaturally() && heal > 0.0F) {
+             this.healNaturally(heal, org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.EATING); // Paper - Add missing regain reason
              itemUsed = true;

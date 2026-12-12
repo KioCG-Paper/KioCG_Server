@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/ticks/LevelTicks.java
 +++ b/net/minecraft/world/ticks/LevelTicks.java
-@@ -78,6 +_,21 @@
+@@ -79,6 +_,21 @@
          }
      }
  

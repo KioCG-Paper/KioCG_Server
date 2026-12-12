@@ -4,8 +4,8 @@
                                      c -> enchant(c.getSource(), EntityArgument.getEntities(c, "targets"), ResourceArgument.getEnchantment(c, "enchantment"), 1)
                                  )
                                  .then(
--                                    Commands.argument("level", IntegerArgumentType.integer(0))
-+                                    Commands.argument("level", IntegerArgumentType.integer(0, Enchantment.MAX_LEVEL)) // KioCG - allow unsafe enchant
+-                                    Commands.argument("level", IntegerArgument.integer(0))
++                                    Commands.argument("level", IntegerArgument.integer(0, Enchantment.MAX_LEVEL)) // KioCG - allow unsafe enchant
                                          .executes(
                                              c -> enchant(
                                                  c.getSource(),
