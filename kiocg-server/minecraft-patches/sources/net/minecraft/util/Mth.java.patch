@@ -1,0 +1,24 @@
+--- a/net/minecraft/util/Mth.java
++++ b/net/minecraft/util/Mth.java
+@@ -796,6 +_,21 @@
+         return fraction.getNumerator() * factor / fraction.getDenominator();
+     }
+ 
++    // KioCG start - more api
++    // 小数部分按概率随机取整
++    public static int stochasticRound(final RandomSource random, final float value) {
++        int floored = Mth.floor(value);
++        float fraction = value - floored;
++        return fraction > 0.0F && random.nextFloat() < fraction ? floored + 1 : floored;
++    }
++
++    public static int stochasticRound(final RandomSource random, final double value) {
++        int floored = Mth.floor(value);
++        double fraction = value - floored;
++        return fraction > 0.0F && random.nextDouble() < fraction ? floored + 1 : floored;
++    }
++    // KioCG end - more api
++
+     static {
+         for (int ind = 0; ind < 257; ind++) {
+             double v = ind / 256.0;

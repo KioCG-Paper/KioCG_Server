@@ -1,0 +1,20 @@
+--- a/net/minecraft/world/item/enchantment/EnchantmentHelper.java
++++ b/net/minecraft/world/item/enchantment/EnchantmentHelper.java
+@@ -107,7 +_,7 @@
+     public static int processBlockExperience(final ServerLevel serverLevel, final ItemStack itemStack, final int amount) {
+         MutableFloat modifiedAmount = new MutableFloat(amount);
+         runIterationOnItem(itemStack, (enchantment, level) -> enchantment.value().modifyBlockExperience(serverLevel, level, itemStack, modifiedAmount));
+-        return modifiedAmount.intValue();
++        return Mth.stochasticRound(serverLevel.getRandom(), modifiedAmount.floatValue()); // KioCG - more enchantments
+     }
+ 
+     public static int processMobExperience(final ServerLevel serverLevel, final @Nullable Entity killer, final Entity killed, final int amount) {
+@@ -117,7 +_,7 @@
+                 livingKiller,
+                 (enchantment, level, item) -> enchantment.value().modifyMobExperience(serverLevel, level, item.itemStack(), killed, modifiedAmount)
+             );
+-            return modifiedAmount.intValue();
++            return Mth.stochasticRound(serverLevel.getRandom(), modifiedAmount.floatValue()); // KioCG - more enchantments
+         } else {
+             return amount;
+         }

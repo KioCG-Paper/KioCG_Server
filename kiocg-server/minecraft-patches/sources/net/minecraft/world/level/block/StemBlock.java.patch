@@ -39,7 +39,7 @@
                              level.setBlockAndUpdate(pos, stem.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction));
 +
 +                            // KioCG start - large fruit
-+                            double chance = random.nextDouble();
++                            float chance = random.nextFloat();
 +                            if (chance < level.paperConfig().kiocg.agriculture.growFruitLargeChance) {
 +                                if (!this.growLarge(level, relative, random, direction, fruit.get().defaultBlockState())) {
 +                                    this.growMedium(level, relative, random, direction, fruit.get().defaultBlockState());

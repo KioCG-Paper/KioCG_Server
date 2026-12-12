@@ -11,8 +11,8 @@
           "type": "minecraft:multiply",
           "factor": {
             "type": "minecraft:linear",
-            "base": 2.0,
-            "per_level_above_first": 1.0
+            "base": 1.5,
+            "per_level_above_first": 0.5
           }
         }
       }
@@ -23,8 +23,8 @@
           "type": "minecraft:multiply",
           "factor": {
             "type": "minecraft:linear",
-            "base": 2.0,
-            "per_level_above_first": 1.0
+            "base": 1.5,
+            "per_level_above_first": 0.5
           }
         }
       }
@@ -35,7 +35,7 @@
     "base": 75,
     "per_level_above_first": 25
   },
-  "max_level": 1,
+  "max_level": 3,
   "min_cost": {
     "base": 25,
     "per_level_above_first": 25
