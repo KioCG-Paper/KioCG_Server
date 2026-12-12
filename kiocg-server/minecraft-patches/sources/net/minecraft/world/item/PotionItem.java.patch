@@ -31,7 +31,7 @@
 +                        return InteractionResult.PASS;
 +                    }
 +                    // Paper end
-+                    level.playSound(null, farmlandPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
++                    level.playSound(null, farmlandPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS);
 +                    player.setItemInHand(context.getHand(), ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
 +                    if (!level.isClientSide()) {
 +                        ServerLevel serverLevel = (ServerLevel) level;
@@ -51,7 +51,7 @@
 +                        }
 +                    }
 +
-+                    level.playSound(null, farmlandPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
++                    level.playSound(null, farmlandPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS);
 +                    level.gameEvent(null, GameEvent.FLUID_PLACE, farmlandPos);
 +                    if (org.bukkit.craftbukkit.event.CraftEventFactory.handleMoistureChangeEvent(level, farmlandPos, farmland.setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, 7), net.minecraft.world.level.block.Block.UPDATE_CLIENTS)) { // CraftBukkit
 +                        farmland = level.getBlockState(farmlandPos);

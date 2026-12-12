@@ -14,7 +14,7 @@
  public class Items {
      public static final Item AIR = registerItem(BlockItemIds.AIR.item(), AirItem::new, new Item.Properties().useBlockDescriptionPrefix());
      public static final Item STONE = registerBlock(BlockItemIds.STONE, Blocks.STONE);
-@@ -3098,4 +_,37 @@
+@@ -3098,4 +_,38 @@
  
          return Registry.register(BuiltInRegistries.ITEM, id, item);
      }
@@ -36,6 +36,7 @@
 +        BROWN_EGG.overrideComponents(DataComponentPatch.builder().set(DataComponents.FOOD, Foods.EGG).set(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).build());
 +        BROWN_MUSHROOM.overrideComponents(DataComponentPatch.builder().set(DataComponents.FOOD, Foods.MUSHROOM).set(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).build());
 +        RED_MUSHROOM.overrideComponents(DataComponentPatch.builder().set(DataComponents.FOOD, Foods.MUSHROOM).set(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).build());
++        SHELF_MUSHROOM.overrideComponents(DataComponentPatch.builder().set(DataComponents.FOOD, Foods.MUSHROOM).set(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).build());
 +        CRIMSON_FUNGUS.overrideComponents(DataComponentPatch.builder().set(DataComponents.FOOD, Foods.MUSHROOM).set(DataComponents.CONSUMABLE, Consumables.POISONOUS_MUSHROOM).build());
 +        WARPED_FUNGUS.overrideComponents(DataComponentPatch.builder().set(DataComponents.FOOD, Foods.MUSHROOM).set(DataComponents.CONSUMABLE, Consumables.POISONOUS_MUSHROOM).build());
 +        SLIME_BALL.overrideComponents(DataComponentPatch.builder().set(DataComponents.CONSUMABLE, Consumables.SLIME_BALL).build());
