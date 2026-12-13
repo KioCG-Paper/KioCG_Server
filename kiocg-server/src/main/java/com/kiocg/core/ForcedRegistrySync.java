@@ -42,12 +42,12 @@ public final class ForcedRegistrySync {
      * 需要强制下发的单个注册表条目。
      */
     private static final Set<ResourceKey<?>> FORCED_ENTRIES = Set.of(
-            // mending（电荷修补）：vanilla 核心包里的 enchantment/mending.json
-            Enchantments.MENDING,
-            // overworld: 洞穴黑暗相关的 ambient_light_color / block_light_tint / night_vision_color
-            BuiltinDimensionTypes.OVERWORLD,
-            // the_nether: coordinate_scale = 1.0（下界与主世界 1:1）、height = 128
-            BuiltinDimensionTypes.NETHER
+        // mending（电荷修补）：vanilla 核心包里的 enchantment/mending.json
+        Enchantments.MENDING,
+        // overworld: 洞穴黑暗相关的 ambient_light_color / block_light_tint / night_vision_color
+        BuiltinDimensionTypes.OVERWORLD,
+        // the_nether: coordinate_scale = 1.0（下界与主世界 1:1）、height = 128
+        BuiltinDimensionTypes.NETHER
     );
 
     /**

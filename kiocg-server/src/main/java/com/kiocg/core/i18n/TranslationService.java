@@ -23,8 +23,8 @@ public final class TranslationService {
     private static final String OVERRIDE_PATH = DIRECTORY_NAME + '/' + OVERRIDE_FILE;
     private static final String RESOURCE_ROOT = "/configurations/";
     private static final Comparator<Path> FILE_ORDER = Comparator
-            .comparing(TranslationService::isOverrideFile)
-            .thenComparing(path -> path.getFileName().toString());
+        .comparing(TranslationService::isOverrideFile)
+        .thenComparing(path -> path.getFileName().toString());
     private static volatile Map<String, String> translations = Map.of();
 
     private TranslationService() {
@@ -42,9 +42,9 @@ public final class TranslationService {
         List<Path> files;
         try (Stream<Path> entries = Files.list(directory)) {
             files = entries.filter(Files::isRegularFile)
-                    .filter(TranslationService::isTranslationFile)
-                    .sorted(FILE_ORDER)
-                    .toList();
+                .filter(TranslationService::isTranslationFile)
+                .sorted(FILE_ORDER)
+                .toList();
         } catch (IOException exception) {
             LOGGER.warn("Failed to list translation directory", exception);
             LOGGER.info("Keeping previously loaded {} translations", translations.size());

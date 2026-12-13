@@ -44,10 +44,10 @@ public class TPSBarTask extends BossBarTask {
         bossbar.progress(getBossBarProgress((float) serverPlayer.getNearbyChunkLoad(), (float) serverPlayer.level().paperConfig().kiocg.chunkLoad.mediumPhase));
         bossbar.color(getBossBarColor(serverPlayer));
         bossbar.name(MiniMessage.miniMessage().deserialize(GlobalConfiguration.get().kiocg.tpsBar.title,
-                Placeholder.component("loadpct", getChunkLoadColor(serverPlayer, true)),
-                Placeholder.component("tps", getTPSColor()),
-                Placeholder.component("mspt", getMSPTColor()),
-                Placeholder.component("ping", getPingColor(player.getPing()))
+            Placeholder.component("loadpct", getChunkLoadColor(serverPlayer, true)),
+            Placeholder.component("tps", getTPSColor()),
+            Placeholder.component("mspt", getMSPTColor()),
+            Placeholder.component("ping", getPingColor(player.getPing()))
         ));
     }
 

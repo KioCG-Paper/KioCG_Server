@@ -1,0 +1,104 @@
+--- a/net/minecraft/server/level/ServerEntity.java
++++ b/net/minecraft/server/level/ServerEntity.java
+@@ -428,7 +_,15 @@
+         Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket(this);
+         broadcast.accept(packet);
+         if (this.trackedDataValues != null) {
+-            broadcast.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), this.trackedDataValues));
++            // KioCG start - hide entity health
++            List<SynchedEntityData.DataValue<?>> packedDataValues = new ArrayList<>(this.trackedDataValues);
++            if (com.kiocg.server.level.EntityHealthHiding.isHidingApplicable(this.entity) && !com.kiocg.server.level.EntityHealthHiding.isVisibleTo(player, this.entity)) {
++                com.kiocg.server.level.EntityHealthHiding.filterEntityData(packedDataValues);
++            }
++            if (!packedDataValues.isEmpty()) {
++                broadcast.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), packedDataValues));
++            }
++            // KioCG end - hide entity health
+         }
+ 
+         if (this.entity instanceof LivingEntity livingEntity) {
+@@ -439,7 +_,14 @@
+                     ((ServerPlayer) this.entity).getBukkitEntity().injectScaledMaxHealth(attributes, false);
+                 }
+                 // CraftBukkit end
+-                broadcast.accept(new ClientboundUpdateAttributesPacket(this.entity.getId(), attributes));
++                // KioCG start - hide entity health
++                if (!com.kiocg.server.level.EntityHealthHiding.isVisibleTo(player, this.entity)) {
++                    com.kiocg.server.level.EntityHealthHiding.filterAttributes(attributes);
++                }
++                if (!attributes.isEmpty()) {
++                    broadcast.accept(new ClientboundUpdateAttributesPacket(this.entity.getId(), attributes));
++                }
++                // KioCG end - hide entity health
+             }
+         }
+ 
+@@ -497,6 +_,21 @@
+         List<SynchedEntityData.DataValue<?>> packedValues = entityData.packDirty();
+         if (packedValues != null) {
+             this.trackedDataValues = entityData.getNonDefaultValues();
++            // KioCG start - hide entity health
++            if (com.kiocg.server.level.EntityHealthHiding.isHidingApplicable(this.entity)) {
++                java.util.function.Supplier<Packet<?>> fullPacket = com.google.common.base.Suppliers.memoize(
++                    () -> new ClientboundSetEntityDataPacket(this.entity.getId(), packedValues)
++                );
++                List<SynchedEntityData.DataValue<?>> hiddenValues = new ArrayList<>(packedValues);
++                java.util.function.Supplier<@Nullable Packet<?>> hiddenPacket = com.google.common.base.Suppliers.memoize(
++                    () -> {
++                        com.kiocg.server.level.EntityHealthHiding.filterEntityData(hiddenValues);
++                        return hiddenValues.isEmpty() ? null : new ClientboundSetEntityDataPacket(this.entity.getId(), hiddenValues);
++                    }
++                );
++                this.sendEntityData(fullPacket, hiddenPacket);
++            } else
++                // KioCG end - hide entity health
+             this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), packedValues));
+         }
+ 
+@@ -508,12 +_,46 @@
+                     serverPlayer.getBukkitEntity().injectScaledMaxHealth(attributes, false);
+                 }
+                 // CraftBukkit end
++                // KioCG start - hide entity health
++                if (true) {
++                    java.util.function.Supplier<Packet<?>> fullPacket = com.google.common.base.Suppliers.memoize(
++                        () -> new ClientboundUpdateAttributesPacket(this.entity.getId(), attributes)
++                    );
++                    List<AttributeInstance> hiddenAttributes = new ArrayList<>(attributes);
++                    java.util.function.Supplier<@Nullable Packet<?>> hiddenPacket = com.google.common.base.Suppliers.memoize(
++                        () -> {
++                            com.kiocg.server.level.EntityHealthHiding.filterAttributes(hiddenAttributes);
++                            return hiddenAttributes.isEmpty() ? null : new ClientboundUpdateAttributesPacket(this.entity.getId(), hiddenAttributes);
++                        }
++                    );
++                    this.sendEntityData(fullPacket, hiddenPacket);
++                } else
++                    // KioCG end - hide entity health
+                 this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundUpdateAttributesPacket(this.entity.getId(), attributes));
+             }
+ 
+             attributes.clear();
+         }
+     }
++
++    // KioCG start - hide entity health
++    private void sendEntityData(final java.util.function.Supplier<Packet<?>> fullPacket, final java.util.function.Supplier<@Nullable Packet<?>> hiddenPacket) {
++        for (net.minecraft.server.network.ServerPlayerConnection connection : this.trackedPlayers) {
++            if (com.kiocg.server.level.EntityHealthHiding.isVisibleTo(connection.getPlayer(), this.entity)) {
++                connection.send(fullPacket.get());
++            } else {
++                Packet<?> packet = hiddenPacket.get();
++                if (packet != null) {
++                    connection.send(packet);
++                }
++            }
++        }
++
++        if (this.entity instanceof ServerPlayer self) {
++            self.connection.send(fullPacket.get());
++        }
++    }
++    // KioCG end - hide entity health
+ 
+     public interface Synchronizer {
+         void sendToTrackingPlayers(Packet<? super ClientGamePacketListener> packet);

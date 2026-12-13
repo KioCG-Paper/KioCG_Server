@@ -20,12 +20,12 @@ import java.util.Collections;
 public class ChunkLoadCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("chunkload")
-                .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.chunkload"))
-                .executes(context -> execute(context.getSource(), Collections.singleton(context.getSource().getPlayerOrException())))
-                .then(Commands.argument("targets", EntityArgument.players())
-                        .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.chunkload.other"))
-                        .executes(context -> execute(context.getSource(), EntityArgument.getPlayers(context, "targets")))
-                )
+            .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.chunkload"))
+            .executes(context -> execute(context.getSource(), Collections.singleton(context.getSource().getPlayerOrException())))
+            .then(Commands.argument("targets", EntityArgument.players())
+                .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.chunkload.other"))
+                .executes(context -> execute(context.getSource(), EntityArgument.getPlayers(context, "targets")))
+            )
         );
     }
 
@@ -34,10 +34,10 @@ public class ChunkLoadCommand {
             LevelChunk chunk = player.level().getChunkIfLoaded(player.blockPosition());
             long chunkLoad = chunk != null ? chunk.getChunkLoad().getAverage() : 0L;
             Component component = MiniMessage.miniMessage().deserialize("<green>[<aqua>豆渣子<green>] <gold>玩家 <target> 的模拟区域负载: <totalload>(<totalloadpct>%), 所处区块负载: <chunkload>",
-                    Placeholder.parsed("target", player.getGameProfile().name()),
-                    Placeholder.component("totalload", Component.text(player.getNearbyChunkLoad(), NamedTextColor.WHITE)),
-                    Placeholder.component("totalloadpct", TPSBarTask.instance().getChunkLoadColor(player, true)),
-                    Placeholder.component("chunkload", Component.text(chunkLoad, NamedTextColor.WHITE)));
+                Placeholder.parsed("target", player.getGameProfile().name()),
+                Placeholder.component("totalload", Component.text(player.getNearbyChunkLoad(), NamedTextColor.WHITE)),
+                Placeholder.component("totalloadpct", TPSBarTask.instance().getChunkLoadColor(player, true)),
+                Placeholder.component("chunkload", Component.text(chunkLoad, NamedTextColor.WHITE)));
             sender.sendSuccess(() -> PaperAdventure.asVanilla(component), false);
         }
         return targets.size();

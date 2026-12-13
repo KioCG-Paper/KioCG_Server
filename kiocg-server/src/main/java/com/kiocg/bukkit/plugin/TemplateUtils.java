@@ -169,12 +169,12 @@ public final class TemplateUtils {
     private static void setCommonTemplateMeta(final ItemStack itemStack, final String displayName, final String baseName, final String materialName, final int materialCount, final String modelData) {
         itemStack.setData(DataComponentTypes.ITEM_NAME, Component.text(displayName + "升级"));
         itemStack.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(
-                Component.text("锻造模板", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
-                Component.empty(),
-                Component.text("可应用于：", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
-                Component.text(" " + baseName, NamedTextColor.BLUE).decoration(TextDecoration.ITALIC, false),
-                Component.text("所需原材料：", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
-                Component.text(" " + materialName + "x" + materialCount, NamedTextColor.BLUE).decoration(TextDecoration.ITALIC, false))));
+            Component.text("锻造模板", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
+            Component.empty(),
+            Component.text("可应用于：", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
+            Component.text(" " + baseName, NamedTextColor.BLUE).decoration(TextDecoration.ITALIC, false),
+            Component.text("所需原材料：", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
+            Component.text(" " + materialName + "x" + materialCount, NamedTextColor.BLUE).decoration(TextDecoration.ITALIC, false))));
         itemStack.setData(DataComponentTypes.RARITY, ItemRarity.UNCOMMON);
         itemStack.setData(DataComponentTypes.ITEM_MODEL, NamespacedKey.minecraft("netherite_upgrade_smithing_template"));
         itemStack.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addStrings(List.of("UpgradeSmithingTemplate", modelData)));

@@ -82,13 +82,13 @@ public class Veinchain {
                     if (visited.add(neighborLong)) {
                         BlockState neighborState = level.getBlockStateIfLoadedAndInBounds(mutable);
                         if (neighborState != null && neighborState.is(TAG_ORES)
-                                && (!neighborState.requiresCorrectToolForDrops() || heldItem.isCorrectToolForDrops(neighborState))) {
+                            && (!neighborState.requiresCorrectToolForDrops() || heldItem.isCorrectToolForDrops(neighborState))) {
                             BlockPos blockPos = mutable.immutable();
                             // 每个方块都要单独走保护检查；destroyBlock 内部还会触发 BlockBreakEvent，
                             // 被保护/事件取消时不再扩散到它后面的矿脉
                             if (level.mayInteract(player, blockPos)
-                                    && !player.blockActionRestricted(level, blockPos, player.gameMode.getGameModeForPlayer())
-                                    && player.gameMode.destroyBlock(blockPos, false)) {
+                                && !player.blockActionRestricted(level, blockPos, player.gameMode.getGameModeForPlayer())
+                                && player.gameMode.destroyBlock(blockPos, false)) {
                                 sendDestroyParticles(player, blockPos, neighborState);
                                 blockDestroyed = true;
                                 if (nextDistance < maxDistance) {

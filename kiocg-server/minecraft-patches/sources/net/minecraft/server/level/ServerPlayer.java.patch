@@ -405,6 +405,26 @@
  
              for (MobEffectInstance effect : oldPlayer.getActiveEffects()) {
                  // this.addEffect(new MobEffectInstance(effect)); // CraftBukkit
+@@ -2929,6 +_,7 @@
+             this.connection.teleport(new PositionMoveRotation(this.position(), Vec3.ZERO, 0.0F, 0.0F), Relative.ROTATION);
+             if (entityToRide instanceof LivingEntity livingEntity) {
+                 this.server.getPlayerList().sendActiveEffects(livingEntity, this.connection);
++                com.kiocg.server.level.EntityHealthHiding.syncVehicleHealth(this, livingEntity, false); // KioCG - hide entity health
+             }
+ 
+             this.connection.send(new ClientboundSetPassengersPacket(entityToRide));
+@@ -2946,6 +_,11 @@
+             for (MobEffectInstance effect : livingEntity.getActiveEffects()) {
+                 this.connection.send(new ClientboundRemoveMobEffectPacket(oldVehicle.getId(), effect.getEffect()));
+             }
++            // KioCG start - hide entity health
++            if (this.getVehicle() != oldVehicle) { // VehicleExitEvent / EntityDismountEvent 可能取消下骑，此时还骑在上面
++                com.kiocg.server.level.EntityHealthHiding.syncVehicleHealth(this, livingEntity, true);
++            }
++            // KioCG end - hide entity health
+         }
+ 
+         if (oldVehicle != null) {
 @@ -3223,6 +_,7 @@
          this.setRemainingFireTicks(0);
          this.fallDistance = 0;

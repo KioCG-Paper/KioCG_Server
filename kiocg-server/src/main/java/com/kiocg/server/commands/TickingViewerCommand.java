@@ -71,12 +71,12 @@ public final class TickingViewerCommand {
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ticking")
-                .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ticking"))
-                .executes(context -> execute(context.getSource(), Collections.singleton(context.getSource().getPlayerOrException())))
-                .then(Commands.argument("targets", EntityArgument.players())
-                        .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ticking.other"))
-                        .executes(context -> execute(context.getSource(), EntityArgument.getPlayers(context, "targets")))
-                )
+            .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ticking"))
+            .executes(context -> execute(context.getSource(), Collections.singleton(context.getSource().getPlayerOrException())))
+            .then(Commands.argument("targets", EntityArgument.players())
+                .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ticking.other"))
+                .executes(context -> execute(context.getSource(), EntityArgument.getPlayers(context, "targets")))
+            )
         );
     }
 
@@ -93,8 +93,8 @@ public final class TickingViewerCommand {
                 enabled = false;
             }
             final Component component = MiniMessage.miniMessage().deserialize("<green>[<aqua>豆渣子<green>] <gold>已<onoff>玩家 <target> 的方块实体刻监测.",
-                    Placeholder.parsed("target", player.getGameProfile().name()),
-                    Placeholder.parsed("onoff", enabled ? "<green>开启</green>" : "<red>关闭</red>"));
+                Placeholder.parsed("target", player.getGameProfile().name()),
+                Placeholder.parsed("onoff", enabled ? "<green>开启</green>" : "<red>关闭</red>"));
             sender.sendSuccess(() -> PaperAdventure.asVanilla(component), false);
         }
         return targets.size();
@@ -278,7 +278,7 @@ public final class TickingViewerCommand {
 
     private static boolean isNear(final ServerPlayer observer, final ServerLevel level, final BlockPos pos) {
         return observer.level() == level
-                && observer.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= VIEW_DISTANCE_SQR;
+            && observer.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= VIEW_DISTANCE_SQR;
     }
 
     private static FakeDisplay spawn(final ServerPlayer observer, final TickingState ticking) {
@@ -286,14 +286,14 @@ public final class TickingViewerCommand {
         final UUID uuid = UUID.randomUUID();
         final BlockPos pos = ticking.pos;
         send(observer, new ClientboundAddEntityPacket(
-                entityId,
-                uuid,
-                pos.getX(), pos.getY(), pos.getZ(),
-                0.0F, 0.0F,
-                EntityTypes.BLOCK_DISPLAY,
-                0,
-                Vec3.ZERO,
-                0.0
+            entityId,
+            uuid,
+            pos.getX(), pos.getY(), pos.getZ(),
+            0.0F, 0.0F,
+            EntityTypes.BLOCK_DISPLAY,
+            0,
+            Vec3.ZERO,
+            0.0
         ));
         send(observer, new ClientboundSetEntityDataPacket(entityId, ticking.metadata()));
         return new FakeDisplay(entityId);
@@ -319,10 +319,10 @@ public final class TickingViewerCommand {
         template.setBrightnessOverride(Brightness.FULL_BRIGHT);
         // 稍微放大一点，避免和真实方块表面 z-fighting
         template.setTransformation(new Transformation(
-                new Vector3f(-0.005F, -0.005F, -0.005F),
-                new Quaternionf(),
-                new Vector3f(1.01F, 1.01F, 1.01F),
-                new Quaternionf()));
+            new Vector3f(-0.005F, -0.005F, -0.005F),
+            new Quaternionf(),
+            new Vector3f(1.01F, 1.01F, 1.01F),
+            new Quaternionf()));
         final List<SynchedEntityData.DataValue<?>> fullData = template.getEntityData().getNonDefaultValues();
         return new DisplayData(fullData, blockStateData);
     }

@@ -13,6 +13,33 @@
      // Paper end - optimise entity tracker
  
      public Entity(final EntityType<?> type, final Level level) {
+@@ -692,7 +_,12 @@
+         if (this.isRemoved()) return; // Paper - Don't send entity data for removed entities
+         List<SynchedEntityData.DataValue<?>> values = this.entityData.packAll(); // Paper - Update EVERYTHING not just not default
+ 
+-        if (to.getBukkitEntity().canSee(this.getBukkitEntity())) { // Paper
++        // KioCG start - hide entity health
++        if (com.kiocg.server.level.EntityHealthHiding.isHidingApplicable(this) && !com.kiocg.server.level.EntityHealthHiding.isVisibleTo(to, this)) {
++            com.kiocg.server.level.EntityHealthHiding.filterEntityData(values);
++        }
++        if (!values.isEmpty() && to.getBukkitEntity().canSee(this.getBukkitEntity())) { // Paper
++            // KioCG end - hide entity health
+             to.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(this.getId(), values));
+         }
+     }
+@@ -726,6 +_,12 @@
+             values.add(item.value());
+         }
+ 
++        // KioCG start - hide entity health
++        if (com.kiocg.server.level.EntityHealthHiding.isHidingApplicable(this) && !com.kiocg.server.level.EntityHealthHiding.isVisibleTo(to, this)) {
++            com.kiocg.server.level.EntityHealthHiding.filterEntityData(values);
++        }
++        if (!values.isEmpty())
++            // KioCG end - hide entity health
+         to.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(this.id, values));
+     }
+     // Paper end
 @@ -862,6 +_,7 @@
          // Paper start - entity despawn time limit
          if (this.despawnTime >= 0 && this.totalEntityAge >= this.despawnTime) {
