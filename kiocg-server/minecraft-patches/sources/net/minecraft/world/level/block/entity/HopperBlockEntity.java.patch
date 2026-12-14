@@ -34,3 +34,39 @@
          movedItem.setCount(movedItemCount);
  
          if (!skipPullModeEventFire) {
+@@ -517,9 +_,11 @@
+ 
+             return false;
+         } else {
+-            boolean isBlocked = hopper.isGridAligned()
+-                && blockState.isCollisionShapeFullBlock(level, blockPos)
+-                && !blockState.is(BlockTags.DOES_NOT_BLOCK_HOPPERS);
++            // KioCG start - optimize block entity: item search hopper
++            boolean isBlocked = hopper.isGridAligned();
++            // && blockState.isCollisionShapeFullBlock(level, blockPos)
++            // && !blockState.is(BlockTags.DOES_NOT_BLOCK_HOPPERS);
++            // KioCG end - optimize block entity: item search hopper
+             if (!isBlocked) {
+                 for (ItemEntity entity : getItemsAtAndAbove(level, hopper)) {
+                     if (addItem(hopper, entity)) {
+@@ -790,11 +_,19 @@
+         this.items = items;
+     }
+ 
++    private int lastSuckTick = 0; // KioCG - optimize block entity: item search hopper
+     public static void entityInside(final Level level, final BlockPos pos, final BlockState blockState, final Entity entity, final HopperBlockEntity hopper) {
++        if (hopper.lastSuckTick == net.minecraft.server.MinecraftServer.currentTick || !blockState.getValue(HopperBlock.ENABLED)) return; // KioCG - optimize block entity: item search hopper
++
+         if (entity instanceof ItemEntity itemEntity
+             && !itemEntity.getItem().isEmpty()
+             && entity.getBoundingBox().move(-pos.getX(), -pos.getY(), -pos.getZ()).intersects(hopper.getSuckAabb())) {
+-            tryMoveItems(level, pos, blockState, hopper, () -> addItem(hopper, itemEntity));
++            // KioCG start - optimize block entity: item search hopper
++            // tryMoveItems(level, pos, blockState, hopper, () -> addItem(hopper, itemEntity));
++            if (hopper.inventoryFull() || addItem(hopper, itemEntity)) {
++                hopper.lastSuckTick = net.minecraft.server.MinecraftServer.currentTick;
++            }
++            // KioCG end - optimize block entity: item search hopper
+         }
+     }
+ 

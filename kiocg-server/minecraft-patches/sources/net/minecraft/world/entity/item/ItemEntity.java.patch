@@ -16,6 +16,46 @@
  
          if (!this.level().isClientSide() && this.age >= this.despawnRate) {// Paper - Alternative item-despawn-rate
              // CraftBukkit start - fire ItemDespawnEvent
+@@ -172,6 +_,11 @@
+                 }
+             }
+ 
++            // KioCG start - optimize block entity: item search hopper // 提取变量
++            BlockPos blockPosBelowThatAffectsMyMovement = null;
++            net.minecraft.world.level.block.state.BlockState belowState = null;
++            // KioCG end - optimize block entity: item search hopper // 提取变量
++
+             if (this.onGround() && !(this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-5F) && (this.tickCount + this.getId()) % 4 != 0) { // Paper - Diff on change; ActivationRange immunity
+                 this.applyEffectsFromBlocksForLastMovements();
+             } else {
+@@ -184,7 +_,11 @@
+                     groundFriction = 1F;
+                 } else if (this.onGround()) {
+                 // Paper end - Friction API
+-                    groundFriction *= this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();
++                    // KioCG start - optimize block entity: item search hopper // 提取变量
++                    blockPosBelowThatAffectsMyMovement = this.getBlockPosBelowThatAffectsMyMovement();
++                    belowState = this.level().getBlockState(blockPosBelowThatAffectsMyMovement);
++                    groundFriction *= belowState.getBlock().getFriction();
++                    // KioCG end - optimize block entity: item search hopper // 提取变量
+                 }
+ 
+                 this.setDeltaMovement(this.getDeltaMovement().multiply(groundFriction, airDrag, groundFriction));
+@@ -196,6 +_,14 @@
+                 }
+             }
+ 
++            // KioCG start - optimize block entity: item search hopper
++            if (blockPosBelowThatAffectsMyMovement == null) {
++                blockPosBelowThatAffectsMyMovement = this.getBlockPosBelowThatAffectsMyMovement();
++                belowState = this.level().getBlockState(blockPosBelowThatAffectsMyMovement);
++            }
++            belowState.itemOnTop(this.level(), blockPosBelowThatAffectsMyMovement, this);
++            // KioCG end - optimize block entity: item search hopper
++
+             boolean moved = Mth.floor(this.xo) != Mth.floor(this.getX())
+                 || Mth.floor(this.yo) != Mth.floor(this.getY())
+                 || Mth.floor(this.zo) != Mth.floor(this.getZ());
 @@ -207,6 +_,7 @@
              if (this.age != -32768) {
                  this.age++;

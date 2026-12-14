@@ -22,6 +22,38 @@
              Block block = state.getBlock();
              if (block.dropFromExplosion(explosion)) {
                  BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+@@ -397,6 +_,16 @@
+     ) {
+     }
+ 
++    // KioCG start - optimize block entity: item search hopper
++    protected void itemOnTop(
++        final BlockState state,
++        final Level level,
++        final BlockPos pos,
++        final Entity entity
++    ) {
++    }
++    // KioCG end - optimize block entity: item search hopper
++
+     protected FellFromLocation getFellFromLocation(final BlockState state, final Level level, final BlockPos pos, final LivingEntity mob) {
+         return FellFromLocation.OTHER_CLIMBABLE;
+     }
+@@ -981,6 +_,14 @@
+             this.getBlock().entityInside(this.asState(), level, pos, entity, effectApplier, isPrecise);
+         }
+ 
++        // KioCG start - optimize block entity: item search hopper
++        public void itemOnTop(
++            final Level level, final BlockPos pos, final Entity entity
++        ) {
++            this.getBlock().itemOnTop(this.asState(), level, pos, entity);
++        }
++        // KioCG end - optimize block entity: item search hopper
++
+         public FellFromLocation getFellFromLocation(final Level level, final BlockPos pos, final LivingEntity mob) {
+             return this.getBlock().getFellFromLocation(this.asState(), level, pos, mob);
+         }
 @@ -993,7 +_,7 @@
          }
  

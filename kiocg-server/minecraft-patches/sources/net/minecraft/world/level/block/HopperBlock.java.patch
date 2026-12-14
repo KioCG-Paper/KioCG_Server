@@ -1,0 +1,24 @@
+--- a/net/minecraft/world/level/block/HopperBlock.java
++++ b/net/minecraft/world/level/block/HopperBlock.java
+@@ -166,6 +_,21 @@
+         }
+     }
+ 
++    // KioCG start - optimize block entity: item search hopper
++    @Override
++    protected void itemOnTop(
++        final BlockState state,
++        final Level level,
++        final BlockPos pos,
++        final Entity entity
++    ) {
++        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopperBlockEntity) {
++            if (level.getBlockEntity(pos.above()) instanceof net.minecraft.world.Container) return; // 漏斗上方是容器时不吸取物品
++            HopperBlockEntity.entityInside(level, pos, state, entity, hopperBlockEntity);
++        }
++    }
++    // KioCG end - optimize block entity: item search hopper
++
+     @Override
+     protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
+         return false;
