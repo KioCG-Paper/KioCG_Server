@@ -1,5 +1,29 @@
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -38,6 +_,7 @@
+     public int cooldownTime = -1;
+     private long tickedGameTime;
+     private Direction facing;
++    private Direction facingReal; // KioCG - optimize block entity: hopper push to hopper
+ 
+     // CraftBukkit start - add fields and methods
+     public List<org.bukkit.entity.HumanEntity> transaction = new java.util.ArrayList<>();
+@@ -76,6 +_,7 @@
+     public HopperBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+         super(BlockEntityTypes.HOPPER, worldPosition, blockState);
+         this.facing = blockState.getValue(HopperBlock.FACING);
++        this.facingReal = this.facing; // KioCG - optimize block entity: hopper push to hopper
+     }
+ 
+     @Override
+@@ -121,6 +_,7 @@
+     public void setBlockState(final BlockState blockState) {
+         super.setBlockState(blockState);
+         this.facing = blockState.getValue(HopperBlock.FACING);
++        this.facingReal = this.facing; // KioCG - optimize block entity: hopper push to hopper
+     }
+ 
+     @Override
 @@ -169,7 +_,7 @@
  
              empty = false;
@@ -34,6 +58,40 @@
          movedItem.setCount(movedItemCount);
  
          if (!skipPullModeEventFire) {
+@@ -410,6 +_,25 @@
+     // Paper end - Perf: Optimize Hoppers
+ 
+     private static boolean ejectItems(final Level level, final BlockPos blockPos, final HopperBlockEntity self) {
++        // KioCG start - optimize block entity: hopper push to hopper
++        boolean success = false;
++        BlockState belowState = level.getBlockState(blockPos.below());
++        if (belowState.is(net.minecraft.world.level.block.Blocks.HOPPER) && belowState.getValue(HopperBlock.ENABLED)) {
++            try {
++                self.facing = Direction.DOWN;
++                if (ejectItems0(level, blockPos, self)) {
++                    success = true;
++                }
++            } finally {
++                self.facing = self.facingReal;
++            }
++        }
++
++        return ejectItems0(level, blockPos, self) || success;
++    }
++
++    private static boolean ejectItems0(final Level level, final BlockPos blockPos, final HopperBlockEntity self) {
++        // KioCG end - optimize block entity: hopper push to hopper
+         Container container = getAttachedContainer(level, blockPos, self);
+         if (container == null) {
+             return false;
+@@ -502,6 +_,7 @@
+     public static boolean suckInItems(final Level level, final Hopper hopper) {
+         BlockPos blockPos = BlockPos.containing(hopper.getLevelX(), hopper.getLevelY() + 1.0, hopper.getLevelZ());
+         BlockState blockState = level.getBlockState(blockPos);
++        if (blockState.is(net.minecraft.world.level.block.Blocks.HOPPER) && blockState.getValue(HopperBlock.ENABLED) && hopper.isGridAligned()) return false; // KioCG - optimize block entity: hopper push to hopper
+         Container container = getSourceContainer(level, hopper, blockPos, blockState);
+         if (container != null) {
+             Direction direction = Direction.DOWN;
 @@ -517,9 +_,11 @@
  
              return false;
