@@ -19,7 +19,7 @@
 +    }
 +
 +    public boolean hasTicker() {
-+        if (this.level == null) {
++        if (!this.real || this.level == null) {
 +            return false;
 +        }
 +        final net.minecraft.world.level.chunk.LevelChunk chunk = this.level.getChunkIfLoaded(this.getBlockPos());
@@ -29,7 +29,7 @@
 +    public void updateTicker() {
 +        // 已移除的 BE 不能再挂 ticker：其 wrapper 会被 tickBlockEntities 当成已移除清出 blockEntityTickers，
 +        // 但是却留在 tickersInLevel 里，之后同坐标放置的 BE 命中这个旧 wrapper 后永远拿不回 tick
-+        if (this.level == null || this.isRemoved()) {
++        if (!this.real || this.level == null || this.isRemoved()) {
 +            return;
 +        }
 +        final net.minecraft.world.level.chunk.LevelChunk chunk = this.level.getChunkIfLoaded(this.getBlockPos());
@@ -37,7 +37,7 @@
 +    }
 +
 +    public void removeTicker() {
-+        if (this.level == null) {
++        if (!this.real || this.level == null) {
 +            return;
 +        }
 +        final net.minecraft.world.level.chunk.LevelChunk chunk = this.level.getChunkIfLoaded(this.getBlockPos());

@@ -25,3 +25,59 @@
          // CraftBukkit start - tree generation
          if (this.captureTreeGeneration) {
              // Paper start - Protect Bedrock and End Portal/Frames from being destroyed
+@@ -1489,6 +_,17 @@
+         (this.tickingBlockEntities ? this.pendingBlockEntityTickers : this.blockEntityTickers).add(ticker);
+     }
+ 
++    // KioCG start - optimize block entity
++    public boolean isPendingBlockEntityTicker(final BlockPos pos) {
++        for (TickingBlockEntity pendingBlockEntityTicker : this.pendingBlockEntityTickers) {
++            if (pendingBlockEntityTicker.getPos().equals(pos)) {
++                return true;
++            }
++        }
++        return false;
++    }
++    // KioCG end - optimize block entity
++
+     public void tickBlockEntities() {
+         this.tickingBlockEntities = true;
+         if (!this.pendingBlockEntityTickers.isEmpty()) {
+@@ -2072,6 +_,14 @@
+             BlockPos relativePos = pos.relative(direction);
+             if (this.hasChunkAt(relativePos)) {
+                 BlockState state = this.getBlockState(relativePos);
++                // KioCG start - optimize block entity
++                if (state.is(Blocks.HOPPER)) {
++                    if (state.getValue(net.minecraft.world.level.block.HopperBlock.FACING) == direction.getOpposite()
++                        && this.getBlockEntity(relativePos) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
++                        hopper.ensureTicker();
++                    }
++                } else
++                    // KioCG end - optimize block entity
+                 if (state.is(Blocks.COMPARATOR)) {
+                     this.neighborChanged(state, relativePos, changedBlock, null, false);
+                 } else if (state.isRedstoneConductor(this, relativePos)) {
+@@ -2083,6 +_,22 @@
+                 }
+             }
+         }
++
++        // KioCG start - optimize block entity
++        BlockState sourceState = this.getBlockState(pos);
++        boolean sourceIsEnabledHopper = sourceState.is(Blocks.HOPPER) && sourceState.getValue(net.minecraft.world.level.block.HopperBlock.ENABLED);
++        for (Direction direction : Direction.Plane.VERTICAL) {
++            BlockPos relativePos = pos.relative(direction);
++            if (this.hasChunkAt(relativePos)) {
++                BlockState state = this.getBlockState(relativePos);
++                if (state.is(Blocks.HOPPER)
++                    && (direction == Direction.DOWN ? !sourceIsEnabledHopper : sourceIsEnabledHopper || state.getValue(net.minecraft.world.level.block.HopperBlock.FACING) == Direction.DOWN)
++                    && this.getBlockEntity(relativePos) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
++                    hopper.ensureTicker();
++                }
++            }
++        }
++        // KioCG end - optimize block entity
+     }
+ 
+     @Override

@@ -8,6 +8,36 @@
      // CraftBukkit start
      public boolean mustNotSave;
      public boolean needsDecoration;
+@@ -418,21 +_,24 @@
+             state.onPlace(this.level, pos, oldState, movedByPiston);
+         }
+ 
+-        if (state.hasBlockEntity() && section.getBlockState(localX, localY, localZ).is(newBlock)) {
++        // KioCG start - optimize block entity: onPlace 可能修改自身方块状态（如漏斗的 ENABLED），BE 需同步 onPlace 后的实际状态
++        BlockState postOnPlaceState;
++        if (state.hasBlockEntity() && (postOnPlaceState = section.getBlockState(localX, localY, localZ)).is(newBlock)) {
++            // KioCG end - optimize block entity: onPlace 可能修改自身方块状态（如漏斗的 ENABLED），BE 需同步 onPlace 后的实际状态
+             BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
+-            if (blockEntity != null && !blockEntity.isValidBlockState(state)) {
+-                LOGGER.warn("Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity.typeHolder().getRegisteredName(), state);
++            if (blockEntity != null && !blockEntity.isValidBlockState(postOnPlaceState)) { // KioCG - optimize block entity
++                LOGGER.warn("Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity.typeHolder().getRegisteredName(), postOnPlaceState); // KioCG - optimize block entity
+                 this.removeBlockEntity(pos);
+                 blockEntity = null;
+             }
+ 
+             if (blockEntity == null) {
+-                blockEntity = ((EntityBlock)newBlock).newBlockEntity(pos, state);
++                blockEntity = ((EntityBlock)newBlock).newBlockEntity(pos, postOnPlaceState); // KioCG - optimize block entity
+                 if (blockEntity != null) {
+                     this.addAndRegisterBlockEntity(blockEntity);
+                 }
+             } else {
+-                blockEntity.setBlockState(state);
++                blockEntity.setBlockState(postOnPlaceState); // KioCG - optimize block entity
+                 this.updateBlockEntityTicker(blockEntity);
+             }
+         }
 @@ -889,10 +_,20 @@
          }
      }

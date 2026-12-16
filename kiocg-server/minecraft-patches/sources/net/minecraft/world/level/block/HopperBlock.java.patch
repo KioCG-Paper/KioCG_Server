@@ -1,9 +1,59 @@
 --- a/net/minecraft/world/level/block/HopperBlock.java
 +++ b/net/minecraft/world/level/block/HopperBlock.java
-@@ -166,6 +_,21 @@
-         }
+@@ -112,14 +_,46 @@
+         final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+     ) {
+         this.checkPoweredState(level, pos, state);
++        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopper && hopper.stateData.relevantNeighborChanged(level, pos, state)) hopper.updateTicker(); // KioCG - optimize block entity
      }
  
+     private void checkPoweredState(final Level level, final BlockPos pos, final BlockState state) {
+         boolean shouldBeOn = !level.hasNeighborSignal(pos);
+         if (shouldBeOn != state.getValue(ENABLED)) {
+             level.setBlock(pos, state.setValue(ENABLED, shouldBeOn), Block.UPDATE_CLIENTS);
+-        }
+-    }
++            // KioCG start - optimize block entity: 需要刷新垂直漏斗的状态
++            for (Direction direction : Direction.Plane.VERTICAL) {
++                BlockPos relativePos = pos.relative(direction);
++                BlockState relativeState = level.getBlockState(relativePos);
++                if (relativeState.is(Blocks.HOPPER) && level.getBlockEntity(relativePos) instanceof HopperBlockEntity hopper) {
++                    if (hopper.stateData.relevantNeighborChanged(level, relativePos, relativeState)) hopper.updateTicker();
++                }
++            }
++            // KioCG end - optimize block entity: 需要刷新垂直漏斗的状态
++        }
++    }
++
++    // KioCG start - optimize block entity
++    @Override
++    protected BlockState updateShape(
++        final BlockState state,
++        final net.minecraft.world.level.LevelReader level,
++        final net.minecraft.world.level.ScheduledTickAccess ticks,
++        final BlockPos pos,
++        final Direction directionToNeighbour,
++        final BlockPos neighbourPos,
++        final BlockState neighbourState,
++        final net.minecraft.util.RandomSource random
++    ) {
++        if ((directionToNeighbour == Direction.UP || directionToNeighbour == Direction.DOWN || directionToNeighbour == state.getValue(FACING))
++            && level instanceof ServerLevel serverLevel
++            && serverLevel.getBlockEntity(pos) instanceof HopperBlockEntity hopper) {
++            if (hopper.stateData.relevantNeighborChanged(serverLevel, pos, state)) hopper.updateTicker();
++        }
++
++        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
++    }
++    // KioCG end - optimize block entity
+ 
+     @Override
+     protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+@@ -165,6 +_,20 @@
+             HopperBlockEntity.entityInside(level, pos, state, entity, hopperBlockEntity);
+         }
+     }
++
 +    // KioCG start - optimize block entity: item search hopper
 +    @Override
 +    protected void itemOnTop(
@@ -12,13 +62,11 @@
 +        final BlockPos pos,
 +        final Entity entity
 +    ) {
-+        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopperBlockEntity) {
-+            if (level.getBlockEntity(pos.above()) instanceof net.minecraft.world.Container) return; // 漏斗上方是容器时不吸取物品
++        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopperBlockEntity && hopperBlockEntity.stateData.canPickupItems) { // KioCG - optimize block entity
 +            HopperBlockEntity.entityInside(level, pos, state, entity, hopperBlockEntity);
 +        }
 +    }
 +    // KioCG end - optimize block entity: item search hopper
-+
+ 
      @Override
      protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
-         return false;
