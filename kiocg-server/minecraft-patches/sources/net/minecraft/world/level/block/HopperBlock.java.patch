@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/HopperBlock.java
 +++ b/net/minecraft/world/level/block/HopperBlock.java
-@@ -112,14 +_,46 @@
+@@ -112,6 +_,7 @@
          final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
      ) {
          this.checkPoweredState(level, pos, state);
@@ -8,23 +8,10 @@
      }
  
      private void checkPoweredState(final Level level, final BlockPos pos, final BlockState state) {
-         boolean shouldBeOn = !level.hasNeighborSignal(pos);
-         if (shouldBeOn != state.getValue(ENABLED)) {
-             level.setBlock(pos, state.setValue(ENABLED, shouldBeOn), Block.UPDATE_CLIENTS);
--        }
--    }
-+            // KioCG start - optimize block entity: 需要刷新垂直漏斗的状态
-+            for (Direction direction : Direction.Plane.VERTICAL) {
-+                BlockPos relativePos = pos.relative(direction);
-+                BlockState relativeState = level.getBlockState(relativePos);
-+                if (relativeState.is(Blocks.HOPPER) && level.getBlockEntity(relativePos) instanceof HopperBlockEntity hopper) {
-+                    if (hopper.stateData.relevantNeighborChanged(level, relativePos, relativeState)) hopper.updateTicker();
-+                }
-+            }
-+            // KioCG end - optimize block entity: 需要刷新垂直漏斗的状态
-+        }
-+    }
-+
+@@ -121,6 +_,28 @@
+         }
+     }
+ 
 +    // KioCG start - optimize block entity
 +    @Override
 +    protected BlockState updateShape(
@@ -37,7 +24,7 @@
 +        final BlockState neighbourState,
 +        final net.minecraft.util.RandomSource random
 +    ) {
-+        if ((directionToNeighbour == Direction.UP || directionToNeighbour == Direction.DOWN || directionToNeighbour == state.getValue(FACING))
++        if ((directionToNeighbour == Direction.UP || directionToNeighbour == state.getValue(FACING))
 +            && level instanceof ServerLevel serverLevel
 +            && serverLevel.getBlockEntity(pos) instanceof HopperBlockEntity hopper) {
 +            if (hopper.stateData.relevantNeighborChanged(serverLevel, pos, state)) hopper.updateTicker();
@@ -46,9 +33,10 @@
 +        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
 +    }
 +    // KioCG end - optimize block entity
- 
++
      @Override
      protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+         Containers.updateNeighboursAfterDestroy(state, level, pos);
 @@ -165,6 +_,20 @@
              HopperBlockEntity.entityInside(level, pos, state, entity, hopperBlockEntity);
          }

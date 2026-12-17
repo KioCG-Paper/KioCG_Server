@@ -1,22 +1,13 @@
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-@@ -38,6 +_,8 @@
+@@ -38,6 +_,7 @@
      public int cooldownTime = -1;
      private long tickedGameTime;
      private Direction facing;
-+    private Direction facingReal; // KioCG - optimize block entity: hopper push to hopper
 +    public com.kiocg.world.level.block.entity.hopper.StateData stateData = new com.kiocg.world.level.block.entity.hopper.StateData(); // KioCG - optimize block entity
  
      // CraftBukkit start - add fields and methods
      public List<org.bukkit.entity.HumanEntity> transaction = new java.util.ArrayList<>();
-@@ -76,6 +_,7 @@
-     public HopperBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-         super(BlockEntityTypes.HOPPER, worldPosition, blockState);
-         this.facing = blockState.getValue(HopperBlock.FACING);
-+        this.facingReal = this.facing; // KioCG - optimize block entity: hopper push to hopper
-     }
- 
-     @Override
 @@ -107,7 +_,11 @@
      @Override
      public ItemStack removeItem(final int slot, final int count) {
@@ -30,7 +21,7 @@
      }
  
      @Override
-@@ -115,12 +_,15 @@
+@@ -115,12 +_,14 @@
          this.unpackLootTable(null);
          this.getItems().set(slot, itemStack);
          itemStack.limitSize(this.getMaxStackSize(itemStack));
@@ -41,12 +32,11 @@
      public void setBlockState(final BlockState blockState) {
          super.setBlockState(blockState);
          this.facing = blockState.getValue(HopperBlock.FACING);
-+        this.facingReal = this.facing; // KioCG - optimize block entity: hopper push to hopper
 +        if (this.level != null) this.stateData.relevantNeighborChanged(this.level, this.worldPosition, blockState); // KioCG - optimize block entity
      }
  
      @Override
-@@ -142,6 +_,28 @@
+@@ -142,6 +_,27 @@
          }
      }
  
@@ -61,8 +51,7 @@
 +        final int fullState = getFullState(this);
 +        if (this.stateData.keepTickingWhenNotFull && fullState != HOPPER_IS_FULL) return true;
 +        if (this.stateData.keepTickingWhenNotEmpty && fullState != HOPPER_EMPTY) return true;
-+        return this.stateData.canSuckInItems && fullState != HOPPER_IS_FULL
-+            || (this.stateData.canEjectItems || this.stateData.canEjectItemsToBelowHopper) && fullState != HOPPER_EMPTY;
++        return this.stateData.canSuckInItems && fullState != HOPPER_IS_FULL || this.stateData.canEjectItems && fullState != HOPPER_EMPTY;
 +    }
 +
 +    @Override
@@ -89,7 +78,7 @@
              final int fullState = getFullState(entity); // Paper - Perf: Optimize Hoppers
              if (fullState != HOPPER_EMPTY) { // Paper - Perf: Optimize Hoppers
 -                changed = ejectItems(level, pos, entity);
-+                changed = (entity.stateData.canEjectItemsToBelowHopper && ejectItemsToBelowHopper(level, pos, entity)) | (entity.stateData.canEjectItems && ejectItems(level, pos, entity)); // KioCG - optimize block entity
++                changed = entity.stateData.canEjectItems && ejectItems(level, pos, entity); // KioCG - optimize block entity
              }
  
              if (changed || fullState != HOPPER_IS_FULL) { // Paper - Perf: Optimize Hoppers
@@ -166,7 +155,7 @@
              }
          }
  
-@@ -410,6 +_,16 @@
+@@ -410,6 +_,13 @@
      // Paper end - Perf: Optimize Hoppers
  
      private static boolean ejectItems(final Level level, final BlockPos blockPos, final HopperBlockEntity self) {
@@ -175,32 +164,11 @@
 +            // TODO - 这里执行掉落物品
 +            return true;
 +        }
-+        return ejectItems0(level, blockPos, self);
-+    }
-+
-+    private static boolean ejectItems0(final Level level, final BlockPos blockPos, final HopperBlockEntity self) {
 +        // KioCG end - optimize block entity
++
          Container container = getAttachedContainer(level, blockPos, self);
          if (container == null) {
              return false;
-@@ -423,6 +_,17 @@
-         return hopperPush(level, container, direction, self); // Paper - Perf: Optimize Hoppers
-     }
- 
-+    // KioCG start - optimize block entity: hopper push to hopper
-+    private static boolean ejectItemsToBelowHopper(final Level level, final BlockPos blockPos, final HopperBlockEntity self) {
-+        try {
-+            self.facing = Direction.DOWN;
-+            return ejectItems0(level, blockPos, self);
-+        } finally {
-+            self.facing = self.facingReal;
-+        }
-+    }
-+    // KioCG end - optimize block entity: hopper push to hopper
-+
-     // Paper start - Add PrepareHopperTransferEvent
-     private static long callPrepareTransferEvent(final Level level, final Container source, final Container destination, final boolean didSourceInitiate) {
-         if (io.papermc.paper.event.inventory.PrepareHopperTransferEvent.getHandlerList().getRegisteredListeners().length == 0 || level.paperConfig().hopper.disableMoveEvent || source.isEmpty()) {
 @@ -513,13 +_,21 @@
                  if (tryTakeInItemFromSlot(hopper, container, slot, direction, level)) { // Spigot
                      return true;

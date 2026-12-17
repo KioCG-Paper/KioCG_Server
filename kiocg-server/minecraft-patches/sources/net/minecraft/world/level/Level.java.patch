@@ -58,20 +58,18 @@
                  if (state.is(Blocks.COMPARATOR)) {
                      this.neighborChanged(state, relativePos, changedBlock, null, false);
                  } else if (state.isRedstoneConductor(this, relativePos)) {
-@@ -2083,6 +_,22 @@
+@@ -2083,6 +_,20 @@
                  }
              }
          }
 +
 +        // KioCG start - optimize block entity
-+        BlockState sourceState = this.getBlockState(pos);
-+        boolean sourceIsEnabledHopper = sourceState.is(Blocks.HOPPER) && sourceState.getValue(net.minecraft.world.level.block.HopperBlock.ENABLED);
 +        for (Direction direction : Direction.Plane.VERTICAL) {
 +            BlockPos relativePos = pos.relative(direction);
 +            if (this.hasChunkAt(relativePos)) {
 +                BlockState state = this.getBlockState(relativePos);
 +                if (state.is(Blocks.HOPPER)
-+                    && (direction == Direction.DOWN ? !sourceIsEnabledHopper : sourceIsEnabledHopper || state.getValue(net.minecraft.world.level.block.HopperBlock.FACING) == Direction.DOWN)
++                    && (direction == Direction.DOWN || state.getValue(net.minecraft.world.level.block.HopperBlock.FACING) == Direction.DOWN)
 +                    && this.getBlockEntity(relativePos) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
 +                    hopper.ensureTicker();
 +                }

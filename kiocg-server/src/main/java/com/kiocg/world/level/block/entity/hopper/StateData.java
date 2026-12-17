@@ -14,12 +14,10 @@ public final class StateData {
 
     private boolean pending = true;
     private BlockState aboveState = AIR;
-    private BlockState belowState = AIR;
     private BlockState facingState = AIR;
 
     public boolean canSuckInItems = false;
     public boolean canEjectItems = false;
-    public boolean canEjectItemsToBelowHopper = false; // hopper push to hopper
     public boolean canPickupItems = false;
     public boolean doDropItems = false; // TODO 未完成，漏斗内的物品变成掉落物掉落出来
 
@@ -37,23 +35,19 @@ public final class StateData {
 
     private boolean refresh(final Level level, final BlockPos pos, final BlockState state, final boolean force) {
         final BlockPos abovePos = pos.above();
-        final BlockPos belowPos = pos.below();
         final BlockPos facingPos = pos.relative(state.getValue(HopperBlock.FACING));
         final BlockState aboveState = level.getBlockState(abovePos);
-        final BlockState belowState = level.getBlockState(belowPos);
         final BlockState facingState = level.getBlockState(facingPos); // 当前未判断 hopper.canLoadChunks
-        if (!force && this.aboveState == aboveState && this.belowState == belowState && this.facingState == facingState) {
+        if (!force && this.aboveState == aboveState && this.facingState == facingState) {
             return false;
         }
 
         this.pending = false;
         this.aboveState = aboveState;
-        this.belowState = belowState;
         this.facingState = facingState;
 
         boolean canSuck = false;
         boolean canEject = false;
-        boolean canEjectToBelowHopper = false;
         boolean canPickup = false;
         boolean doDrop = false;
 
@@ -63,19 +57,11 @@ public final class StateData {
         if (aboveRails) {
             canSuck = true;
             canPickup = true;
-        } else if (aboveState.is(Blocks.HOPPER)) {
-            // hopper push to hopper
-            canSuck = !aboveState.getValue(HopperBlock.ENABLED);
         } else if (isContainer(level, abovePos, aboveState)) {
             canSuck = true;
         } else if (!(aboveState.isCollisionShapeFullBlock(level, abovePos) && !aboveState.is(BlockTags.DOES_NOT_BLOCK_HOPPERS))) {
             // canSuck = true; // item search hopper
             canPickup = true;
-        }
-
-        if (belowState.is(Blocks.HOPPER) && belowState.getValue(HopperBlock.ENABLED)) {
-            // hopper push to hopper
-            canEjectToBelowHopper = true;
         }
 
         if (facingRails || isContainer(level, facingPos, facingState)) {
@@ -87,7 +73,6 @@ public final class StateData {
 
         this.canSuckInItems = canSuck;
         this.canEjectItems = canEject;
-        this.canEjectItemsToBelowHopper = canEjectToBelowHopper;
         this.canPickupItems = canPickup;
         this.doDropItems = doDrop;
 
