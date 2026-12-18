@@ -4,7 +4,7 @@
          final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
      ) {
          this.checkPoweredState(level, pos, state);
-+        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopper && hopper.stateData.relevantNeighborChanged(level, pos, state)) hopper.updateTicker(); // KioCG - optimize block entity
++        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopper && hopper.stateData.relevantNeighborChanged(level, pos, state)) hopper.ensureTicker(); // KioCG - optimize block entity
      }
  
      private void checkPoweredState(final Level level, final BlockPos pos, final BlockState state) {
@@ -27,7 +27,7 @@
 +        if ((directionToNeighbour == Direction.UP || directionToNeighbour == state.getValue(FACING))
 +            && level instanceof ServerLevel serverLevel
 +            && serverLevel.getBlockEntity(pos) instanceof HopperBlockEntity hopper) {
-+            if (hopper.stateData.relevantNeighborChanged(serverLevel, pos, state)) hopper.updateTicker();
++            if (hopper.stateData.relevantNeighborChanged(serverLevel, pos, state)) hopper.ensureTicker();
 +        }
 +
 +        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);

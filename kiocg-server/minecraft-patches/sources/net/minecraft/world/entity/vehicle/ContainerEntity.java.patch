@@ -1,0 +1,100 @@
+--- a/net/minecraft/world/entity/vehicle/ContainerEntity.java
++++ b/net/minecraft/world/entity/vehicle/ContainerEntity.java
+@@ -29,7 +_,7 @@
+ import net.minecraft.world.phys.Vec3;
+ import org.jspecify.annotations.Nullable;
+ 
+-public interface ContainerEntity extends Container, MenuProvider {
++public interface ContainerEntity extends Container, MenuProvider, com.kiocg.world.CachedContainer { // KioCG - optimize block entity
+     Vec3 position();
+ 
+     AABB getBoundingBox();
+@@ -121,12 +_,14 @@
+             }
+ 
+             lootTable.fill(this, builder.create(LootContextParamSets.CHEST), this.getContainerLootTableSeed());
++            this.invalidateContentCache(); // KioCG - optimize block entity
+         }
+     }
+ 
+     default void clearChestVehicleContent() {
+         this.unpackChestVehicleLootTable(null);
+         this.getItemStacks().clear();
++        this.invalidateContentCache(); // KioCG - optimize block entity
+     }
+ 
+     default boolean isChestVehicleEmpty() {
+@@ -147,6 +_,7 @@
+         }
+ 
+         this.getItemStacks().set(slot, ItemStack.EMPTY);
++        this.invalidateContentCache(); // KioCG - optimize block entity
+         return itemStack;
+     }
+ 
+@@ -157,13 +_,18 @@
+ 
+     default ItemStack removeChestVehicleItem(final int slot, final int count) {
+         this.unpackChestVehicleLootTable(null);
+-        return ContainerHelper.removeItem(this.getItemStacks(), slot, count);
++        // KioCG start - optimize block entity
++        ItemStack result = ContainerHelper.removeItem(this.getItemStacks(), slot, count);
++        if (!result.isEmpty()) this.invalidateContentCache();
++        return result;
++        // KioCG end - optimize block entity
+     }
+ 
+     default void setChestVehicleItem(final int slot, final ItemStack itemStack) {
+         this.unpackChestVehicleLootTable(null);
+         this.getItemStacks().set(slot, itemStack);
+         itemStack.limitSize(this.getMaxStackSize(itemStack));
++        this.invalidateContentCache(); // KioCG - optimize block entity
+     }
+ 
+     default @Nullable SlotAccess getChestVehicleSlot(final int slot) {
+@@ -184,6 +_,45 @@
+     default boolean isChestVehicleStillValid(final Player player) {
+         return !this.isRemoved() && player.isWithinEntityInteractionRange(this.getBoundingBox(), 4.0);
+     }
++
++    // KioCG start - optimize block entity
++    default <T extends Entity & ContainerEntity> void broadcastContainerEntity(final T entity) {
++        broadcastToNeighborHoppers(entity.level(), entity.blockPosition(), entity);
++    }
++
++    static <T extends Entity & ContainerEntity> void broadcastToNeighborHoppers(final Level level, final net.minecraft.core.BlockPos blockPos, final T entity) {
++        final net.minecraft.core.BlockPos.MutableBlockPos mutablePos = new net.minecraft.core.BlockPos.MutableBlockPos();
++        final int yOffset = net.minecraft.util.Mth.ceil(entity.getBoundingBox().maxY) - 1 - blockPos.getY();
++        final int entityId = entity.getId();
++
++        // 空容器不需要通知下方的漏斗来吸取
++        if (!entity.isContainerEmptyCached()) {
++            broadcastToNeighborHoppers(level, blockPos, entityId, net.minecraft.core.Direction.DOWN, mutablePos, 0);
++        }
++
++        // 满容器不需要通知上方和四周的漏斗来输出
++        if (!entity.isContainerFullCached()) {
++            broadcastToNeighborHoppers(level, blockPos, entityId, net.minecraft.core.Direction.UP, mutablePos, yOffset);
++
++            for (int i = 0; i <= yOffset; i++) {
++                for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
++                    broadcastToNeighborHoppers(level, blockPos, entityId, direction, mutablePos, i);
++                }
++            }
++        }
++    }
++
++    private static void broadcastToNeighborHoppers(final Level level, final net.minecraft.core.BlockPos blockPos, final int entityId, final net.minecraft.core.Direction direction, final net.minecraft.core.BlockPos.MutableBlockPos mutablePos, final int yOffset) {
++        mutablePos.setWithOffset(blockPos, direction);
++        mutablePos.move(0, yOffset, 0);
++        if (level.hasChunkAt(mutablePos)) {
++            final net.minecraft.world.level.block.state.BlockState blockState = level.getBlockState(mutablePos);
++            if (blockState.is(net.minecraft.world.level.block.Blocks.HOPPER) && level.getBlockEntity(mutablePos) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
++                hopper.onContainerEntityBroadcast(blockState, entityId, direction);
++            }
++        }
++    }
++    // KioCG end - optimize block entity
+ 
+     // Paper start - LootTable API
+     default com.destroystokyo.paper.loottable.PaperLootableInventoryData lootableData() {

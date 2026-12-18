@@ -1,13 +1,50 @@
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-@@ -38,6 +_,7 @@
-     public int cooldownTime = -1;
+@@ -28,7 +_,7 @@
+ import net.minecraft.world.phys.AABB;
+ import org.jspecify.annotations.Nullable;
+ 
+-public class HopperBlockEntity extends RandomizableContainerBlockEntity implements Hopper {
++public class HopperBlockEntity extends RandomizableContainerBlockEntity implements Hopper, com.kiocg.world.CachedContainer { // KioCG - optimize block entity
+     public static final int MOVE_ITEM_SPEED = 8;
+     public static final int HOPPER_CONTAINER_SIZE = 5;
+     private static final int[][] CACHED_SLOTS = new int[54][];
+@@ -39,6 +_,27 @@
      private long tickedGameTime;
      private Direction facing;
-+    public com.kiocg.world.level.block.entity.hopper.StateData stateData = new com.kiocg.world.level.block.entity.hopper.StateData(); // KioCG - optimize block entity
  
++    // KioCG start - optimize block entity
++    private int contentCacheState = com.kiocg.world.CachedContainer.STATE_DIRTY;
++    public com.kiocg.world.level.block.entity.hopper.StateData stateData = new com.kiocg.world.level.block.entity.hopper.StateData();
++
++    @Override
++    public int getContentCacheState() {
++        return this.contentCacheState;
++    }
++
++    @Override
++    public void setContentCacheState(final int state) {
++        this.contentCacheState = state;
++    }
++
++    @Override
++    public void invalidateContentCache() {
++        com.kiocg.world.CachedContainer.super.invalidateContentCache();
++        this.ensureTicker();
++    }
++    // KioCG end - optimize block entity
++
      // CraftBukkit start - add fields and methods
      public List<org.bukkit.entity.HumanEntity> transaction = new java.util.ArrayList<>();
+     private int maxStack = MAX_STACK;
+@@ -87,6 +_,7 @@
+         }
+ 
+         this.cooldownTime = input.getIntOr("TransferCooldown", -1);
++        this.invalidateContentCache(); // KioCG - optimize block entity
+     }
+ 
+     @Override
 @@ -107,7 +_,11 @@
      @Override
      public ItemStack removeItem(final int slot, final int count) {
@@ -15,18 +52,40 @@
 -        return ContainerHelper.removeItem(this.getItems(), slot, count);
 +        // KioCG start - optimize block entity
 +        ItemStack result = ContainerHelper.removeItem(this.getItems(), slot, count);
-+        if (!result.isEmpty()) this.ensureTicker();
++        if (!result.isEmpty()) this.invalidateContentCache();
 +        return result;
 +        // KioCG end - optimize block entity
      }
  
      @Override
-@@ -115,12 +_,14 @@
+@@ -115,12 +_,35 @@
          this.unpackLootTable(null);
          this.getItems().set(slot, itemStack);
          itemStack.limitSize(this.getMaxStackSize(itemStack));
-+        this.ensureTicker(); // KioCG - optimize block entity
-     }
+-    }
++        this.invalidateContentCache(); // KioCG - optimize block entity
++    }
++
++    // KioCG start - optimize block entity
++    @Override
++    public ItemStack removeItemNoUpdate(final int slot) {
++        ItemStack result = super.removeItemNoUpdate(slot);
++        if (!result.isEmpty()) this.invalidateContentCache();
++        return result;
++    }
++
++    @Override
++    public void clearContent() {
++        super.clearContent();
++        this.invalidateContentCache();
++    }
++
++    @Override
++    public void setChanged() {
++        super.setChanged();
++        this.invalidateContentCache();
++    }
++    // KioCG end - optimize block entity
  
      @Override
      public void setBlockState(final BlockState blockState) {
@@ -36,10 +95,49 @@
      }
  
      @Override
-@@ -142,6 +_,27 @@
+@@ -135,49 +_,44 @@
+             entity.setCooldown(0);
+             // Spigot start
+             boolean result = tryMoveItems(level, pos, state, entity, () -> suckInItems(level, entity));
+-            if (!result && entity.level.paperConfig().tickRates.hopperCheck > 1) {
+-                entity.setCooldown(entity.level.paperConfig().tickRates.hopperCheck);
++            if (!result && entity.level.paperConfig().tickRates.hopperCheck > 1 && entity.hasTicker()) { // KioCG - optimize block entity: 仅在 Ticking 时设置 hopperCheck 冷却
++                entity.setCooldown(Math.max(entity.level.paperConfig().tickRates.hopperCheck, entity.cooldownTime)); // KioCG - optimize block entity
+             }
+             // Spigot end
          }
      }
  
+-    // Paper start - Perf: Optimize Hoppers
+-    private static final int HOPPER_EMPTY = 0;
+-    private static final int HOPPER_HAS_ITEMS = 1;
+-    private static final int HOPPER_IS_FULL = 2;
+-
+-    private static int getFullState(final HopperBlockEntity hopper) {
+-        hopper.unpackLootTable(null);
+-
+-        final List<ItemStack> hopperItems = hopper.items;
+-
+-        boolean empty = true;
+-        boolean full = true;
+-
+-        for (int i = 0, len = hopperItems.size(); i < len; ++i) {
+-            final ItemStack stack = hopperItems.get(i);
+-            if (stack.isEmpty()) {
+-                full = false;
+-                continue;
+-            }
+-
+-            if (!full) {
+-                // can't be full
+-                return HOPPER_HAS_ITEMS;
+-            }
+-
+-            empty = false;
+-
+-            if (stack.getCount() != stack.getMaxStackSize()) {
+-                // can't be full or empty
+-                return HOPPER_HAS_ITEMS;
 +    // KioCG start - optimize block entity
 +    @Override
 +    public boolean needTicking(final net.minecraft.server.level.ServerLevel level, final BlockPos pos, final BlockState state) {
@@ -48,51 +146,65 @@
 +        if (this.isOnCooldown()) return true;
 +        if (!state.getValue(HopperBlock.ENABLED)) return false;
 +
-+        final int fullState = getFullState(this);
-+        if (this.stateData.keepTickingWhenNotFull && fullState != HOPPER_IS_FULL) return true;
-+        if (this.stateData.keepTickingWhenNotEmpty && fullState != HOPPER_EMPTY) return true;
-+        return this.stateData.canSuckInItems && fullState != HOPPER_IS_FULL || this.stateData.canEjectItems && fullState != HOPPER_EMPTY;
++        return this.hasPossibleTransfer();
 +    }
 +
-+    @Override
-+    public void setChanged() {
-+        super.setChanged();
-+        this.ensureTicker();
++    private boolean hasPossibleTransfer() {
++        this.updateContentCache();
++        return !this.isContainerFullCached() && (this.stateData.canSuckInItems || this.stateData.hasSourceContainerEntity())
++            || !this.isContainerEmptyCached() && (this.stateData.canEjectItems || this.stateData.hasDestinationContainerEntity());
 +    }
++
++    public void onContainerEntityBroadcast(final BlockState state, final int entityId, final Direction direction) {
++        if (!state.getValue(HopperBlock.ENABLED)) return;
++
++        if (direction == Direction.DOWN) {
++            if (this.stateData.addSourceContainerEntity(entityId)) {
++                this.ensureTicker();
++            }
++        } else if (direction == state.getValue(HopperBlock.FACING).getOpposite()) {
++            if (this.stateData.addDestinationContainerEntity(entityId)) {
++                this.ensureTicker();
+             }
+         }
+-
+-        return empty ? HOPPER_EMPTY : (full ? HOPPER_IS_FULL : HOPPER_HAS_ITEMS);
+     }
+-    // Paper end - Perf: Optimize Hoppers
 +    // KioCG end - optimize block entity
-+
-     // Paper start - Perf: Optimize Hoppers
-     private static final int HOPPER_EMPTY = 0;
-     private static final int HOPPER_HAS_ITEMS = 1;
-@@ -169,7 +_,7 @@
  
-             empty = false;
+     private static boolean tryMoveItems(
+         final Level level, final BlockPos pos, final BlockState state, final HopperBlockEntity entity, final BooleanSupplier action
+@@ -188,28 +_,47 @@
  
--            if (stack.getCount() != stack.getMaxStackSize()) {
-+            if (stack.getCount() < stack.getMaxStackSize()) { // KioCG - optimize block entity: != → <
-                 // can't be full or empty
-                 return HOPPER_HAS_ITEMS;
-             }
-@@ -190,26 +_,35 @@
+         if (!entity.isOnCooldown() && state.getValue(HopperBlock.ENABLED)) {
              boolean changed = false;
-             final int fullState = getFullState(entity); // Paper - Perf: Optimize Hoppers
-             if (fullState != HOPPER_EMPTY) { // Paper - Perf: Optimize Hoppers
+-            final int fullState = getFullState(entity); // Paper - Perf: Optimize Hoppers
+-            if (fullState != HOPPER_EMPTY) { // Paper - Perf: Optimize Hoppers
 -                changed = ejectItems(level, pos, entity);
-+                changed = entity.stateData.canEjectItems && ejectItems(level, pos, entity); // KioCG - optimize block entity
-             }
- 
-             if (changed || fullState != HOPPER_IS_FULL) { // Paper - Perf: Optimize Hoppers
+-            }
+-
+-            if (changed || fullState != HOPPER_IS_FULL) { // Paper - Perf: Optimize Hoppers
 -                changed |= action.getAsBoolean();
 -            }
-+                changed |= entity.stateData.canSuckInItems && action.getAsBoolean(); // KioCG - optimize block entity
++            // KioCG start - optimize block entity
++            entity.updateContentCache();
++            if (!entity.isContainerEmptyCached()) {
++                changed = (entity.stateData.canEjectItems || entity.stateData.hasDestinationContainerEntity()) && ejectItems(level, pos, entity);
 +            }
 +
-+            // KioCG start - optimize block entity
-+            if (!changed
-+                && !(entity.stateData.keepTickingWhenNotFull && fullState != HOPPER_IS_FULL)
-+                && !(entity.stateData.keepTickingWhenNotEmpty && fullState != HOPPER_EMPTY)) {
-+                entity.removeTicker();
-+                entity.setCooldown(0);
++            if (changed || !entity.isContainerFullCached()) {
++                changed |= (entity.stateData.canSuckInItems || entity.stateData.hasSourceContainerEntity()) && suckInItems(level, entity);
++            }
++
++            if (!changed) {
++                if (!entity.stateData.hasAnyContainerEntity() || !entity.hasPossibleTransfer()) {
++                    entity.removeTicker();
++                    entity.setCooldown(0);
++                } else if (!entity.isOnCooldown()) {
++                    // 传输失败时始终设置冷却时间
++                    entity.setCooldown(level.paperConfig().tickRates.hopperTransfer);
++                }
 +            }
 +            // KioCG end - optimize block entity
  
@@ -108,6 +220,13 @@
      }
  
      private boolean inventoryFull() {
++        // KioCG start - optimize block entity
++        if (true) {
++            this.updateContentCache();
++            return this.isContainerFullCached();
++        }
++        // KioCG end - optimize block entity
++
          for (ItemStack itemStack : this.items) {
 -            if (itemStack.isEmpty() || itemStack.getCount() != itemStack.getMaxStackSize()) {
 +            if (itemStack.isEmpty() || itemStack.getCount() < itemStack.getMaxStackSize()) { // KioCG - optimize block entity: != → <
@@ -123,7 +242,19 @@
                      }
                  }
  
-@@ -269,20 +_,29 @@
+@@ -263,26 +_,38 @@
+                 origItemStack.setCount(originalItemCount);
+             }
+         }
+-        if (foundItem && level.paperConfig().hopper.cooldownWhenFull) { // Inventory was full - cooldown
+-            hopper.setCooldown(level.paperConfig().tickRates.hopperTransfer);
+-        }
++        // KioCG start - optimize block entity: 始终设置冷却
++        // if (foundItem && level.paperConfig().hopper.cooldownWhenFull) { // Inventory was full - cooldown
++        //     hopper.setCooldown(level.paperConfig().tickRates.hopperTransfer);
++        // }
++        // KioCG end - optimize block entity: 始终设置冷却
++        if (destination instanceof net.minecraft.world.entity.vehicle.ContainerEntity containerEntity) containerEntity.updateContentCache(); // KioCG - optimize block entity
          return false;
      }
  
@@ -155,7 +286,73 @@
              }
          }
  
-@@ -410,6 +_,13 @@
+@@ -303,15 +_,21 @@
+         }
+         origItemStack.setCount(originalItemCount);
+ 
++        // KioCG start - optimize block entity: 吸取失败且内容未变化时无需重复 setChanged（与 hopperPush 一致）
++        /*
+         Container updatedContainer = container;
+         if (container instanceof net.minecraft.world.CompoundContainer compoundContainer) {
+             updatedContainer = i >= compoundContainer.container1.getContainerSize() ? compoundContainer.container2 : compoundContainer.container1;
+         }
+         updatedContainer.setChanged();
++         */
++        // KioCG end - optimize block entity: 吸取失败且内容未变化时无需重复 setChanged（与 hopperPush 一致）
+ 
+-        if (level.paperConfig().hopper.cooldownWhenFull) {
+-            applyCooldown(hopper);
+-        }
++        // KioCG start - optimize block entity: 始终设置冷却
++        // if (level.paperConfig().hopper.cooldownWhenFull) {
++        //     applyCooldown(hopper);
++        // }
++        // KioCG end - optimize block entity: 始终设置冷却
+ 
+         return false;
+     }
+@@ -369,47 +_,16 @@
+             blockEntity.setCooldown(blockEntity.getLevel().paperConfig().tickRates.hopperTransfer);
+         }
+     }
+-
+-    private static boolean allMatch(Container container, Direction direction, java.util.function.BiPredicate<ItemStack, Integer> test) {
+-        if (container instanceof WorldlyContainer worldlyContainer) {
+-            for (int slot : worldlyContainer.getSlotsForFace(direction)) {
+-                if (!test.test(container.getItem(slot), slot)) {
+-                    return false;
+-                }
+-            }
+-        } else {
+-            int size = container.getContainerSize();
+-            for (int slot = 0; slot < size; slot++) {
+-                if (!test.test(container.getItem(slot), slot)) {
+-                    return false;
+-                }
+-            }
+-        }
+-        return true;
+-    }
+-
+-    private static boolean anyMatch(Container container, Direction direction, java.util.function.BiPredicate<ItemStack, Integer> test) {
+-        if (container instanceof WorldlyContainer worldlyContainer) {
+-            for (int slot : worldlyContainer.getSlotsForFace(direction)) {
+-                if (test.test(container.getItem(slot), slot)) {
+-                    return true;
+-                }
+-            }
+-        } else {
+-            int size = container.getContainerSize();
+-            for (int slot = 0; slot < size; slot++) {
+-                if (test.test(container.getItem(slot), slot)) {
+-                    return true;
+-                }
+-            }
+-        }
+-        return true;
+-    }
+-    private static final java.util.function.BiPredicate<ItemStack, Integer> STACK_SIZE_TEST = (itemStack, _) -> itemStack.getCount() >= itemStack.getMaxStackSize();
+-    private static final java.util.function.BiPredicate<ItemStack, Integer> IS_EMPTY_TEST = (itemStack, _) -> itemStack.isEmpty();
      // Paper end - Perf: Optimize Hoppers
  
      private static boolean ejectItems(final Level level, final BlockPos blockPos, final HopperBlockEntity self) {
@@ -169,7 +366,16 @@
          Container container = getAttachedContainer(level, blockPos, self);
          if (container == null) {
              return false;
-@@ -513,13 +_,21 @@
+@@ -487,6 +_,8 @@
+     }
+ 
+     private static boolean isFullContainer(final Container container, final Direction direction) {
++        if (container instanceof com.kiocg.world.CachedContainer cachedContainer) return cachedContainer.isContainerFullCached(); // KioCG - optimize block entity
++
+         int[] slots = getSlots(container, direction);
+ 
+         for (int slot : slots) {
+@@ -513,13 +_,22 @@
                  if (tryTakeInItemFromSlot(hopper, container, slot, direction, level)) { // Spigot
                      return true;
                  }
@@ -181,6 +387,7 @@
 +                // KioCG end - optimize block entity
              }
  
++            if (container instanceof net.minecraft.world.entity.vehicle.ContainerEntity containerEntity) containerEntity.updateContentCache(); // KioCG - optimize block entity
              return false;
          } else {
 -            boolean isBlocked = hopper.isGridAligned()
@@ -211,8 +418,37 @@
                          skipTickCount = 1;
                      }
  
-@@ -790,11 +_,19 @@
+@@ -662,7 +_,7 @@
+     private static @Nullable Container getAttachedContainer(final Level level, final BlockPos blockPos, final HopperBlockEntity self) {
+         // Paper start
+         BlockPos searchPosition = blockPos.relative(self.facing);
+-        Container inventory = getContainerAt(level, searchPosition);
++        Container inventory = self.stateData.canEjectItems ? getBlockContainer(level, searchPosition, level.getBlockState(searchPosition)) : self.stateData.getActiveDestinationContainerEntity(level, searchPosition); // KioCG - optimize block entity
+         if (org.bukkit.event.inventory.HopperInventorySearchEvent.getHandlerList().getRegisteredListeners().length == 0) return inventory;
+ 
+         org.bukkit.craftbukkit.block.CraftBlock hopper = org.bukkit.craftbukkit.block.CraftBlock.at(level, blockPos);
+@@ -678,7 +_,15 @@
+ 
+     private static @Nullable Container getSourceContainer(final Level level, final Hopper hopper, final BlockPos pos, final BlockState state) {
+         // Paper start
+-        final Container inventory = HopperBlockEntity.getContainerAt(level, pos, state, hopper.getLevelX(), hopper.getLevelY() + 1.0, hopper.getLevelZ());
++        // KioCG start - optimize block entity
++        Container inventory;
++        if (hopper instanceof HopperBlockEntity hopperBlockEntity) {
++            inventory = hopperBlockEntity.stateData.canSuckInItems ? getBlockContainer(level, pos, state) : hopperBlockEntity.stateData.getActiveSourceContainerEntity(level, pos);
++        } else {
++            // 漏斗矿车不再搜索其他容器实体
++            inventory = getBlockContainer(level, pos, state);
++        }
++        // KioCG end - optimize block entity
+         if (org.bukkit.event.inventory.HopperInventorySearchEvent.getHandlerList().getRegisteredListeners().length == 0) return inventory;
+ 
+         final BlockPos hopperPos = BlockPos.containing(hopper.getLevelX(), hopper.getLevelY(), hopper.getLevelZ());
+@@ -788,13 +_,22 @@
+     @Override
+     protected void setItems(final NonNullList<ItemStack> items) {
          this.items = items;
++        this.invalidateContentCache(); // KioCG - optimize block entity
      }
  
 +    private int lastSuckTick = 0; // KioCG - optimize block entity: item search hopper

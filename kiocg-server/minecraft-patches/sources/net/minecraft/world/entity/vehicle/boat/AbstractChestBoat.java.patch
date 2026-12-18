@@ -1,0 +1,52 @@
+--- a/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
++++ b/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
+@@ -33,11 +_,33 @@
+     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(27, ItemStack.EMPTY);
+     private @Nullable ResourceKey<LootTable> lootTable;
+     private long lootTableSeed;
++    private int contentCacheState = com.kiocg.world.CachedContainer.STATE_DIRTY; // KioCG - optimize block entity
+ 
+     public AbstractChestBoat(final EntityType<? extends AbstractChestBoat> type, final Level level, final Supplier<Item> dropItem) {
+         super(type, level, dropItem);
+     }
+ 
++    // KioCG start - optimize block entity
++    @Override
++    public void tick() {
++        super.tick();
++
++        if (!this.isRemoved()) {
++            this.broadcastContainerEntity(this);
++        }
++    }
++
++    @Override
++    public int getContentCacheState() {
++        return this.contentCacheState;
++    }
++
++    @Override
++    public void setContentCacheState(final int state) {
++        this.contentCacheState = state;
++    }
++    // KioCG end - optimize block entity
++
+     @Override
+     protected float getSinglePassengerXOffset() {
+         return 0.15F;
+@@ -138,6 +_,7 @@
+ 
+     @Override
+     public void setChanged() {
++        this.invalidateContentCache(); // KioCG - optimize block entity
+     }
+ 
+     @Override
+@@ -187,6 +_,7 @@
+     @Override
+     public void clearItemStacks() {
+         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
++        this.invalidateContentCache(); // KioCG - optimize block entity
+     }
+ 
+     @Override
