@@ -106,30 +106,55 @@
          }
          // Paper start - rewrite chunk system
          if ((++this.tickedBlocksOrFluids & 7L) != 0L) {
-@@ -1406,6 +_,11 @@
+@@ -1406,12 +_,23 @@
          ProfilerFiller profiler = Profiler.get();
          profiler.push(entity.typeHolder()::getRegisteredName);
          profiler.incrementCounter("tickNonPassenger");
 +            // KioCG start - chunk load
++            final boolean isActive; // 提取变量
 +            LevelChunk levelChunk = entity.shouldAnalyzeLoad() ? this.getChunkIfLoaded(entity.blockPosition()) : null;
 +            if (levelChunk != null) levelChunk.getChunkLoad().startTicking();
 +            try {
 +            // KioCG end - chunk load
          entity.commonTick();
-         final boolean isActive = io.papermc.paper.entity.activation.ActivationRange.checkIfActive(entity); // Paper - EAR 2
+-        final boolean isActive = io.papermc.paper.entity.activation.ActivationRange.checkIfActive(entity); // Paper - EAR 2
++        isActive = io.papermc.paper.entity.activation.ActivationRange.checkIfActive(entity); // Paper - EAR 2 // KioCG - chunk load: 提取变量
          if (isActive) { // Paper - EAR 2
-@@ -1417,6 +_,11 @@
-         for (Entity passenger : entity.getPassengers()) {
-             this.tickPassenger(entity, passenger, isActive); // Paper - EAR 2
-         }
+         entity.tick();
+         entity.postTick(); // CraftBukkit
+         } else {entity.inactiveTick();} // Paper - EAR 2
 +            // KioCG start - chunk load
 +            } finally {
 +                if (levelChunk != null) levelChunk.getChunkLoad().endTickingAndCount();
 +            }
 +            // KioCG end - chunk load
-         // Paper start - log detailed entity tick information
-         } finally {
-             if (currentlyTickingEntity.get() == entity) {
+         profiler.pop();
+ 
+         for (Entity passenger : entity.getPassengers()) {
+@@ -1433,6 +_,11 @@
+             ProfilerFiller profiler = Profiler.get();
+             profiler.push(entity.typeHolder()::getRegisteredName);
+             profiler.incrementCounter("tickPassenger");
++                // KioCG start - chunk load
++                LevelChunk levelChunk = entity.shouldAnalyzeLoad() ? this.getChunkIfLoaded(entity.blockPosition()) : null;
++                if (levelChunk != null) levelChunk.getChunkLoad().startTicking();
++                try {
++                // KioCG end - chunk load
+             entity.commonTick();
+             // Paper start - EAR 2
+             if (isActive) {
+@@ -1445,6 +_,11 @@
+                 vehicle.positionRider(entity);
+             }
+             // Paper end - EAR 2
++                // KioCG start - chunk load
++                } finally {
++                    if (levelChunk != null) levelChunk.getChunkLoad().endTickingAndCount();
++                }
++                // KioCG end - chunk load
+             profiler.pop();
+ 
+             for (Entity passenger : entity.getPassengers()) {
 @@ -1722,6 +_,21 @@
  
      @Override
@@ -140,7 +165,7 @@
 +        if (progress > -1) {
 +            final BlockDestructionProgress record = this.destroyingBlocks.computeIfAbsent(blockPos, _ -> new BlockDestructionProgress(BlockDestructionProgress.getNextBlockDestroyId(), blockPos));
 +            record.setProgress(progress);
-+            record.updateTick((int) this.lagCompensationTick);
++            record.updateTick(this.lagCompensationTick);
 +            progressId = record.getId();
 +        } else {
 +            final BlockDestructionProgress removed = this.destroyingBlocks.remove(blockPos);
