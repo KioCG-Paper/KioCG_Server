@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -428,7 +_,15 @@
+@@ -438,7 +_,15 @@
          Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket(this);
          broadcast.accept(packet);
          if (this.trackedDataValues != null) {
@@ -17,7 +17,7 @@
          }
  
          if (this.entity instanceof LivingEntity livingEntity) {
-@@ -439,7 +_,14 @@
+@@ -449,7 +_,14 @@
                      ((ServerPlayer) this.entity).getBukkitEntity().injectScaledMaxHealth(attributes, false);
                  }
                  // CraftBukkit end
@@ -33,7 +33,7 @@
              }
          }
  
-@@ -497,6 +_,21 @@
+@@ -507,6 +_,21 @@
          List<SynchedEntityData.DataValue<?>> packedValues = entityData.packDirty();
          if (packedValues != null) {
              this.trackedDataValues = entityData.getNonDefaultValues();
@@ -55,7 +55,7 @@
              this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), packedValues));
          }
  
-@@ -508,12 +_,46 @@
+@@ -518,12 +_,46 @@
                      serverPlayer.getBukkitEntity().injectScaledMaxHealth(attributes, false);
                  }
                  // CraftBukkit end

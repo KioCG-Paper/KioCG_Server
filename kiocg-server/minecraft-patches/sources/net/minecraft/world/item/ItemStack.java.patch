@@ -32,7 +32,7 @@
      public DataComponentMap immutableComponents() {
          return !this.isEmpty() ? this.components.toImmutableMap() : DataComponentMap.EMPTY;
      }
-@@ -1227,6 +_,12 @@
+@@ -1237,6 +_,12 @@
      public void enchant(final Holder<Enchantment> enchantment, final int level) {
          EnchantmentHelper.updateEnchantments(this, enchantments -> enchantments.upgrade(enchantment, level));
      }

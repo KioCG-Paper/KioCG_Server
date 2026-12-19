@@ -57,14 +57,14 @@
                  || Mth.floor(this.yo) != Mth.floor(this.getY())
                  || Mth.floor(this.zo) != Mth.floor(this.getZ());
 @@ -207,6 +_,7 @@
-             if (this.age != -32768) {
+             if (this.age != INFINITE_LIFETIME) {
                  this.age++;
              }
 +            if (--this.releaseTargetTick == 0) this.setTarget(null); // KioCG - death drop protection
  
              this.needsSync = this.needsSync | this.updateFluidInteraction();
              if (!this.level().isClientSide()) {
-@@ -312,6 +_,7 @@
+@@ -316,6 +_,7 @@
          merge(toItem, toStack, fromStack);
          toItem.pickupDelay = Math.max(toItem.pickupDelay, fromItem.pickupDelay);
          toItem.age = Math.min(toItem.age, fromItem.age);
@@ -72,7 +72,7 @@
          if (fromStack.isEmpty()) {
              fromItem.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.MERGE); // CraftBukkit - add Bukkit remove cause
          }
-@@ -338,7 +_,7 @@
+@@ -342,7 +_,7 @@
              return false;
          }
  
@@ -81,7 +81,7 @@
              return false;
          }
  
-@@ -364,7 +_,7 @@
+@@ -368,7 +_,7 @@
  
      @Override
      public boolean ignoreExplosion(final Explosion explosion) {
@@ -90,7 +90,7 @@
      }
  
      @Override
-@@ -382,6 +_,7 @@
+@@ -386,6 +_,7 @@
              output.putString("Paper.FrictionState", this.frictionState.toString());
          }
          // Paper end - Friction API
@@ -98,7 +98,7 @@
      }
  
      @Override
-@@ -404,6 +_,7 @@
+@@ -408,6 +_,7 @@
          if (this.getItem().isEmpty()) {
              this.discard(null); // CraftBukkit - add Bukkit remove cause
          }
@@ -106,7 +106,7 @@
      }
  
      @Override
-@@ -587,4 +_,11 @@
+@@ -591,4 +_,11 @@
      public MoveSimulationType getMoveSimulationType() {
          return MoveSimulationType.SERVER_AND_CLIENT;
      }
